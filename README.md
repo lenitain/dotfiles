@@ -1,0 +1,350 @@
+# dotfiles(mise)
+
+Arch + umbriel 工作站的声明式配置。mise 管工具版本与系统收敛，`dotfiles/` 是家目录的源树，
+`tasks/` 是一次性同步任务，`xray/` 管代理域：VPS 端 xray 部署与本地生成 sing-box 客户端配置。
+
+## 结构
+
+```
+~/.config/mise/
+├── config.toml           # 根配置：[settings]
+├── conf.d/               # 按字母序合并进 config.toml
+│   ├── tools.toml        #   [tools]               版本化工具
+│   ├── dotfiles.toml     #   [dotfiles]            家目录文件清单
+│   ├── packages.toml     #   [bootstrap.packages]  pacman / flatpak 包
+│   ├── system.toml       #   [bootstrap.*]         文件/目录/服务/账号/登录 shell
+│   ├── mirrors.toml      #   [env] + [settings]    下载镜像
+│   ├── fx.toml           #   [env]                 fx 的配置目录（FX_HOME）
+│   ├── age.toml          #   [env]                 age 的后量子策略（AGE_PQC_REQUIRED）
+│   └── hooks.toml        #   [bootstrap.hooks]     声明式段覆盖不到的命令
+├── dotfiles/             # 家目录源树（相对 HOME），symlink 部署
+├── secrets/              # 密钥密文（age 加密），入库；明文只在本机
+├── tasks/                # 一次性同步任务（lib/ 是共用库）
+├── xray/                 # 代理域：VPS 端 xray（ansible）+ 本地生成 sing-box 客户端配置
+└── README.md
+```
+
+每个文件管什么写在它自己的注释里，改之前先看那一份。
+
+## 日常
+
+```bash
+mise run setup-all     # 唯一入口：收敛 + 全量升级 + 各同步任务
+mise bootstrap         # 只做声明式收敛（需要 sudo）
+mise tasks             # 任务列表
+mise ls                # 已装工具
+```
+
+`setup-all` 依次跑：`mise bootstrap` → `mise install` + `mise upgrade` → `setup-tuning` →
+`setup-desktop` → `setup-fonts` → `setup-rime-wanxiang` →
+`setup-build` → `setup-secrets`。更新类步骤软失败：挂了只 warn，不中断后面的收敛。
+
+升级只在 `setup-all` 里做：它先 `sudo pacman -Syu --noconfirm` 再装声明里的包
+（`pre-packages` hook，见 `conf.d/hooks.toml`）。mise 装包只发 `pacman -S --needed`，
+不刷新同步库，库比系统新时那是 Arch 不支持的 partial upgrade。不要用
+`mise bootstrap packages upgrade` / `apply --update`；`packages apply` / `use` 不经过 hook，
+只在同步库不新于系统时安全。
+
+## 改配置
+
+| 要改什么                          | 改哪儿                 | 命令                                                                           |
+| --------------------------------- | ---------------------- | ------------------------------------------------------------------------------ |
+| 家目录里的配置                    | `dotfiles/` 源树       | `mise bootstrap dotfiles apply`                                                |
+| 纳管一个新的文件                  | —                      | `mise bootstrap dotfiles add ~/.config/xxx`                                    |
+| 工具版本                          | `conf.d/tools.toml`    | `mise use -g <tool>@<version>`、`mise install`、`mise upgrade`                 |
+| 系统包                            | `conf.d/packages.toml` | `mise bootstrap packages use -g pacman:foo@version`                            |
+| /etc 文件、服务、账号、登录 shell | `conf.d/system.toml`   | `mise bootstrap files apply`、`services apply`、`accounts apply`、`user apply` |
+
+- dotfiles 是 symlink 模式：改源即生效；本机改过的内容用 `add` 回存到源。
+- `mise use -g`、`packages use` 把新条目写进全局 `config.toml`，要保持分层就直接编辑
+  `conf.d/tools.toml`、`conf.d/packages.toml`。
+- `~/.fx`（fx coding agent）不软链，而是让 `FX_HOME` 指向 `dotfiles/.fx` 这个真实目录：
+  fx 拒绝 symlink/hardlink 形态的 `settings.json`，且目录本身是 symlink 时启动会报
+  `durable_path_unsafe`。同样只入库配置文件，运行时产物由根 `.gitignore` 排除。
+- systemd user 单元（`qb-server.service`、`sing-box.service`）不声明在
+  `[bootstrap.linux.systemd.units]`，随 `~/.config/systemd/user` 由 dotfiles 收敛。
+
+## 任务
+
+`mise run <task>`，`mise tasks` 是权威列表。
+
+| 任务                  | 作用                                                         | 权限 |
+| --------------------- | ------------------------------------------------------------ | ---- |
+| `setup-all`           | 聚合入口                                                     | sudo |
+| `setup-tuning`        | 桌面调优（Wi-Fi / 电源档位 / NVMe / THP / journald），立即应用 + 体检 | sudo  |
+| `boot-setup`          | systemd-boot / sdboot-manage；带守卫，手动跑，不入 setup-all | sudo |
+| `setup-desktop`       | dconf 桌面设置 + 按 user-dirs.dirs 建 XDG 目录               | 用户 |
+| `setup-fonts`         | Maple Mono 字体                                              | 用户 |
+| `setup-rime-wanxiang` | 万象拼音 → fcitx5                                            | 用户 |
+| `setup-secrets`       | 密钥密文 → 本机明文（从 origin/main 取密文解密）              | 用户 |
+| `xray-gen-singbox`    | 从 xray 密钥生成 sing-box 客户端配置并校验（本地；手动，不入 setup-all） | 用户 |
+| `setup-build`         | 本地产物编译：qb-open 静态编译 + 壁纸 SVG→PNG 导出            | 用户 |
+| `secrets-encrypt`     | 明文密钥 → age 密文（只写文件，入库走 jj/git 流程）          | 用户 |
+| `xray-deploy`         | 部署/收敛 VPS 上的 xray（远程，手动，不入 setup-all）         | root@VPS |
+| `xray-gen-keys`       | 生成/轮换 REALITY 密钥（手动；`-- --force` 才覆盖身份）       | 用户 |
+
+`boot-setup` 只新建 / 收敛，不卸载现有引导器；检测到 Limine / GRUB / UKI 接管内核安装会中止
+并提示先 `pacman -Rns`。
+
+## 按需
+
+体检（只读，不改任何东西）：
+
+```bash
+mise bootstrap --dry-run     # 打印将执行的改动
+mise bootstrap status        # 逐资源一行：资源 / 当前值 / 期望值
+mise bootstrap plan          # 并排「当前 vs 期望」
+```
+
+新机器：
+
+```bash
+sudo pacman -Syu git mise
+git clone <repo> ~/.config/mise && cd ~/.config/mise
+mise trust
+mise bootstrap --yes
+```
+
+提交前扫明文泄露（`prek` 手动跑，钩子扫的是 `jj diff`）：
+
+```bash
+jj status
+prek run --all-files
+```
+
+`jj status` 先让工作副本快照落定；否则钩子里的 `jj diff` 会更新 git index，prek 会误报
+`files were modified by this hook` 并失败。
+
+代理（xray，详见 `xray/README.md`）。xray 任务都手动执行，`setup-all` 不跑它们：
+
+```bash
+mise run xray-deploy       # 部署/收敛 VPS；手动
+mise run xray-gen-singbox  # 本地生成 sing-box 客户端配置；手动
+```
+
+首次使用这些任务前装一次可选依赖：`ansible`（部署 / 生成配置）、`python-yaml` 和
+`python-cryptography`（生成密钥）。它们不随 `setup-all` 安装。
+
+`setup-all` 只通过通用的 `setup-secrets` 恢复 manifest 里的密钥文件（包括 xray 的
+`node.yml` / `inventory.yml`），不连接 VPS，也不生成客户端配置。
+
+新本地机器只要客户端：
+
+```bash
+mise run setup-secrets
+mise run xray-gen-singbox
+proxy-on
+```
+
+节点的密钥、服务端参数、真实 IP 都按文件纳管（`xray/node.yml`、`xray/inventory.yml`），
+密文在 `secrets/`；换机器 `mise run setup-secrets` 就到位。首次部署新 VPS 先生成密钥：
+`mise run xray-gen-keys`。
+
+## 密钥
+
+密钥就是 `$HOME` 下的一个文件，跟它是什么类型无关（env 变量、ssh 私钥、token、
+配置文件都一视同仁）。密文集中放在仓库的 `secrets/` 下，`secrets/manifest.toml` 记着
+每份密文该解密回 `$HOME` 下的哪个路径。
+
+| 做什么                  | 命令                                         |
+| ----------------------- | -------------------------------------------- |
+| 改了某个密钥 → 重新加密 | `mise run secrets-encrypt`                   |
+| 换机器 → 解密回原路径   | `mise run setup-secrets`                     |
+
+`secrets-encrypt` 不接受参数，加密哪些文件完全由 `secrets/manifest.toml` 的 `[secrets]` 表
+决定。新增密钥时：把明文放到 `$HOME` 下的目标路径，在表里加一条
+`"<密文文件名>" = "<$HOME 相对路径>"`，再跑 `mise run secrets-encrypt`。清单语法错误或
+密文文件名重复会在解析时直接报错中止。
+
+加密用 age：公钥 `secrets/recipient.txt` 入库，私钥 `~/.config/age/keys.txt` 只在本机 ——
+**要备份的是私钥**。丢了私钥，密文就解不开，只能去各家服务轮换密钥。
+
+密钥类型是 `mlkem768x25519`（ML-KEM-768 + X25519 混合），能抵抗“先截获、后解密”：
+即使密文现在就流到攻击者手里，没有量子计算机也解不开。`conf.d/age.toml` 里设了
+`AGE_PQC_REQUIRED=ALLOW_ONLY_DECRYPT`：用非后量子密钥加密会被直接拒绝。
+
+`secrets-encrypt` 只写密文，不提交不推送；入库走正常的 jj/git 流程。`setup-secrets` 从
+`origin/main` 取密文解密到本机，本机已有的不同内容不会被覆盖（`--force` 除外）。
+
+gh 的登录凭据同样按文件纳管：`~/.config/gh/hosts.yml` ↔ `secrets/gh-hosts.yml.age`。
+本机换 token 用 `gh auth login --insecure-storage`：默认的 keyring 存储会删掉文件里的
+`oauth_token`，之后的 `secrets-encrypt` 就会把没有 token 的版本加密进仓库。之前用 keyring
+登录过的机器要先 `gh auth logout --no-revoke`，否则写入的明文 token 会被 keyring 里的旧
+凭据盖住。轮换后其他机器删掉本地 `~/.config/gh/hosts.yml` 再 `mise run setup-secrets`
+（直接跑会被“与远端不一致”的守卫拦下）。
+
+xray 节点的身份也按文件纳管，拆成两份——密钥和地址分开，改 IP 时不用碰密钥：
+
+| 明文                     | 密文                            | 内容                                                  |
+| ------------------------ | ------------------------------- | ----------------------------------------------------- |
+| `xray/node.yml`          | `secrets/xray-node.yml.age`     | REALITY 私钥 / uuid / short_id + 端口 / dest / SNI / flow |
+| `xray/inventory.yml`     | `secrets/xray-inventory.yml.age` | 真实 VPS 地址                                         |
+
+`mise run xray-gen-singbox` 从这两份在本地生成 `~/.config/sing-box/config.json`，全程不连 VPS。
+客户端配置是派生文件：每个字段在 `node.yml` / `inventory.yml` 都有唯一真源，所以既不入库
+也不进密文库。换 VPS 只改 `xray/inventory.yml` 的 IP，再跑一次 `mise run xray-gen-singbox`。
+
+REALITY 密钥**只能生成一次**：它是节点身份，重算等于换节点，所有客户端立即断连。
+`roles/xray` 不再自动生成密钥，要换只能显式 `mise run xray-gen-keys -- --force`。
+
+## ssh
+
+`~/.ssh` 里三个文件纳管，私钥留在实机（密文在 `secrets/`）：
+
+| 路径                     | 落点                                      | 入库 |
+| ------------------------ | ----------------------------------------- | ---- |
+| `~/.ssh/known_hosts`     | symlink → `dotfiles/.ssh/known_hosts`     | 是   |
+| `~/.ssh/id_ed25519.pub`  | symlink → `dotfiles/.ssh/id_ed25519.pub`  | 是   |
+| `~/.ssh/authorized_keys` | symlink → `dotfiles/.ssh/authorized_keys` | 是   |
+| `~/.ssh/id_ed25519`      | 明文，密文 `secrets/id_ed25519.age`       | 否   |
+| `~/.ssh/`                | 权限 0700                                 | —    |
+
+`dotfiles/.ssh/` 在根 `.gitignore` 里是白名单：整个目录先忽略，再逐个放行上面三个文件。
+往里加文件默认不入库，要入库得补一条 `!dotfiles/.ssh/<文件>`。
+
+`~/.ssh` 目录的 0700 权限有两处保证：`setup-secrets` 建目录时就给 0700，mise 的
+`"~/.ssh" = { permissions = "0700" }` 每次 apply 把它收敛回 0700（permissions 条目只管已
+存在的目录，不负责创建）。
+
+ssh 连到新机器会把主机密钥追加进 `known_hosts`，经 symlink 直接落到源文件，git status 里
+就能看到。换 VPS、主机密钥变了要删条目时，对源文件操作：
+
+```bash
+ssh-keygen -R <host> -f ~/.config/mise/dotfiles/.ssh/known_hosts
+```
+
+`ssh-keygen -R` 会用普通文件替换掉 symlink，所以别对着 `~/.ssh/known_hosts` 跑。改的是源
+文件，链接过去就是新内容，不用 `mise dot apply`。
+
+## 不入库的东西
+
+| 路径                                              | 原因                                             |
+| ------------------------------------------------- | ------------------------------------------------ |
+| `dotfiles/.ssh/**`                                | 白名单；只放行 `known_hosts`、`id_ed25519.pub`、`authorized_keys` |
+| `dotfiles/.config/bash/conf.d/*KEY.sh`            | 密钥明文（产物）；密文源码 `*.age` 入库，私钥在 `~/.config/age/keys.txt` |
+| `dotfiles/.config/go/env`                        | `go env -w` 写的运行时文件；镜像由 mise `[env]` 注入 |
+| `dotfiles/.config/umbriel/outputs.toml`         | 显示配置与硬件相关                               |
+| `dotfiles/.config/jj/repos`、`workspaces`         | 每个仓库的本地状态                               |
+| `dotfiles/.config/nvim/lazy-lock.json`            | 插件锁文件                                       |
+| `dotfiles/.config/qutebrowser/bookmarks/`、`quickmarks` | 浏览器自己读写的书签与快标                 |
+| `dotfiles/.local/bin/scripts/qb-open`             | 编译产物                                         |
+| `dotfiles/.local/share/wallpapers/*.svg`、`*.png` | 壁纸生成产物（脚本入库）                         |
+| `xray/node.yml`                                   | REALITY 私钥 / uuid + 服务端参数（模板是 `node.template.yml`） |
+| `xray/inventory.yml`                              | 真实 VPS 地址（模板是 `inventory.template.yml`） |
+| `.ruff_cache/`                                    | ruff 缓存                                        |
+
+## 附录
+
+### 桌面性能调优
+
+场景是编程 / 等编译 / 等下载。两件事由 `conf.d/system.toml` 声明，bootstrap 收敛到新机器：
+
+| 内容              | 落点                                                       | 作用                                   |
+| ----------------- | ---------------------------------------------------------- | -------------------------------------- |
+| 关 Wi-Fi 省电     | `/usr/local/bin/wifi-powersave-off` + `.service` + udev 规则 | rtw88 等省电下掉吞吐、加延迟           |
+| 电源档位随供电走  | `/usr/local/bin/power-profile` + `.service` + udev 规则      | 插电 performance / 电池 balanced       |
+
+拥塞控制保持内核默认 `cubic`。实测（同一镜像、五轮交错、每轮 6 秒）：
+
+| CC    | 吞吐中位数  | ping 平均 / 峰值 | 重传   |
+| ----- | ----------- | ---------------- | ------ |
+| cubic | 131.7 Mbps  | 9.3 / 19.6 ms    | 0.000% |
+| bbr   | 130.6 Mbps  | 10.1 / 28.8 ms   | 0.000% |
+
+吞吐差落在噪声内，bbr 的延迟反而更差（长驻队列）。路径是 130 Mbps 瓶颈、丢包 0、RTT 9 ms，
+BBR 擅长的高丢包 / 高 RTT 两个条件都不成立。`tcp_bbr3` 在本内核另一个模块同名 kfunc
+与 `tcp_bbr` 互斥，运行中无法切换；真要试得重启并把默认设成 `bbr3`。
+旧机器上若还留着旧的 `/etc/sysctl.d/99-net-tuning.conf` 或手写的 `99-bbr.conf`，
+删一次即可（迁移动作，不进 `setup-tuning`）：
+
+```bash
+sudo rm -f /etc/sysctl.d/99-net-tuning.conf /etc/sysctl.d/99-bbr.conf
+```
+
+另三项与硬件无关的系统默认值同在这份文件里：
+
+| 内容              | 落点                                                        | 作用                                  |
+| ----------------- | ----------------------------------------------------------- | ------------------------------------- |
+| NVMe 调度器 none  | `/etc/udev/rules.d/70-nvme-scheduler.rules`                  | 消费级盘去掉 kyber 的队列管理开销      |
+| THP → madvise     | `/etc/tmpfiles.d/thp.conf`                                   | 避开 always 的折叠开销与内存膨胀       |
+| journald 500M     | `/etc/systemd/journald.conf.d/99-journal-size.conf`          | 默认 50M 很快滚完，排查时没有历史     |
+
+立即生效 + 体检：
+
+```bash
+mise run setup-tuning
+```
+
+供电状态一变，udev 触发 `power-profile` 重判档位（插电 performance / 拔电 balanced）；
+无线网卡热插拔后 udev 重关一次省电。
+
+两个已知限制：
+
+- 本机 `power-profiles-daemon` 只驱动 firmware 的 `platform_profile`，不碰 cpufreq
+  governor，所以 governor 由 `power-profile` 脚本直接写（`cpupower frequency-set`）。
+- 内核参数 `amd_pstate=active` 能让 amd-pstate 接管频率（比 governor 更细），前提是固件暴露
+  CPPC；本机没有 `acpi_cppc`，用不了。真要启用还得改引导配置并重编 initramfs，
+  `setup-tuning` 不碰 `/boot`。
+
+### U 盘自动挂载
+
+不用 udiskie：udev 只当触发器，插上后 systemd 拉起一次性单元挂载，挂完进程即退，空闲零常驻。
+
+| 内容       | 落点                                                              |
+| ---------- | ----------------------------------------------------------------- |
+| 触发规则   | `/etc/udev/rules.d/90-usb-automount.rules`（`conf.d/system.toml`）  |
+| 一次性单元 | `~/.config/systemd/user/removable-mount@.service`                 |
+| 挂载脚本   | `~/.local/bin/scripts/usb-mount`（`udisksctl mount` + mako 通知）  |
+
+设备挂到 `/run/media/<用户>/<卷标>`，yazi 里 `g u` 跳到 `/run/media`。同一设备多个 uevent
+由脚本里的 `findmnt` 预检去重；拔盘不卸载也由 udisks2 清理（已验证无残留）。
+不含 LUKS 密码框，加密盘不会自动挂载；需要的话得装回 udiskie。
+
+### 电池充电上限
+
+本机（联想 81YN）用 udev：不同厂商接口各异，规则按机型写。
+
+`/etc/udev/rules.d/99-battery-charge-limit.rules`
+
+```
+ACTION=="add", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", ATTR{charge_types}="Long_Life"
+```
+
+当前值：`cat /sys/class/power_supply/BAT1/charge_types` —— `Fast` / `Standard` / `Long_Life`，
+`Long_Life` 约 60% 上限。
+
+### umbriel 显示布局
+
+`~/.config/umbriel/outputs.toml` 与硬件绑定，不入库（根 `.gitignore`）。umbriel 自己的
+`~/.config/umbriel/config.toml` 用 `[include.optional]` 引入它，换机器缺这个文件也不报错。
+
+布局改这个文件：`position` 用逻辑像素（按各屏 scale 缩放后算），主屏要显式固定在原点。
+本机（联想 81YN）是内屏 eDP-1 固定在 (0, 0)、外屏 HDMI-A-1 放在 (-32, -900)，
+外屏在主屏正上方且水平居中，具体数值写在文件注释里。
+
+### 壁纸
+
+`dotfiles/.local/share/wallpapers/`：`build_all.py` 生成 SVG，`derive.sh` 用 resvg + oxipng 导出
+3840×2160 PNG（产物都不入库）。`mise run setup-build` 只看成品在不在：在就不重跑，
+不在才生成 SVG 并导出 PNG。
+
+```bash
+cd ~/.local/share/wallpapers && python3 build_all.py && ./derive.sh
+```
+
+### qb-open
+
+qutebrowser 的毫秒级启动器：往常驻 qb-server 的 IPC socket 写 JSON，不起 Python/Qt；
+server 没跑就回退冷启动。`mise run setup-build` 编译的是 musl 静态版；成品 `qb-open`
+已存在就不重复编译。
+
+```bash
+cd ~/.local/bin/scripts && make c-static   # 或 make c-dynamic
+```
+
+## 相关文档
+
+- **bash 配置**：`dotfiles/.config/bash/README.md`
+- **xray（代理域）**：`xray/README.md`
+- **技能**：`dotfiles/.agents/skills/`（caveman、planning-tasks、wrfm）
+- **代理开关**：`dotfiles/.local/bin/scripts/proxy-on` / `proxy-off`

@@ -1,0 +1,147 @@
+# 快捷键。
+#
+# 写了 [keybinds] 就是整套替换 Umbriel 自带的键位，所以这里列全。
+#
+# Mod+F / Mod+D / Mod+S / Mod+A 由 umbriel/scripts/resize-workspace 作用于当前工作区的
+# 所有窗口：脚本逐列聚焦、逐列改，最后把焦点还回去。
+#
+# 面板类脚本（启动器 / 剪贴板 / 状态面板 / 截图 / OCR）都在 umbriel/scripts/ 下，
+# 状态面板的读数层走 Umbriel 的 IPC。
+
+[keybinds]
+# 状态面板：fuzzel 快照（录制 / 熄屏抑制 / 输入法 / 电量 / 亮度 / 音量 / 工作区 / 时钟）。
+# 录制一行在面板最上面：回车即开始/停止录制。
+# 再按一次是刷新，因为 fuzzel-wrapper 先杀后开。
+# repeat=false：按住不放只会反复「杀 fuzzel、再开 fuzzel」，没有第二个意思。
+"Mod+R" = { action = "spawn ~/.config/umbriel/scripts/status", repeat = false }
+
+# ---------------------------------------------------------------- Applications
+# 应用启动器：fuzzel。
+"Mod+Space" = { action = "spawn ~/.config/umbriel/scripts/fuzzel-wrapper", repeat = false }
+"Mod+Return" = { action = "spawn footclient", repeat = false }
+"Mod+B" = { action = "spawn ~/.local/bin/scripts/qb-open", repeat = false }
+"Mod+E" = { action = "spawn footclient -e yazi", repeat = false }
+"Mod+N" = { action = "spawn footclient -e nvim", repeat = false }
+
+# ---------------------------------------------------------------- Audio
+"XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.04+", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.04-", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", allow_when_locked = true }
+"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true }
+"XF86AudioNext" = { action = "spawn playerctl next", allow_when_locked = true }
+"XF86AudioPause" = { action = "spawn playerctl play-pause", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn playerctl previous", allow_when_locked = true }
+
+# ---------------------------------------------------------------- Window ops
+"Mod+Q" = { action = "window-close" }
+"Mod+Left" = "window-focus-left"
+"Mod+H" = "window-focus-left"
+"Mod+Right" = "window-focus-right"
+"Mod+L" = "window-focus-right"
+"Mod+Up" = "window-focus-up"
+"Mod+K" = "window-focus-up"
+"Mod+Down" = "window-focus-down"
+"Mod+J" = "window-focus-down"
+
+# ---------------------------------------------------------------- Move direction
+"Mod+Ctrl+Left" = "column-move-left"
+"Mod+Ctrl+H" = "column-move-left"
+"Mod+Ctrl+Right" = "column-move-right"
+"Mod+Ctrl+L" = "column-move-right"
+"Mod+Ctrl+Up" = "window-move-up"
+"Mod+Ctrl+K" = "window-move-up"
+"Mod+Ctrl+Down" = "window-move-down"
+"Mod+Ctrl+J" = "window-move-down"
+
+# ---------------------------------------------------------------- Column jump
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+"Mod+Ctrl+Home" = "column-move-to-first"
+"Mod+Ctrl+End" = "column-move-to-last"
+
+# ---------------------------------------------------------------- Column merge / expel
+# Mod+[ / Mod+] : 把聚焦窗口并入相邻列，或在列中时把它拆出来
+"Mod+BracketLeft" = "window-consume-or-expel-left"
+"Mod+BracketRight" = "window-consume-or-expel-right"
+# Mod+, : 把右邻窗口吸进当前列
+"Mod+Comma" = "window-consume-from-right"
+# Mod+. : 把当前列里的窗口拆出来放到右边（列里只剩它时并入右邻列）
+"Mod+Period" = "window-move-right"
+
+# ---------------------------------------------------------------- Workspace scroll
+"Mod+WheelDown" = "workspace-next"
+"Mod+WheelUp" = "workspace-previous"
+"Mod+Ctrl+WheelDown" = "column-move-to-workspace-next"
+"Mod+Ctrl+WheelUp" = "column-move-to-workspace-previous"
+
+"Mod+Shift+WheelDown" = "window-focus-right"
+"Mod+Shift+WheelUp" = "window-focus-left"
+"Mod+Ctrl+Shift+WheelDown" = "column-move-right"
+"Mod+Ctrl+Shift+WheelUp" = "column-move-left"
+
+# ---------------------------------------------------------------- Workspace switch
+"Mod+1" = "workspace-switch 1"
+"Mod+2" = "workspace-switch 2"
+"Mod+3" = "workspace-switch 3"
+"Mod+4" = "workspace-switch 4"
+"Mod+5" = "workspace-switch 5"
+"Mod+6" = "workspace-switch 6"
+"Mod+7" = "workspace-switch 7"
+"Mod+8" = "workspace-switch 8"
+"Mod+9" = "workspace-switch 9"
+
+# ---------------------------------------------------------------- Workspace move
+"Mod+Ctrl+1" = "column-move-to-workspace 1"
+"Mod+Ctrl+2" = "column-move-to-workspace 2"
+"Mod+Ctrl+3" = "column-move-to-workspace 3"
+"Mod+Ctrl+4" = "column-move-to-workspace 4"
+"Mod+Ctrl+5" = "column-move-to-workspace 5"
+"Mod+Ctrl+6" = "column-move-to-workspace 6"
+"Mod+Ctrl+7" = "column-move-to-workspace 7"
+"Mod+Ctrl+8" = "column-move-to-workspace 8"
+"Mod+Ctrl+9" = "column-move-to-workspace 9"
+
+"Mod+Shift+1" = "window-move-to-workspace 1"
+"Mod+Shift+2" = "window-move-to-workspace 2"
+"Mod+Shift+3" = "window-move-to-workspace 3"
+"Mod+Shift+4" = "window-move-to-workspace 4"
+"Mod+Shift+5" = "window-move-to-workspace 5"
+"Mod+Shift+6" = "window-move-to-workspace 6"
+"Mod+Shift+7" = "window-move-to-workspace 7"
+"Mod+Shift+8" = "window-move-to-workspace 8"
+"Mod+Shift+9" = "window-move-to-workspace 9"
+
+# ---------------------------------------------------------------- Layout
+"Mod+C" = "column-center"
+# 相对当前列宽 ±10%
+"Mod+Minus" = "window-modify-primary-extent -0.1"
+"Mod+Equal" = "window-modify-primary-extent +0.1"
+# 相对当前窗口高 ±10%
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.1"
+# 贴边占满 / 列宽预设：作用于当前工作区的所有列
+# （Umbriel 的尺寸动作只作用于当前列，脚本逐列改）
+"Mod+F" = { action = "spawn ~/.config/umbriel/scripts/resize-workspace fill", repeat = false }
+"Mod+D" = { action = "spawn ~/.config/umbriel/scripts/resize-workspace 50%", repeat = false }
+"Mod+S" = { action = "spawn ~/.config/umbriel/scripts/resize-workspace 33.3333%", repeat = false }
+"Mod+A" = { action = "spawn ~/.config/umbriel/scripts/resize-workspace 25%", repeat = false }
+
+# ---------------------------------------------------------------- Clipboard / OCR / Screenshot
+"Mod+V" = { action = "spawn ~/.config/umbriel/scripts/cliphist-fuzzel" }
+"Mod+G" = { action = "spawn ~/.config/umbriel/scripts/ocr-select" }
+# 取色：hyprpicker 选像素，颜色进剪贴板 + mako 通知
+# （Umbriel 没有取色动作，用脚本调 hyprpicker）
+"Mod+Shift+G" = { action = "spawn ~/.config/umbriel/scripts/pick-color", repeat = false }
+"Mod+P" = { action = "spawn ~/.config/umbriel/scripts/screenshot" }
+
+# ---------------------------------------------------------------- Emergency escape
+# allow_when_inhibited：即便应用抢占了快捷键，这个键仍然可用
+"Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+
+# ---------------------------------------------------------------- Exit / Power
+"Ctrl+Alt+Delete" = { action = "session-quit skip-confirmation", repeat = false }
+"Mod+O" = { action = "overview-toggle", repeat = false }
+
+# ---------------------------------------------------------------- 窗口切换
+"Mod+Tab" = "window-focus-next"
+"Mod+Shift+Tab" = "window-focus-previous"

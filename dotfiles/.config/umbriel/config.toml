@@ -1,0 +1,28 @@
+# Umbriel 配置入口
+#
+# 本文件只做索引：列出各配置文件，具体设置在对应文件里。
+#
+# 文件划分：
+#   config.toml      入口：include 列表
+#   session.toml     会话级设置：general（模键 / 自动启动）+ events（合盖钩子）
+#   environment.toml 环境变量
+#   outputs.toml     显示器
+#   input.toml       键盘 / 鼠标 / 触摸板
+#   appearance.toml  布局 / 外观 / 颜色 / 概览 / 窗口规则
+#   animation.toml   动画
+#   keybinds.toml    快捷键
+
+[include]
+files = [
+  "session.toml",
+  "environment.toml",
+  "input.toml",
+  "appearance.toml",
+  "animation.toml",
+  "keybinds.toml",
+]
+
+[include.optional]
+files = [
+  "outputs.toml",
+]

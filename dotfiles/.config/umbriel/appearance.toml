@@ -1,0 +1,125 @@
+# 布局 / 外观 / 颜色 / 概览 / 窗口规则。
+#
+# 桌面背景就是壁纸层，没有单独的 background-color；阴影没有 spread，也没有
+# 「失焦更淡」的第二种颜色；圆角由 appearance.corner_radius 负责。
+
+[layout]
+mode = "scrolling"
+gap = 4
+# 新列的宽度预设
+extent_presets = [0.33333, 0.5]
+
+[layout.scrolling]
+# 聚焦列不自动居中
+center_focused = "never"
+# 条带比视口窄时居中
+center_underfull_strip = true
+
+[workspaces]
+# 空工作区排在上方
+empty_above = true
+
+[appearance]
+# 不用客户端侧装饰
+prefer_no_csd = true
+# 紧贴窗口内容的那一圈，每个窗口都有，聚焦/失焦两色。
+border_width = 1
+# 外面那一圈，只画在聚焦窗口上。
+# 两圈是「内圈 = border_width」「外圈 = outer_border_width」；外圈宽度交给窗口规则
+# （match.is_focused = true）：
+#   - 规则的描边宽度不改布局间距，这一圈画进 gap 里；
+#   - 外圈颜色是单独一项（colors.border.outer），不随聚焦变化，宽度由规则控制，
+#     所以只在聚焦窗口上出现。
+outer_border_width = 0
+# 窗口圆角
+corner_radius = 12
+
+[appearance.shadow]
+# 阴影
+enabled = true
+softness = 4
+offset_x = 0
+offset_y = 0
+
+[colors]
+# backdrop 是整屏最底层的实色。
+backdrop = "#232A2EFF"
+# 默认前景色：everforest dark medium 的 fg
+text_primary = "#D3C6AA"
+# 阴影颜色
+shadow = "#000000aa"
+# 强调色
+accent_primary = "#7fbbb3"
+# 紧急状态色
+error = "#ff9999ff"
+
+[colors.border]
+# 聚焦 / 失焦两色
+focused = "#7fbbb3"
+unfocused = "#859289"
+# 外圈颜色是单独一项，不随聚焦变化；外圈宽度由下面的窗口规则控制，
+# 只在聚焦窗口上出现。
+outer = "#7fbbb3"
+
+[colors.overview]
+# backdrop 映射到 colors.backdrop，不是这里。background_tint 是叠在桌面上的
+# 半透明色；概览的 backdrop 底色不透明但被壁纸盖住，视觉上等于没有，要复现
+# 「壁纸透出来」的效果这里必须透明。
+background_tint = "#00000000"
+# 工作区预览后面不填色，壁纸直接透出
+workspace_background = "#00000000"
+# overview 卡片左上角快捷键徽标的数字颜色：everforest dark medium 的 blue
+badge = "#7FBBB3"
+
+[overview]
+# 概览缩放
+zoom = 0.3125
+# 概览不模糊背景
+background_blur = false
+# 壁纸是 overview 的底图，不进每个工作区预览；background 层本来就不随 overview 缩放，
+# 关掉这个开关就不会再往每个预览里复制一份壁纸
+workspace_wallpaper = false
+
+# ==============================================================================
+# 窗口规则
+# ==============================================================================
+
+# 所有窗口默认贴边铺满，取消铺满后落到 100% 列宽。
+[[window_rule]]
+default_maximize_to_edges = true
+default_scrolling_extent = 1.0
+
+# 聚焦窗口外面再套一圈，未聚焦窗口没有这一圈。
+# 规则里的描边宽度不改布局间距，这一圈画进 gap 里。
+[[window_rule]]
+match.is_focused = true
+outer_border_width = 1
+
+# 对话框按自身尺寸浮在屏幕中间（直接按对话框身份匹配）
+[[window_rule]]
+match.is_dialog = true
+default_floating = true
+default_maximize_to_edges = false
+
+# 状态面板（MOD+R）里选中音量一行时弹出的音量小窗：浮动、按自身尺寸，不参与贴边铺满。
+[[window_rule]]
+match.app_id = "(^|\\.)pavucontrol$"
+default_floating = true
+default_maximize_to_edges = false
+
+# 文件选择 / 设置类对话框：按自身请求的尺寸打开
+[[window_rule]]
+match.title = "^(Open|Save|Choose|Select|Preferences|About|Properties|File Upload|Create New Folder)"
+default_floating = true
+default_maximize_to_edges = false
+
+[[window_rule]]
+match.title = "^(打开|保存|选择|另存为|属性|上传)"
+default_floating = true
+default_maximize_to_edges = false
+
+# polkit 授权对话框（polkit-gnome / polkit-kde 等认证代理）：按自身尺寸居中弹出
+[[window_rule]]
+match.app_id = "^polkit[\\w-]*$"
+default_floating = true
+default_maximize_to_edges = false

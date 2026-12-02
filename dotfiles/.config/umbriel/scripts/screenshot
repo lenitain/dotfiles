@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# 现代化截图脚本 - grim + slurp + satty
+# slurp 框选区域，截图后进入 satty 编辑并选择保存位置
+# 保存后直接使用 satty 输出的 PNG（satty 无压缩等级选项，无额外工具链）
+#
+# 通知归属: satty 自带的 save/copy 通知文案是硬编码英文且无法配置, 故用
+# --disable-notifications 让它闭嘴, 通知统一由共享 lib.sh 的 notify() 发出。
+# 代价: 按 satty 的「复制」按钮(图片进剪贴板但不落盘)时不再有通知。
+#
+# 保存检测范围: ~/pictures 下的 PNG（含 Screenshots 及子目录）。satty 不回传
+# 对话框里最终选择的路径，所以存到 ~/pictures 之外时仍只能静默保存。
+#
+# 用法:
+#   screenshot                        # 手动（快捷键）：框选 → satty → 保存 + 复制 + 通知
+#   screenshot --portal               # 门户非交互：整屏抓取，无编辑器
+#   screenshot --portal --interactive # 门户交互：框选 → satty 编辑
+#
+# 门户模式（--portal）由 xdg-desktop-portal-umbriel 调用：
+#   ~/.config/xdg-desktop-portal-umbriel/config.toml 里
+#     [screenshot] cmd = "<本脚本路径> --portal"
+#   后端用 `sh -c` 执行这条命令串，交互请求再追加 --interactive，
+#   并取 stdout 第一行当保存路径（拼成 file:// URI）返回给应用。
+#   所以门户模式下 stdout 只能有那一行路径，satty 之类的子进程一律赶到 stderr。
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib.sh"
+
+# 参数：--portal 表示被门户后端调用，--interactive 表示门户请求里带了交互标记。
+# 手动调用不带任何参数，走和门户交互一样的框选流程，只是额外把路径复制进剪贴板。
+PORTAL=0
+INTERACTIVE=0
+for arg in "$@"; do
+    case "$arg" in
+        --portal) PORTAL=1 ;;
+        --interactive) INTERACTIVE=1 ;;
+        *) echo "用法: screenshot [--portal [--interactive]]" >&2; exit 2 ;;
+    esac
+done
+if [ "$INTERACTIVE" -eq 1 ] && [ "$PORTAL" -eq 0 ]; then
+    echo "--interactive 只在 --portal 下有意义" >&2
+    exit 2
+fi
+
+PICTURES_DIR="$HOME/pictures"
+SCREENSHOT_DIR="$PICTURES_DIR/Screenshots"
+mkdir -p "$SCREENSHOT_DIR"
+
+# 目录指纹：完整路径 + mtime + 字节数。用于判定「哪个文件是本次 satty 写下的」，
+# 详见下方 SAVED 的求取。扫描整个 ~/pictures，覆盖用户在对话框里换到同级目录的情况。
+snapshot() {
+    find "$PICTURES_DIR" -maxdepth 3 -type f -name '*.png' \
+        -printf '%p\t%T@\t%s\n' 2>/dev/null | sort
+}
+
+# 生成默认文件名（satty 里可改保存位置）
+FILENAME="$SCREENSHOT_DIR/Screenshot_$(date +%Y%m%d_%H%M%S).png"
+
+# 门户的非交互请求：应用要一张不打断流程的屏幕图，直接抓屏，不弹编辑器。
+# grim 不带 -o 时在本机抓到的是 0 字节（没有默认输出），必须点名输出；
+# 取当前聚焦的输出：门户后端自己那套是「抓第一个输出」，跟着焦点走更符合直觉。
+if [ "$PORTAL" -eq 1 ] && [ "$INTERACTIVE" -eq 0 ]; then
+    output="$(umbriel outputs --json | jq -r '[.[] | select(.focused)][0].name // .[0].name')"
+    if [ -z "$output" ] || [ "$output" = "null" ]; then
+        echo "没有可抓取的输出" >&2
+        exit 1
+    fi
+    grim -o "$output" "$FILENAME"
+    notify "截图已保存" "$FILENAME" "$FILENAME"
+    printf '%s\n' "$FILENAME"
+    exit 0
+fi
+
+# slurp 框选区域（经 wrapper：单实例，先杀后开）
+GEOM="$("$SCRIPT_DIR/slurp-wrapper")" || exit 1
+[ -n "$GEOM" ] || exit 0
+
+# 指纹基线必须在 satty 启动之前取，否则会把 satty 自己写的文件也算进基线
+BEFORE="$(snapshot)"
+
+# 截取选区输出到 stdout 管道给 satty
+# --disable-notifications：通知改由本脚本统一负责，详见文件头「通知归属」
+# satty 的 stdout 赶到 stderr：门户模式要的是本脚本 stdout 的第一行，
+# satty 往 stdout 写任何东西都会顶掉那个位置。
+grim -g "$GEOM" - | satty --filename - --fullscreen --output-filename "$FILENAME" --early-exit --copy-command wl-copy --disable-notifications >&2
+
+# 定位本次 satty 真正保存的 PNG。
+#
+# 不用「取最近 1 分钟内修改的 png」这种时间窗启发式：上一轮截图存下来的文件会落进
+# 同一个时间窗，于是按「复制」（图片进剪贴板但不落盘）时，会把上一轮的旧文件当成
+# 本次结果——报出一条假的「截图已保存」，还把旧路径塞进剪贴板。
+#
+# 改用启动前后的指纹对比，无歧义：
+#   新增文件        → 指纹不在基线里 → 命中
+#   覆盖同名旧文件   → mtime/大小已变 → 指纹不在基线里 → 命中
+#   上一轮的旧文件   → 指纹与基线逐字节一致 → 被排除（这正是原 bug 的场景）
+#
+# --early-exit 保证 satty 存一次就退出，理论上至多命中一个；保险起见只取第一个。
+SAVED=""
+while IFS=$'\t' read -r path _; do
+    [ -n "$path" ] || continue
+    SAVED="$path"
+    break
+done < <(snapshot | comm -13 <(printf '%s\n' "$BEFORE") -)
+
+# satty 直接输出的 PNG 即最终文件（satty 用 image crate 默认压缩级别保存，无更高压缩选项）
+if [ -n "$SAVED" ]; then
+    # 门户模式不回写剪贴板：应用已经拿到图片路径了，
+    # 悄悄换掉用户剪贴板里的东西是副作用。手动模式保留这个便利。
+    if [ "$PORTAL" -eq 0 ]; then
+        copy_path "$SAVED" || true
+    fi
+    notify "截图已保存" "$SAVED" "$SAVED"
+    # 门户模式取这一行当返回给应用的路径
+    printf '%s\n' "$SAVED"
+else
+    # satty 走的是「复制」而不是「保存」：图片在剪贴板里，没有落盘的文件。
+    # 门户模式下这算失败，应用要拿到的是一个 URI。
+    echo "没有保存文件（satty 可能选择了复制）" >&2
+    exit 1
+fi

@@ -1,0 +1,15 @@
+# xdg-desktop-portal-umbriel 的配置。后端用 inotify 监听这个文件，改完存盘即生效。
+#
+# 门户请求（别的应用按「截图」「取色」）与快捷键手动调用走同一套脚本，
+# 区别只在参数：门户调用会带上 --portal。
+
+[screenshot]
+# 后端用 `sh -c` 执行这串命令，交互请求再追加 --interactive，
+# 并取 stdout 第一行当保存路径（拼成 file:// URI）返回给应用。
+# 路径用 ~：命令串原样交给 shell，tilde 由 shell 展开，不写死用户名。
+#   --portal            → 整屏抓取，不弹编辑器
+#   --portal --interactive → 框选 + satty 编辑
+cmd = "~/.config/umbriel/scripts/screenshot --portal"
+
+# 取色：脚本 stdout 第一行是 "r g b"（0..1 浮点），后端按这个格式解析。
+color_pick_cmd = "~/.config/umbriel/scripts/pick-color --portal"

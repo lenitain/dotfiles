@@ -1,0 +1,45 @@
+---
+# Deploy Xray (VLESS + REALITY + Vision) to the proxy VPS.
+#
+#   cd ~/.config/mise/xray
+#   ansible-playbook deploy.yml
+#   或 mise run xray-deploy
+#
+# 密钥与服务端参数全部来自 node.yml（明文在本机，密文 secrets/xray-node.yml.age）。
+# 角色不会自己生成密钥：自动生成等于静默换节点，已有客户端会立刻断连。
+- name: Deploy Xray (VLESS + REALITY + Vision)
+  hosts: all
+  become: true
+  gather_facts: true
+  vars_files:
+    - node.yml
+
+  pre_tasks:
+    - name: Ensure only one node is being deployed
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+        fail_msg: >-
+          本仓库只描述一个节点。inventory.yml 里只能有一台 VPS；
+          多节点需要先把 node.yml 拆成 host_vars/<host>.yml。
+        quiet: true
+
+  roles:
+    - role: xray
+
+  post_tasks:
+    - name: Show connection parameters
+      ansible.builtin.debug:
+        msg: |
+          ================================================================
+          Xray (VLESS + REALITY + Vision) deployed successfully.
+          ----------------------------------------------------------------
+          server      : {{ ansible_host | default(inventory_hostname) }}
+          port        : {{ xray_port }}
+          flow        : {{ xray_flow }}
+          server_name : {{ xray_server_names | first }}
+          dest        : {{ xray_dest }}
+          fingerprint : {{ xray_fingerprint }}
+          ================================================================
+          本机客户端配置：mise run xray-gen-singbox
+          ================================================================

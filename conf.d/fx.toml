@@ -1,0 +1,21 @@
+# fx（vercel-labs/fx）的配置目录。
+#
+# FX_HOME 指向本仓库 dotfiles/.fx/ 这个真实目录，而不是 ~/.fx 的 symlink。
+# 原因：fx 拒绝把 settings.json 放在 symlink 或 hardlink 后面
+# （openExistingRegularFile 用 O_NOFOLLOW 打开，并要求 nlink == 1），
+# 且 .fx 目录本身若是 symlink，启动路径会报 durable_path_unsafe。
+# 所以让 FX_HOME 直接指向源树里的真实目录，避开这两道检查。
+#
+# dotfiles/.fx 不进 [dotfiles] 表：那张表负责把源树软链到家目录，
+# 而 fx 要求自己的目录是真实目录，所以这里只借源树的位置，不借它的软链。
+#
+# 目录里的文件分工：
+#   入库：settings.json、mcp.json、AGENTS.md、themes/
+#   不入库：sessions/、logs/、history.jsonl、file-index/ 等运行时产物，
+#           由根 .gitignore 排除。
+#
+# fx 启动时会把目录收紧成 0700、settings.json 收紧成 0600，
+# 因此仓库里这两个路径的权限位与工作副本不同，属正常。
+
+[env]
+FX_HOME = "$HOME/.config/mise/dotfiles/.fx"

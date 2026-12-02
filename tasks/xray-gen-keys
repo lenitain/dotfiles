@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description="生成/轮换 REALITY 密钥（手动；-- --force 才覆盖已有身份）"
+
+set -euo pipefail
+
+source "$(dirname "${BASH_SOURCE[0]}")/lib/log.sh"
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+xray_dir="$repo_root/xray"
+
+command -v python3 >/dev/null || { err "python3 未安装（mise bootstrap）"; exit 1; }
+python3 -c 'import yaml, cryptography' 2>/dev/null \
+  || { err "缺少 python-yaml / python-cryptography；sudo pacman -S python-yaml python-cryptography"; exit 1; }
+
+cd "$xray_dir"
+python3 scripts/gen-keys.py "$@"

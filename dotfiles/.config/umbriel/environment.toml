@@ -1,0 +1,34 @@
+# 图形会话的环境变量。
+#
+# Umbriel 自己占有 WAYLAND_DISPLAY / WAYLAND_SOCKET / DISPLAY / UMBRIEL_SOCKET /
+# LIBEI_SOCKET / XDG_CURRENT_DESKTOP / XDG_SESSION_DESKTOP / XDG_SESSION_TYPE，
+# 这几个写进来会被忽略并给警告，不要在这里设。
+
+[environment]
+ELECTRON_OZONE_PLATFORM_HINT = "auto"
+QT_QPA_PLATFORM = "wayland"
+QT_WAYLAND_DISABLE_WINDOWDECORATION = "1"
+MOZ_ENABLE_WAYLAND = "1"
+SDL_VIDEODRIVER = "wayland"
+
+# Performance optimizations
+__GL_SHADER_DISK_CACHE = "1"
+__GL_SHADER_DISK_CACHE_PATH = "/tmp"
+mesa_glthread = "true"
+
+# Locale & Language
+LANG = "zh_CN.UTF-8"
+LC_CTYPE = "en_US.UTF-8"
+
+# Qt/GTK Theme
+QT_QPA_PLATFORMTHEME = "gtk3"
+QS_ICON_THEME = "Adwaita"
+GSK_RENDERER = "gl"
+
+# Input method (fcitx5)
+GTK_IM_MODULE = "fcitx"
+QT_IM_MODULE = "fcitx"
+XMODIFIERS = "@im=fcitx"
+SDL_IM_MODULE = "fcitx"
+INPUT_METHOD = "fcitx"
+GLFW_IM_MODULE = "ibus"
