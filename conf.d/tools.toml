@@ -9,6 +9,7 @@
 # ── ① 运行时 / 工具链 ─────────────────────────────────────────────
 zig = "latest"
 go = "latest"
+koka = "latest"
 node = "latest"
 bun = "latest"
 rust = [
