@@ -100,7 +100,6 @@
 "pacman:hyprpicker" = "latest"
 "pacman:gvfs-mtp" = "latest"
 "pacman:udisks2" = "latest"
-"pacman:onlyoffice-bin" = "latest"
 "pacman:ruff" = "latest"
 "pacman:typos" = "latest"
 "pacman:pnpm" = "latest"
@@ -110,7 +109,8 @@
 "pacman:pandoc" = "latest"
 "pacman:hyperfine" = "latest"
 "pacman:tcpdump" = "latest"
-"pacman:kicad" = "latest"
 
 "flatpak-user:com.tencent.WeChat" = "latest"
 "flatpak-user:com.qq.QQ" = "latest"
+"flatpak-user:org.onlyoffice.desktopeditors" = "latest"
+"flatpak-user:org.zrythm.Zrythm" = "latest"

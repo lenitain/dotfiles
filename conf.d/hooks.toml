@@ -36,11 +36,15 @@ run = [
     set -euo pipefail
     tmp_key="$(mktemp)"
     trap 'rm -f "$tmp_key"' EXIT
-    curl -fsSL -o "$tmp_key" https://mirror.sjtu.edu.cn/flathub/flathub.gpg
+    # USTC 的 Flathub 是对象缓存：config 里带 redirect-url 指回官方，
+    # 必须 --no-follow-redirect，否则 flatpak 会把 remote 改写回 dl.flathub.org。
+    # 缓存命中的对象走 USTC，未命中的 USTC 会 302 回官方。
+    curl -fsSL -o "$tmp_key" https://dl.flathub.org/repo/flathub.gpg
     if ! flatpak remote-list --user | grep -q '^flathub'; then
-      flatpak remote-add --user flathub https://mirror.sjtu.edu.cn/flathub --gpg-import="$tmp_key"
-    else
-      flatpak remote-modify --user flathub --gpg-import="$tmp_key"
+      flatpak remote-add --user flathub https://mirrors.ustc.edu.cn/flathub --gpg-import="$tmp_key"
     fi
+    flatpak remote-modify --user --no-follow-redirect \
+      --url=https://mirrors.ustc.edu.cn/flathub \
+      --gpg-import="$tmp_key" flathub
   """,
 ]
