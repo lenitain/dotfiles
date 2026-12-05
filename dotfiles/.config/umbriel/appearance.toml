@@ -89,6 +89,15 @@ workspace_wallpaper = false
 default_maximize_to_edges = true
 default_scrolling_extent = 1.0
 
+# 铺满和不悬浮是同一件事的两面，由 is_floating 这一个判据决定：
+# 天生悬浮的窗口（带父窗口的子窗口、固定尺寸的工具窗）按自己的尺寸走，不占满整屏；
+# 要铺满的窗口就进布局，不会是悬浮的。
+# 上面那条对所有窗口一视同仁，连天生的悬浮窗口也会被撑满整屏，
+# 浮在平铺层上面把新开的窗口全挡住，这条就是来收这个场的。
+[[window_rule]]
+match.is_floating = true
+default_maximize_to_edges = false
+
 # 聚焦窗口外面再套一圈，未聚焦窗口没有这一圈。
 # 规则里的描边宽度不改布局间距，这一圈画进 gap 里。
 [[window_rule]]
@@ -123,3 +132,11 @@ default_maximize_to_edges = false
 match.app_id = "^polkit[\\w-]*$"
 default_floating = true
 default_maximize_to_edges = false
+
+# zrythm 的工程窗口是主窗口的子窗口，天生被判成悬浮，于是按上面的规则不铺满。
+# 它是正经应用窗口：铺满，就进布局——铺满和不悬浮是同一件事的两面，这里写在一起。
+# 放在最后，它比前面所有规则都具体，zrythm 的窗口一律按这条走。
+[[window_rule]]
+match.app_id = "^org[.]zrythm[.]zrythm$"
+default_floating = false
+default_maximize_to_edges = true
