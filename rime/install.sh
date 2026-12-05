@@ -1,53 +1,52 @@
 #!/usr/bin/env bash
-#MISE description="从 GitHub 下载万象拼音 Rime 方案并部署到 fcitx5（无更新时跳过）"
+# 万象拼音部署：mise 的 github backend 只下载/解包 zip，这里把方案落到
+# fcitx5 的 RIME 目录、重建缓存，并确保 profile 里注册了 rime。
+#
+# 调用方：conf.d/tools.toml 的 github:amzxyz/rime-wanxiang postinstall。
+# postinstall 提供 MISE_TOOL_INSTALL_PATH / MISE_TOOL_VERSION；也可手动运行，
+# 此时用 mise where 查安装目录。
 
 set -euo pipefail
 
-source "$(dirname "${BASH_SOURCE[0]}")/lib/log.sh"
-source "$(dirname "${BASH_SOURCE[0]}")/lib/gh.sh"
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$script_dir/../tasks/lib/log.sh"
 
-REPO="amzxyz/rime-wanxiang"
-ASSET="rime-wanxiang-base.zip"
-RIME_DIR="$HOME/.local/share/fcitx5/rime"
+TOOL="github:amzxyz/rime-wanxiang"
+RIME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fcitx5/rime"
 MARKER="$RIME_DIR/.wanxiang-version"
 
-# ── 前置检查 ──
-missing=()
-command -v curl &>/dev/null || missing+=("curl")
-command -v unzip &>/dev/null || missing+=("unzip")
-command -v rime_deployer &>/dev/null || missing+=("rime_deployer (librime)")
-if [[ ${#missing[@]} -gt 0 ]]; then
-  err "缺少依赖: ${missing[*]}"
-  err "  → sudo pacman -S --needed curl unzip librime"
+# ── 定位 mise 装好的方案文件 ──
+install_dir="${MISE_TOOL_INSTALL_PATH:-}"
+if [[ -z "$install_dir" || ! -f "$install_dir/wanxiang.schema.yaml" ]]; then
+  install_dir="$(mise where "$TOOL" 2>/dev/null || true)"
+fi
+if [[ -z "$install_dir" || ! -f "$install_dir/wanxiang.schema.yaml" ]]; then
+  err "找不到万象拼音安装目录 (mise where $TOOL 无输出)"
+  err "  → mise install $TOOL"
   exit 1
 fi
+install_dir="$(readlink -f "$install_dir")"
 
-# ── 版本检测（GitHub API; 探测失败属更新失败 → 软处理, 保留现有方案）──
-if ! JSON="$(gh_api "/repos/$REPO/releases/latest")"; then
-  warn "无法获取最新版本信息 (网络/镜像不可用)，保留现有方案继续"
-  exit 0
-fi
-VERSION="$(printf '%s' "$JSON" | grep -oE '"tag_name": *"[^"]+"' | head -1 | cut -d'"' -f4)"
-ASSET_URL="$(printf '%s' "$JSON" | grep -oE '"browser_download_url": *"[^"]*'"$ASSET"'"' | head -1 | cut -d'"' -f4)"
-if [[ -z "$VERSION" || -z "$ASSET_URL" ]]; then
-  warn "release 中未找到 $ASSET，保留现有方案继续"
-  exit 0
+version="${MISE_TOOL_VERSION:-}"
+if [[ -z "$version" ]]; then
+  version="$(basename "$install_dir")"
 fi
 
-# ── 已是最新则跳过 ──
-if [[ -f "$MARKER" ]] && [[ "$(cat "$MARKER")" == "$VERSION" ]]; then
-  info "万象拼音已是最新 ($VERSION)，跳过"
+# ── 已部署则跳过 ──
+# 旧版 task 写的是 release tag (v18.2.1)，mise 的 MISE_TOOL_VERSION 不带前缀；
+# 比较时统一去掉 v，迁移后不会因为格式差异白重建一次。
+deployed="$(cat "$MARKER" 2>/dev/null || true)"
+if [[ -n "$deployed" && "${deployed#v}" == "${version#v}" ]]; then
+  info "万象拼音已是最新 ($version)，跳过"
   exit 0
 fi
 
-# ── 下载并解压 ──
-TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
-if ! gh_download "$ASSET_URL" "$TMP/$ASSET"; then
-  warn "所有镜像均下载失败，原方案未动，跳过本次更新"
-  exit 0
-fi
-unzip -qo "$TMP/$ASSET" -d "$TMP/src"
+# ── 构建依赖 ──
+command -v rime_deployer &>/dev/null || {
+  err "缺少 rime_deployer (librime)"
+  err "  → sudo pacman -S --needed librime"
+  exit 1
+}
 
 # ── 1. 复制方案 YAML (整包复制, 不再用白名单) ──
 # 白名单会随上游 zip 布局漂移: v18.0.15 起漏了 custom_phrase.dict.yaml /
@@ -55,37 +54,45 @@ unzip -qo "$TMP/$ASSET" -d "$TMP/src"
 # 表加载失败。这里全量复制顶层 *.yaml, 只跳过 Windows 专用的 weasel.yaml;
 # custom/ 里的 .custom.yaml 是用户按需复制到本目录的键位/模糊音补丁, 不自动铺。
 mkdir -p "$RIME_DIR"
-for f in "$TMP/src"/*.yaml; do
+yaml_count=0
+for f in "$install_dir"/*.yaml; do
+  [[ -e "$f" ]] || continue
   case "$(basename "$f")" in
     weasel.yaml) continue ;;
   esac
   cp "$f" "$RIME_DIR/"
+  yaml_count=$((yaml_count + 1))
 done
-echo "  方案 YAML 已复制 ($(find "$TMP/src" -maxdepth 1 -name '*.yaml' ! -name 'weasel.yaml' | wc -l) 个)"
+echo "  方案 YAML 已复制 ($yaml_count 个)"
 
 # ── 2. 复制词库 ──
-if [[ -d "$TMP/src/dicts" ]]; then
+if [[ -d "$install_dir/dicts" ]]; then
   mkdir -p "$RIME_DIR/dicts"
-  cp "$TMP/src/dicts/"*.yaml "$RIME_DIR/dicts/"
-  echo "  词库: $(find "$RIME_DIR/dicts" -name '*.yaml' | wc -l) 个文件"
+  dict_count=0
+  for f in "$install_dir/dicts/"*.yaml; do
+    [[ -e "$f" ]] || continue
+    cp "$f" "$RIME_DIR/dicts/"
+    dict_count=$((dict_count + 1))
+  done
+  echo "  词库: $dict_count 个文件"
 fi
 
 # ── 3. 复制 OpenCC 数据 (emoji / 简繁转换开关引用 opencc/wanxiang_*.json) ──
-if [[ -d "$TMP/src/opencc" ]]; then
+if [[ -d "$install_dir/opencc" ]]; then
   mkdir -p "$RIME_DIR/opencc"
-  cp -R "$TMP/src/opencc/." "$RIME_DIR/opencc/"
+  cp -R "$install_dir/opencc/." "$RIME_DIR/opencc/"
   echo "  OpenCC: $(find "$RIME_DIR/opencc" -type f | wc -l) 个文件"
 fi
 
 # ── 4. 复制 Lua 扩展 ──
-if [[ -d "$TMP/src/lua/wanxiang" ]]; then
+if [[ -d "$install_dir/lua/wanxiang" ]]; then
   mkdir -p "$RIME_DIR/lua/wanxiang"
-  cp "$TMP/src/lua/wanxiang/"*.lua "$RIME_DIR/lua/wanxiang/"
+  cp "$install_dir/lua/wanxiang/"*.lua "$RIME_DIR/lua/wanxiang/"
   echo "  Lua: $(find "$RIME_DIR/lua/wanxiang" -name '*.lua' | wc -l) 个脚本"
 fi
-if [[ -d "$TMP/src/lua/data" ]]; then
+if [[ -d "$install_dir/lua/data" ]]; then
   mkdir -p "$RIME_DIR/lua/data"
-  cp "$TMP/src/lua/data/"* "$RIME_DIR/lua/data/"
+  cp "$install_dir/lua/data/"* "$RIME_DIR/lua/data/"
   echo "  数据: $(find "$RIME_DIR/lua/data" -maxdepth 1 -type f | wc -l) 个文件"
 fi
 
@@ -93,10 +100,9 @@ fi
 info "正在构建 Rime 数据 ..."
 # 构建失败 → 软处理: 不写版本标记(build 未生成, 下次运行重试), 保留 build/ 现状
 if ! rime_deployer --build "$RIME_DIR" /usr/share/rime-data "$RIME_DIR/build" 2>&1; then
-  warn "Rime 构建失败 (方案文件已复制, build 未生成); 可单独重跑: mise run setup-rime-wanxiang"
+  warn "Rime 构建失败 (方案文件已复制, build 未生成); 可重跑: mise install"
   exit 0
 fi
-echo "$VERSION" > "$MARKER"
 
 # ── 6. 注册 rime 到 fcitx5 profile (新机器首装时 profile 里只有 keyboard) ──
 # fcitx5 退出时用内存态覆写 profile, 必须先停 fcitx5 再改文件, 否则改动会被冲掉
@@ -171,4 +177,8 @@ if $was_running; then
   echo "已重启 fcitx5"
 fi
 
-ok "万象拼音 $VERSION 安装完成"
+# 版本标记放在全部步骤之后：profile 注册失败时下次 mise install 会重试，
+# 而不是因为 marker 已匹配直接跳过。
+echo "$version" > "$MARKER"
+
+ok "万象拼音 $version 安装完成"

@@ -40,13 +40,20 @@ zmx = "latest"                  # github:neurosnap/zmx
 "npm:pyright" = "latest"
 "go:golang.org/x/tools/gopls" = "latest"
 
-# ── ④ 字体：GitHub Release zip，postinstall 落到用户字体目录 ─────────
-# mise 负责版本解析/下载/解包；落盘与 fc-cache 由 fonts/install.sh 做。
-# when = "always" 让每次 mise install 都能补回被删的字体；脚本按 marker 幂等跳过。
+# ── ④ 资产：GitHub Release zip，postinstall 落到用户目录 ───────────
+# mise 负责版本解析/下载/解包；落盘与外部命令由各自的脚本做。
+# when = "always" 让每次 mise install 都能补回被删的目标目录；脚本按 marker 幂等跳过。
 [tools."github:subframe7536/maple-font"]
 version = "latest"
 asset_pattern = "MapleMonoNL-NF-CN-unhinted.zip"
 postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/fonts/install.sh"', when = "always" }
+
+# 万象拼音是数据包，没有可执行文件；postinstall 负责复制到 fcitx5 的 RIME
+# 目录、重建缓存并注册 rime。
+[tools."github:amzxyz/rime-wanxiang"]
+version = "latest"
+asset_pattern = "rime-wanxiang-base.zip"
+postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/rime/install.sh"', when = "always" }
 
 # 预发布白名单；子表必须放在 [tools] 键之后，否则会吞掉上面的键。
 # [tools."npm:@deepseek-ai/dsh"]

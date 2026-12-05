@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="全量 sync+升级 (pacman -Syu 哲学, 单一命令追最新)"
-# 前 2 步是 bootstrap(含系统升级) + 工具, 之后每个 setup-* 任务一步 (顺序见下方两个分组)。
+# 前 2 步是 bootstrap(含系统升级) + 工具, 之后是 setup-* 同步任务与收尾。
 
 # 单一入口: 声明式收敛 + 全量升级, 不分 setup/update。
 # 哲学 = pacman -Syu: 每次执行都先全量升级再收敛。
@@ -14,16 +14,11 @@
 #   便于一次跑完尽量多的收敛; 真正缺依赖/环境不符由各任务内部 err + exit 1
 #   表达, 在对应步骤的 warn 里可见。
 #
-# 顺序规则: 需要从 GitHub 拉取的任务统一排在后面 —— 本机/镜像类先收敛,
-#   GitHub 抽风时不受影响的步骤已经做完。组内无相互依赖, 组间只保持原有相对顺序。
-#   判定依据: 任务里用了 gh_api / gh_download, 或产物本身就来自 GitHub。
-#   例外: mise install/upgrade 里的 aqua 工具 (zls/gofumpt/golangci-lint/lua-ls/
-#   stylua/ruff) 也走 GitHub, 但它们是各 setup-* 步骤的工具前置 (由 mise
-#   提供), 挪到末尾会顺序倒挂, 故留在第 2 步。
-#   字体 (Maple Mono) 也是 GitHub Release, 现为 tools.toml 里的工具,
-#   随 mise install/upgrade 在第 2 步处理。
-#   例外: setup-build (编译本地产物) 不走网络, 但排在倒数第二 —— 它只依赖 dotfiles
-#     已就位的源码, 前面的步骤失败不该挡住编译, 而编译产物本身就是收尾产物。
+# 顺序规则: 本机/镜像类先收敛, 需要网络/上游的内容随后; 组内无相互依赖。
+#   GitHub Release 类内容 (Maple Mono、万象拼音、Zrythm) 都是 tools.toml 里的
+#   工具, 随 mise install/upgrade 在第 2 步处理, 不再有单独的 GitHub 任务。
+#   setup-build (编译本地产物) 排在倒数第二 —— 它只依赖 dotfiles 已就位的源码,
+#   前面的步骤失败不该挡住编译, 而编译产物本身就是收尾产物。
 #   setup-secrets 和 setup-zrythm 排最后: 前者是唯一往 $HOME 写密钥明文的步骤,
 #     后者的 MCP 段依赖它解出的 ZRYTHM_MCP_SECRET; 放最后保证前面的收敛和编译产物先落地。
 #     两步各自失败也只 warn, 不影响已经做完的步骤。
@@ -67,12 +62,9 @@ run_step() {  # run_step <任务名> <说明>
   fi
 }
 
-# ── 非 GitHub 组: 本机设置 / 国内镜像 ──
+# ── 同步任务: 本机设置 / 桌面 ──
 run_step setup-tuning         "调优 (Wi-Fi/电源档位) + 系统默认值"
 run_step setup-desktop        "dconf/XDG"
-
-# ── GitHub 组: 经 gh-proxy 拉取 ──
-run_step setup-rime-wanxiang  "万象拼音"
 
 # ── 收尾: 本地产物编译 (无网络依赖; 成品已是最新则跳过) ──
 run_step setup-build          "qb-open 编译 + 壁纸导出"
