@@ -20,6 +20,8 @@
 #   例外: mise install/upgrade 里的 aqua 工具 (zls/gofumpt/golangci-lint/lua-ls/
 #   stylua/ruff) 也走 GitHub, 但它们是各 setup-* 步骤的工具前置 (由 mise
 #   提供), 挪到末尾会顺序倒挂, 故留在第 2 步。
+#   字体 (Maple Mono) 也是 GitHub Release, 现为 tools.toml 里的工具,
+#   随 mise install/upgrade 在第 2 步处理。
 #   例外: setup-build (编译本地产物) 不走网络, 但排在倒数第二 —— 它只依赖 dotfiles
 #     已就位的源码, 前面的步骤失败不该挡住编译, 而编译产物本身就是收尾产物。
 #   setup-secrets 和 setup-zrythm 排最后: 前者是唯一往 $HOME 写密钥明文的步骤,
@@ -69,8 +71,7 @@ run_step() {  # run_step <任务名> <说明>
 run_step setup-tuning         "调优 (Wi-Fi/电源档位) + 系统默认值"
 run_step setup-desktop        "dconf/XDG"
 
-# ── GitHub 组: 全部经 gh-proxy 拉取 ──
-run_step setup-fonts          "Maple Mono"
+# ── GitHub 组: 经 gh-proxy 拉取 ──
 run_step setup-rime-wanxiang  "万象拼音"
 
 # ── 收尾: 本地产物编译 (无网络依赖; 成品已是最新则跳过) ──

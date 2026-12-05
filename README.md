@@ -19,6 +19,7 @@ Arch + umbriel 工作站的声明式配置。mise 管工具版本与系统收敛
 │   ├── age.toml          #   [env]                 age 的后量子策略（AGE_PQC_REQUIRED）
 │   └── hooks.toml        #   [bootstrap.hooks]     声明式段覆盖不到的命令
 ├── dotfiles/             # 家目录源树（相对 HOME），symlink 部署
+├── fonts/                # 字体：Maple Mono 安装脚本（mise postinstall 调用）
 ├── secrets/              # 密钥密文（age 加密），入库；明文只在本机
 ├── tasks/                # 一次性同步任务（lib/ 是共用库）
 ├── xray/                 # 代理域：VPS 端 xray（ansible）+ 本地生成 sing-box 客户端配置
@@ -38,9 +39,11 @@ mise ls                # 已装工具
 ```
 
 `setup-all` 依次跑：`mise bootstrap` → `mise install` + `mise upgrade` → `setup-tuning` →
-`setup-desktop` → `setup-fonts` → `setup-rime-wanxiang` →
-`setup-build` → `setup-secrets` → `setup-zrythm`。更新类步骤软失败：挂了只 warn，
-不中断后面的收敛。
+`setup-desktop` → `setup-rime-wanxiang` → `setup-build` → `setup-secrets` → `setup-zrythm`。
+更新类步骤软失败：挂了只 warn，不中断后面的收敛。
+
+Maple Mono 字体是 `conf.d/tools.toml` 里的 `github:subframe7536/maple-font`，随
+`mise install` / `mise upgrade` 安装，落盘由 `fonts/install.sh` 的 postinstall 完成。
 
 升级只在 `setup-all` 里做：它先 `sudo pacman -Syu --noconfirm` 再装声明里的包
 （`pre-packages` hook，见 `conf.d/hooks.toml`）。mise 装包只发 `pacman -S --needed`，
@@ -77,7 +80,6 @@ mise ls                # 已装工具
 | `setup-tuning`        | 桌面调优（Wi-Fi / 电源档位 / NVMe / THP / journald），立即应用 + 体检 | sudo  |
 | `boot-setup`          | systemd-boot / sdboot-manage；带守卫，手动跑，不入 setup-all | sudo |
 | `setup-desktop`       | dconf 桌面设置 + 按 user-dirs.dirs 建 XDG 目录               | 用户 |
-| `setup-fonts`         | Maple Mono 字体                                              | 用户 |
 | `setup-rime-wanxiang` | 万象拼音 → fcitx5                                            | 用户 |
 | `setup-secrets`       | 密钥密文 → 本机明文（从 origin/main 取密文解密）              | 用户 |
 | `setup-zrythm`        | Zrythm 桌面项 + MCP 设置；`-- desktop` 或 `-- mcp` 可单独跑（详见 `zrythm/README.md`） | 用户 |

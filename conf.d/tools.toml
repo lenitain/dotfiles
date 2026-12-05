@@ -1,7 +1,8 @@
-# 工具来源分三类：
+# 工具来源分四类：
 #   ① 语言运行时        → mise 内建插件（core:*）
 #   ② 成品（独立二进制）→ GitHub Release（aqua:* / github:*，自带 checksum / 签名）
 #   ③ 语言生态工具      → 语言包管理器（npm: / go: / cargo:）
+#   ④ 字体资产          → GitHub Release zip + postinstall
 # 有 mise 原生 shorthand 的一律写 shorthand，来源由 registry 决定；
 # registry 换后端时用 `mise backends switch -g` 迁移。
 
@@ -39,7 +40,15 @@ zmx = "latest"                  # github:neurosnap/zmx
 "npm:pyright" = "latest"
 "go:golang.org/x/tools/gopls" = "latest"
 
-# 预发布白名单；子表必须留在文件末尾，否则会吞掉上面 [tools] 的键。
+# ── ④ 字体：GitHub Release zip，postinstall 落到用户字体目录 ─────────
+# mise 负责版本解析/下载/解包；落盘与 fc-cache 由 fonts/install.sh 做。
+# when = "always" 让每次 mise install 都能补回被删的字体；脚本按 marker 幂等跳过。
+[tools."github:subframe7536/maple-font"]
+version = "latest"
+asset_pattern = "MapleMonoNL-NF-CN-unhinted.zip"
+postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/fonts/install.sh"', when = "always" }
+
+# 预发布白名单；子表必须放在 [tools] 键之后，否则会吞掉上面的键。
 # [tools."npm:@deepseek-ai/dsh"]
 # version = "latest"
 # prerelease = true
