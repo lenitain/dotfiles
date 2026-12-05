@@ -197,21 +197,34 @@ Zrythm 2.0+ 自带 MCP server，默认关闭。`setup-zrythm-mcp` 从 `API_KEY.s
 
 fx 的 `dotfiles/.fx/mcp.json` 通过 `bearer_token_env = "ZRYTHM_MCP_SECRET"` 连接
 `http://127.0.0.1:7777/mcp`。明文 token 在 `API_KEY.sh`，密文在
-`secrets/API_KEY.sh.age`；轮换时改明文，然后：
+`secrets/API_KEY.sh.age`。
+
+变量名用 `ZRYTHM_MCP_SECRET`，避免和 Zrythm 自己的 `ZRYTHM_MCP_TOKEN` 环境变量
+覆盖冲突：后者要求 `name:grant:secret` 格式，直接塞原始 secret 会让 Zrythm 判定
+格式错误并关闭 MCP。
+
+### 使用
+
+1. 开一个新终端，确认 `ZRYTHM_MCP_SECRET` 已设置、`ZRYTHM_MCP_TOKEN` 未设置。
+   旧终端里残留的 `ZRYTHM_MCP_TOKEN` 会让 Zrythm 关闭 MCP，执行
+   `unset ZRYTHM_MCP_TOKEN` 即可。
+2. 启动 fx。fx 在启动时读取 `ZRYTHM_MCP_SECRET`。
+3. 启动 Zrythm 并打开工程。MCP server 随工程会话启动，监听 `127.0.0.1:7777`。
+4. 在 fx 里运行 `/mcp`，看到 `zrythm` ready 后就可以直接让它操作 Zrythm。
+   `fx mcp show zrythm` 可以查看工具列表。
+
+### 轮换 token
+
+改 `API_KEY.sh` 里的 `ZRYTHM_MCP_SECRET`，然后：
 
 ```bash
 mise run secrets-encrypt
 mise run setup-zrythm-mcp
 ```
 
-变量名用 `ZRYTHM_MCP_SECRET`，避免和 Zrythm 自己的 `ZRYTHM_MCP_TOKEN` 环境变量
-覆盖冲突：后者要求 `name:grant:secret` 格式，直接塞原始 secret 会让 Zrythm 判定
-格式错误并关闭 MCP。
-
-重启 Zrythm 和 fx 生效（fx 在启动时读取 `ZRYTHM_MCP_SECRET`）。Zrythm 运行中任务会
-跳过，避免它退出时覆盖设置；`setup-all` 已把 `setup-zrythm-mcp` 排在 `setup-secrets`
-之后。端口固定 7777，要改端口需同时改 `tasks/lib/zrythm_mcp.py` 的 `PORT` 和
-`.fx/mcp.json` 的 URL。
+重启 Zrythm 和 fx。Zrythm 运行中任务会跳过，避免它退出时覆盖设置；`setup-all` 已把
+`setup-zrythm-mcp` 排在 `setup-secrets` 之后。端口固定 7777，要改端口需同时改
+`tasks/lib/zrythm_mcp.py` 的 `PORT` 和 `.fx/mcp.json` 的 URL。
 
 ## ssh
 
