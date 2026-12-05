@@ -79,19 +79,19 @@ Maple Mono 字体是 `conf.d/tools.toml` 里的 `github:subframe7536/maple-font`
 
 `mise run <task>`，`mise tasks` 是权威列表。
 
-| 任务                  | 作用                                                         | 权限 |
-| --------------------- | ------------------------------------------------------------ | ---- |
-| `setup-all`           | 聚合入口                                                     | sudo |
-| `setup-tuning`        | 桌面调优（Wi-Fi / 电源档位 / NVMe / THP / journald），立即应用 + 体检 | sudo  |
-| `boot-setup`          | systemd-boot / sdboot-manage；带守卫，手动跑，不入 setup-all | sudo |
-| `setup-desktop`       | dconf 桌面设置 + 按 user-dirs.dirs 建 XDG 目录               | 用户 |
-| `setup-secrets`       | 密钥密文 → 本机明文（从 origin/main 取密文解密）              | 用户 |
-| `setup-zrythm`        | Zrythm 桌面项 + MCP 设置；`-- desktop` 或 `-- mcp` 可单独跑（详见 `zrythm/README.md`） | 用户 |
-| `xray-gen-singbox`    | 从 xray 密钥生成 sing-box 客户端配置并校验（本地；手动，不入 setup-all） | 用户 |
-| `setup-build`         | 本地产物编译：qb-open 静态编译 + 壁纸 SVG→PNG 导出            | 用户 |
-| `secrets-encrypt`     | 明文密钥 → age 密文（只写文件，入库走 jj/git 流程）          | 用户 |
-| `xray-deploy`         | 部署/收敛 VPS 上的 xray（远程，手动，不入 setup-all）         | root@VPS |
-| `xray-gen-keys`       | 生成/轮换 REALITY 密钥（手动；`-- --force` 才覆盖身份）       | 用户 |
+| 任务               | 作用                                                                                   | 权限     |
+| ------------------ | -------------------------------------------------------------------------------------- | -------- |
+| `setup-all`        | 聚合入口                                                                               | sudo     |
+| `setup-tuning`     | 桌面调优（Wi-Fi / 电源档位 / NVMe / THP / journald），立即应用 + 体检                  | sudo     |
+| `boot-setup`       | systemd-boot / sdboot-manage；带守卫，手动跑，不入 setup-all                           | sudo     |
+| `setup-desktop`    | dconf 桌面设置 + 按 user-dirs.dirs 建 XDG 目录                                         | 用户     |
+| `setup-secrets`    | 密钥密文 → 本机明文（从 origin/main 取密文解密）                                       | 用户     |
+| `setup-zrythm`     | Zrythm 桌面项 + MCP 设置；`-- desktop` 或 `-- mcp` 可单独跑（详见 `zrythm/README.md`） | 用户     |
+| `xray-gen-singbox` | 从 xray 密钥生成 sing-box 客户端配置并校验（本地；手动，不入 setup-all）               | 用户     |
+| `setup-build`      | 本地产物编译：qb-open 静态编译 + 壁纸 SVG→PNG 导出                                     | 用户     |
+| `secrets-encrypt`  | 明文密钥 → age 密文（只写文件，入库走 jj/git 流程）                                    | 用户     |
+| `xray-deploy`      | 部署/收敛 VPS 上的 xray（远程，手动，不入 setup-all）                                  | root@VPS |
+| `xray-gen-keys`    | 生成/轮换 REALITY 密钥（手动；`-- --force` 才覆盖身份）                                | 用户     |
 
 `boot-setup` 只新建 / 收敛，不卸载现有引导器；检测到 Limine / GRUB / UKI 接管内核安装会中止
 并提示先 `pacman -Rns`。
@@ -156,10 +156,10 @@ proxy-on
 配置文件都一视同仁）。密文集中放在仓库的 `secrets/` 下，`secrets/manifest.toml` 记着
 每份密文该解密回 `$HOME` 下的哪个路径。
 
-| 做什么                  | 命令                                         |
-| ----------------------- | -------------------------------------------- |
-| 改了某个密钥 → 重新加密 | `mise run secrets-encrypt`                   |
-| 换机器 → 解密回原路径   | `mise run setup-secrets`                     |
+| 做什么                  | 命令                       |
+| ----------------------- | -------------------------- |
+| 改了某个密钥 → 重新加密 | `mise run secrets-encrypt` |
+| 换机器 → 解密回原路径   | `mise run setup-secrets`   |
 
 `secrets-encrypt` 不接受参数，加密哪些文件完全由 `secrets/manifest.toml` 的 `[secrets]` 表
 决定。新增密钥时：把明文放到 `$HOME` 下的目标路径，在表里加一条
@@ -185,10 +185,10 @@ gh 的登录凭据同样按文件纳管：`~/.config/gh/hosts.yml` ↔ `secrets/
 
 xray 节点的身份也按文件纳管，拆成两份——密钥和地址分开，改 IP 时不用碰密钥：
 
-| 明文                     | 密文                            | 内容                                                  |
-| ------------------------ | ------------------------------- | ----------------------------------------------------- |
-| `xray/node.yml`          | `secrets/xray-node.yml.age`     | REALITY 私钥 / uuid / short_id + 端口 / dest / SNI / flow |
-| `xray/inventory.yml`     | `secrets/xray-inventory.yml.age` | 真实 VPS 地址                                         |
+| 明文                 | 密文                             | 内容                                                      |
+| -------------------- | -------------------------------- | --------------------------------------------------------- |
+| `xray/node.yml`      | `secrets/xray-node.yml.age`      | REALITY 私钥 / uuid / short_id + 端口 / dest / SNI / flow |
+| `xray/inventory.yml` | `secrets/xray-inventory.yml.age` | 真实 VPS 地址                                             |
 
 `mise run xray-gen-singbox` 从这两份在本地生成 `~/.config/sing-box/config.json`，全程不连 VPS。
 客户端配置是派生文件：每个字段在 `node.yml` / `inventory.yml` 都有唯一真源，所以既不入库
@@ -233,20 +233,20 @@ ssh-keygen -R <host> -f ~/.config/mise/dotfiles/.ssh/known_hosts
 
 ## 不入库的东西
 
-| 路径                                              | 原因                                             |
-| ------------------------------------------------- | ------------------------------------------------ |
-| `dotfiles/.ssh/**`                                | 白名单；只放行 `known_hosts`、`id_ed25519.pub`、`authorized_keys` |
-| `dotfiles/.config/bash/conf.d/*KEY.sh`            | 密钥明文（产物）；密文源码 `*.age` 入库，私钥在 `~/.config/age/keys.txt` |
-| `dotfiles/.config/go/env`                        | `go env -w` 写的运行时文件；镜像由 mise `[env]` 注入 |
-| `dotfiles/.config/umbriel/outputs.toml`         | 显示配置与硬件相关                               |
-| `dotfiles/.config/jj/repos`、`workspaces`         | 每个仓库的本地状态                               |
-| `dotfiles/.config/nvim/lazy-lock.json`            | 插件锁文件                                       |
-| `dotfiles/.config/qutebrowser/bookmarks/`、`quickmarks` | 浏览器自己读写的书签与快标                 |
-| `dotfiles/.local/bin/scripts/qb-open`             | 编译产物                                         |
-| `dotfiles/.local/share/wallpapers/*.svg`、`*.png` | 壁纸生成产物（脚本入库）                         |
-| `xray/node.yml`                                   | REALITY 私钥 / uuid + 服务端参数（模板是 `node.template.yml`） |
-| `xray/inventory.yml`                              | 真实 VPS 地址（模板是 `inventory.template.yml`） |
-| `.ruff_cache/`                                    | ruff 缓存                                        |
+| 路径                                                    | 原因                                                                     |
+| ------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `dotfiles/.ssh/**`                                      | 白名单；只放行 `known_hosts`、`id_ed25519.pub`、`authorized_keys`        |
+| `dotfiles/.config/bash/conf.d/*KEY.sh`                  | 密钥明文（产物）；密文源码 `*.age` 入库，私钥在 `~/.config/age/keys.txt` |
+| `dotfiles/.config/go/env`                               | `go env -w` 写的运行时文件；镜像由 mise `[env]` 注入                     |
+| `dotfiles/.config/umbriel/outputs.toml`                 | 显示配置与硬件相关                                                       |
+| `dotfiles/.config/jj/repos`、`workspaces`               | 每个仓库的本地状态                                                       |
+| `dotfiles/.config/nvim/lazy-lock.json`                  | 插件锁文件                                                               |
+| `dotfiles/.config/qutebrowser/bookmarks/`、`quickmarks` | 浏览器自己读写的书签与快标                                               |
+| `dotfiles/.local/bin/scripts/qb-open`                   | 编译产物                                                                 |
+| `dotfiles/.local/share/wallpapers/*.svg`、`*.png`       | 壁纸生成产物（脚本入库）                                                 |
+| `xray/node.yml`                                         | REALITY 私钥 / uuid + 服务端参数（模板是 `node.template.yml`）           |
+| `xray/inventory.yml`                                    | 真实 VPS 地址（模板是 `inventory.template.yml`）                         |
+| `.ruff_cache/`                                          | ruff 缓存                                                                |
 
 ## 附录
 
@@ -254,17 +254,17 @@ ssh-keygen -R <host> -f ~/.config/mise/dotfiles/.ssh/known_hosts
 
 场景是编程 / 等编译 / 等下载。两件事由 `conf.d/system.toml` 声明，bootstrap 收敛到新机器：
 
-| 内容              | 落点                                                       | 作用                                   |
-| ----------------- | ---------------------------------------------------------- | -------------------------------------- |
-| 关 Wi-Fi 省电     | `/usr/local/bin/wifi-powersave-off` + `.service` + udev 规则 | rtw88 等省电下掉吞吐、加延迟           |
-| 电源档位随供电走  | `/usr/local/bin/power-profile` + `.service` + udev 规则      | 插电 performance / 电池 balanced       |
+| 内容             | 落点                                                         | 作用                             |
+| ---------------- | ------------------------------------------------------------ | -------------------------------- |
+| 关 Wi-Fi 省电    | `/usr/local/bin/wifi-powersave-off` + `.service` + udev 规则 | rtw88 等省电下掉吞吐、加延迟     |
+| 电源档位随供电走 | `/usr/local/bin/power-profile` + `.service` + udev 规则      | 插电 performance / 电池 balanced |
 
 拥塞控制保持内核默认 `cubic`。实测（同一镜像、五轮交错、每轮 6 秒）：
 
-| CC    | 吞吐中位数  | ping 平均 / 峰值 | 重传   |
-| ----- | ----------- | ---------------- | ------ |
-| cubic | 131.7 Mbps  | 9.3 / 19.6 ms    | 0.000% |
-| bbr   | 130.6 Mbps  | 10.1 / 28.8 ms   | 0.000% |
+| CC    | 吞吐中位数 | ping 平均 / 峰值 | 重传   |
+| ----- | ---------- | ---------------- | ------ |
+| cubic | 131.7 Mbps | 9.3 / 19.6 ms    | 0.000% |
+| bbr   | 130.6 Mbps | 10.1 / 28.8 ms   | 0.000% |
 
 吞吐差落在噪声内，bbr 的延迟反而更差（长驻队列）。路径是 130 Mbps 瓶颈、丢包 0、RTT 9 ms，
 BBR 擅长的高丢包 / 高 RTT 两个条件都不成立。`tcp_bbr3` 在本内核另一个模块同名 kfunc
@@ -278,11 +278,11 @@ sudo rm -f /etc/sysctl.d/99-net-tuning.conf /etc/sysctl.d/99-bbr.conf
 
 另三项与硬件无关的系统默认值同在这份文件里：
 
-| 内容              | 落点                                                        | 作用                                  |
-| ----------------- | ----------------------------------------------------------- | ------------------------------------- |
-| NVMe 调度器 none  | `/etc/udev/rules.d/70-nvme-scheduler.rules`                  | 消费级盘去掉 kyber 的队列管理开销      |
-| THP → madvise     | `/etc/tmpfiles.d/thp.conf`                                   | 避开 always 的折叠开销与内存膨胀       |
-| journald 500M     | `/etc/systemd/journald.conf.d/99-journal-size.conf`          | 默认 50M 很快滚完，排查时没有历史     |
+| 内容             | 落点                                                | 作用                              |
+| ---------------- | --------------------------------------------------- | --------------------------------- |
+| NVMe 调度器 none | `/etc/udev/rules.d/70-nvme-scheduler.rules`         | 消费级盘去掉 kyber 的队列管理开销 |
+| THP → madvise    | `/etc/tmpfiles.d/thp.conf`                          | 避开 always 的折叠开销与内存膨胀  |
+| journald 500M    | `/etc/systemd/journald.conf.d/99-journal-size.conf` | 默认 50M 很快滚完，排查时没有历史 |
 
 立即生效 + 体检：
 
@@ -305,10 +305,10 @@ mise run setup-tuning
 
 不用 udiskie：udev 只当触发器，插上后 systemd 拉起一次性单元挂载，挂完进程即退，空闲零常驻。
 
-| 内容       | 落点                                                              |
-| ---------- | ----------------------------------------------------------------- |
-| 触发规则   | `/etc/udev/rules.d/90-usb-automount.rules`（`conf.d/system.toml`）  |
-| 一次性单元 | `~/.config/systemd/user/removable-mount@.service`                 |
+| 内容       | 落点                                                               |
+| ---------- | ------------------------------------------------------------------ |
+| 触发规则   | `/etc/udev/rules.d/90-usb-automount.rules`（`conf.d/system.toml`） |
+| 一次性单元 | `~/.config/systemd/user/removable-mount@.service`                  |
 | 挂载脚本   | `~/.local/bin/scripts/usb-mount`（`udisksctl mount` + mako 通知）  |
 
 设备挂到 `/run/media/<用户>/<卷标>`，yazi 里 `g u` 跳到 `/run/media`。同一设备多个 uevent
