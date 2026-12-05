@@ -110,8 +110,7 @@
 "pacman:hyperfine" = "latest"
 "pacman:tcpdump" = "latest"
 "pacman:acpica" = "latest"
+"pacman:onlyoffice-bin" = "latest"
 
 "flatpak-user:com.tencent.WeChat" = "latest"
 "flatpak-user:com.qq.QQ" = "latest"
-"flatpak-user:org.onlyoffice.desktopeditors" = "latest"
-"flatpak-user:org.zrythm.Zrythm" = "latest"

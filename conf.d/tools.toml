@@ -43,3 +43,12 @@ zmx = "latest"                  # github:neurosnap/zmx
 # [tools."npm:@deepseek-ai/dsh"]
 # version = "latest"
 # prerelease = true
+
+# 2.0 目前只有 alpha；上游的 Linux 预编译包只有 AppImage。
+[tools."github:zrythm/zrythm"]
+version = "latest"
+prerelease = true
+version_order = "published_at"
+asset_pattern = "Zrythm-*-Linux-x86_64.AppImage"
+format = "raw"
+bin = "zrythm"
