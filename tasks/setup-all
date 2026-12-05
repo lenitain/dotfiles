@@ -22,8 +22,9 @@
 #   提供), 挪到末尾会顺序倒挂, 故留在第 2 步。
 #   例外: setup-build (编译本地产物) 不走网络, 但排在倒数第二 —— 它只依赖 dotfiles
 #     已就位的源码, 前面的步骤失败不该挡住编译, 而编译产物本身就是收尾产物。
-#   setup-secrets 排最后: 它是唯一往 $HOME 写密钥明文的步骤, 放最后保证前面的收敛
-#     和编译产物都先落地; 它自己失败也只 warn, 不影响已经做完的步骤。
+#   setup-secrets 和 setup-zrythm-mcp 排最后: 前者是唯一往 $HOME 写密钥明文的步骤,
+#     后者依赖它解出的 ZRYTHM_MCP_SECRET; 放最后保证前面的收敛和编译产物先落地。
+#     两步各自失败也只 warn, 不影响已经做完的步骤。
 
 set -euo pipefail
 
@@ -77,5 +78,8 @@ run_step setup-build          "qb-open 编译 + 壁纸导出"
 
 # ── 最后: 密钥密文解密 ──
 run_step setup-secrets        "密钥密文解密"
+
+# ── 依赖密钥的派生配置 ──
+run_step setup-zrythm-mcp     "Zrythm MCP 设置"
 
 ok "bootstrap 完成: 系统+工具+配置已同步到最新 (失败项见上方 warn)"

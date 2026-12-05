@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+#MISE description="用 ZRYTHM_MCP_SECRET 生成 Zrythm 的 MCP 设置（token 名 fx，Full Access）"
+#
+# Zrythm 2.0+ 自带 MCP server，默认关闭。这里把 mcpEnabled / mcpPort /
+# mcpTokens 写进 QSettings 的 INI 文件；token 只存 SHA-256，明文由
+# setup-secrets 从 API_KEY.sh 还原。
+#
+# 依赖 setup-secrets，在 setup-all 里排在它后面。Zrythm 正在运行时跳过，
+# 避免它退出时用内存里的旧设置覆盖本次写入。
+
+set -euo pipefail
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$script_dir/lib/log.sh"
+
+key_file="${BASH_CONFIG_HOME:-$HOME/.config/bash}/conf.d/API_KEY.sh"
+settings="${XDG_CONFIG_HOME:-$HOME/.config}/Zrythm.org/Zrythm.conf"
+token_name="fx"
+grant="full"
+
+# API_KEY.sh 是密钥明文的目标路径；环境里的同名变量可能过期，以文件为准。
+if [ -r "$key_file" ]; then
+  # shellcheck disable=SC1090
+  . "$key_file"
+fi
+if [ -z "${ZRYTHM_MCP_SECRET:-}" ]; then
+  err "缺少 ZRYTHM_MCP_SECRET（$key_file）；先 mise run setup-secrets"
+  exit 1
+fi
+
+if pgrep -x zrythm >/dev/null 2>&1; then
+  warn "Zrythm 正在运行；关闭后重跑，避免退出时覆盖设置"
+  exit 1
+fi
+
+command -v python3 >/dev/null || { err "python3 没装"; exit 1; }
+command -v sha256sum >/dev/null || { err "sha256sum 没装"; exit 1; }
+
+digest="$(printf '%s' "$ZRYTHM_MCP_SECRET" | sha256sum | awk '{print $1}')"
+
+info "写入 Zrythm MCP 设置: $settings"
+result="$(python3 "$script_dir/lib/zrythm_mcp.py" "$settings" "$token_name" "$grant" "$digest")"
+case "$result" in
+  unchanged) ok "Zrythm MCP 设置已最新" ;;
+  changed) ok "Zrythm MCP 设置已写入（token $token_name / $grant）" ;;
+  *) err "zrythm_mcp.py 返回未知结果: $result"; exit 1 ;;
+esac
