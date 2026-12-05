@@ -111,7 +111,6 @@
 "pacman:hyperfine" = "latest"
 "pacman:tcpdump" = "latest"
 "pacman:kicad" = "latest"
-"pacman:ardour" = "latest"
 
 "flatpak-user:com.tencent.WeChat" = "latest"
 "flatpak-user:com.qq.QQ" = "latest"
