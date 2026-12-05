@@ -12,7 +12,7 @@ Zrythm 2.0 目前只有 alpha，Linux 预编译包只有 AppImage。mise 负责�
 | `tasks/setup-zrythm` | 唯一用户入口；`desktop`、`mcp` 或两段都跑                                       |
 | `conf.d/tools.toml`  | 工具版本、AppImage asset、`postinstall` 钩子                                    |
 
-`tasks/lib` 只放通用库，Zrythm 的实现不放在那里。
+`lib/` 只放通用库，Zrythm 的实现不放在那里。
 
 ## 生命周期
 

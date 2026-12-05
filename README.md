@@ -1,9 +1,9 @@
 # dotfiles(mise)
 
 Arch + umbriel 工作站的声明式配置。mise 管工具版本与系统收敛，`dotfiles/` 是家目录的源树，
-`tasks/` 是一次性同步任务，`xray/` 管代理域：VPS 端 xray 部署与本地生成 sing-box
-客户端配置，`rime/` 管万象拼音：把 mise 装好的方案部署到 fcitx5，`zrythm/` 管
-Zrythm 域：桌面项与 MCP 设置。
+`lib/` 是 `tasks/` 与域脚本共用的脚本库，`tasks/` 是一次性同步任务，`xray/` 管代理域：
+VPS 端 xray 部署与本地生成 sing-box 客户端配置，`rime/` 管万象拼音：把 mise 装好的
+方案部署到 fcitx5，`zrythm/` 管 Zrythm 域：桌面项与 MCP 设置。
 
 ## 结构
 
@@ -21,9 +21,10 @@ Zrythm 域：桌面项与 MCP 设置。
 │   └── hooks.toml        #   [bootstrap.hooks]     声明式段覆盖不到的命令
 ├── dotfiles/             # 家目录源树（相对 HOME），symlink 部署
 ├── fonts/                # 字体：Maple Mono 安装脚本（mise postinstall 调用）
+├── lib/                  # 共用脚本库（日志等，tasks 与域脚本共用）
 ├── rime/                 # 万象拼音：部署到 fcitx5（mise postinstall 调用）
 ├── secrets/              # 密钥密文（age 加密），入库；明文只在本机
-├── tasks/                # 一次性同步任务（lib/ 是共用库）
+├── tasks/                # 一次性同步任务
 ├── xray/                 # 代理域：VPS 端 xray（ansible）+ 本地生成 sing-box 客户端配置
 ├── zrythm/               # Zrythm 域：桌面项 + MCP 设置
 └── README.md

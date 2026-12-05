@@ -11,7 +11,7 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "$script_dir/.." && pwd)"
-source "$script_dir/lib/log.sh"
+source "$script_dir/../lib/log.sh"
 
 zrythm_dir="$repo_root/zrythm"
 key_file="${BASH_CONFIG_HOME:-$HOME/.config/bash}/conf.d/API_KEY.sh"

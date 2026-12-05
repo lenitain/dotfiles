@@ -1,8 +1,9 @@
-# 工具来源分四类：
+# 工具来源分五类：
 #   ① 语言运行时        → mise 内建插件（core:*）
 #   ② 成品（独立二进制）→ GitHub Release（aqua:* / github:*，自带 checksum / 签名）
 #   ③ 语言生态工具      → 语言包管理器（npm: / go: / cargo:）
-#   ④ 字体资产          → GitHub Release zip + postinstall
+#   ④ 纯资产            → GitHub Release zip + postinstall（when = "always"）
+#   ⑤ 用户级配置应用    → GitHub Release + postinstall + setup task
 # 有 mise 原生 shorthand 的一律写 shorthand，来源由 registry 决定；
 # registry 换后端时用 `mise backends switch -g` 迁移。
 
@@ -40,7 +41,7 @@ zmx = "latest"                  # github:neurosnap/zmx
 "npm:pyright" = "latest"
 "go:golang.org/x/tools/gopls" = "latest"
 
-# ── ④ 资产：GitHub Release zip，postinstall 落到用户目录 ───────────
+# ── ④ 纯资产：GitHub Release zip，postinstall 落到用户目录 ─────────
 # mise 负责版本解析/下载/解包；落盘与外部命令由各自的脚本做。
 # when = "always" 让每次 mise install 都能补回被删的目标目录；脚本按 marker 幂等跳过。
 [tools."github:subframe7536/maple-font"]
@@ -55,11 +56,7 @@ version = "latest"
 asset_pattern = "rime-wanxiang-base.zip"
 postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/rime/install.sh"', when = "always" }
 
-# 预发布白名单；子表必须放在 [tools] 键之后，否则会吞掉上面的键。
-# [tools."npm:@deepseek-ai/dsh"]
-# version = "latest"
-# prerelease = true
-
+# ── ⑤ 用户级配置应用：postinstall 做安装期落地，setup task 做日常收敛 ──
 # 2.0 目前只有 alpha；上游的 Linux 预编译包只有 AppImage。
 [tools."github:zrythm/zrythm"]
 version = "latest"
@@ -74,3 +71,8 @@ bin = "zrythm"
 # 并回滚刚装的版本，桌面项失败不该丢掉二进制。日常收敛由
 # `mise run setup-zrythm -- desktop` 负责。
 postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/zrythm/desktop.sh" || true', when = "install" }
+
+# 预发布工具只在显式写 `prerelease = true` 时启用；子表必须放在 [tools] 键之后。
+# [tools."npm:@deepseek-ai/dsh"]
+# version = "latest"
+# prerelease = true

@@ -14,7 +14,7 @@
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$script_dir/../tasks/lib/log.sh"
+source "$script_dir/../lib/log.sh"
 
 TOOL="github:zrythm/zrythm"
 APP_ID="org.zrythm.Zrythm"

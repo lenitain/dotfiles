@@ -3,7 +3,7 @@
 
 set -euo pipefail
 
-source "$(dirname "${BASH_SOURCE[0]}")/lib/log.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/log.sh"
 
 # ── 守卫: 必须以普通用户运行, 防止误写 root 域 ──
 if [ "$(id -u)" -eq 0 ]; then

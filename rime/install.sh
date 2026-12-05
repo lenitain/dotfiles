@@ -9,7 +9,7 @@
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$script_dir/../tasks/lib/log.sh"
+source "$script_dir/../lib/log.sh"
 
 TOOL="github:amzxyz/rime-wanxiang"
 RIME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fcitx5/rime"

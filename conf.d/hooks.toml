@@ -6,7 +6,7 @@ run = "command -v bat >/dev/null 2>&1 && bat cache --build || true"
 [bootstrap.hooks.final]
 run = """
   set -euo pipefail
-  . "{{ config_root }}/.config/mise/tasks/lib/log.sh"
+  . "{{ config_root }}/.config/mise/lib/log.sh"
 
   # files 阶段只负责写盘；udevd 要 reload 后才重读规则表，否则新规则要等重启。
   info "重载 udev 规则 ..."

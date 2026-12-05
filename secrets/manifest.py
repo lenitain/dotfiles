@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 供 tasks/secrets-encrypt、tasks/setup-secrets 共用：
+# secrets 清单解析器，供 tasks/secrets-encrypt、tasks/setup-secrets 共用：
 # stdin 读 secrets/manifest.toml，stdout 输出 "<密文文件名>\t<$HOME 相对路径>"。
 
 import sys
