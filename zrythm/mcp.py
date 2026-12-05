@@ -1,9 +1,10 @@
-#!/usr/bin/env python3
-# 供 tasks/setup-zrythm-mcp 使用：更新 Zrythm 的 QSettings INI 里的 MCP 设置。
+# 供 tasks/setup-zrythm 使用：更新 Zrythm 的 QSettings INI 里的 MCP 设置。
 #
 # 只改 [General] 段的 mcpEnabled / mcpPort / mcpTokens，其余行原样保留。
 # mcpTokens 是 QSettings 的 QStringList：逗号分隔，含逗号的项用双引号包起来。
+# secret 从 stdin 原样读入，SHA-256 在这里算；argv 里不出现明文。
 
+import hashlib
 import os
 import re
 import stat
@@ -11,7 +12,6 @@ import sys
 import tempfile
 
 SECTION = "General"
-PORT = "7777"
 TOKEN_KEY = "mcpTokens"
 
 
@@ -112,15 +112,26 @@ def update_general(lines, values):
 
 def main():
     if len(sys.argv) != 5:
-        sys.exit(f"用法: {sys.argv[0]} <settings.ini> <token 名> <grant> <sha256>")
-    path, name, grant, digest = sys.argv[1:]
+        sys.exit(
+            f"用法: {sys.argv[0]} <settings.ini> <token 名> <grant> <port>"
+            "（secret 从 stdin 读）"
+        )
+    path, name, grant, port = sys.argv[1:]
 
     if not name or "|" in name or ":" in name:
         sys.exit("token 名不能为空，也不能包含 '|' 或 ':'")
     if grant not in {"query", "control", "full"}:
         sys.exit("grant 必须是 query、control 或 full")
-    if not re.fullmatch(r"[0-9a-f]{64}", digest):
-        sys.exit("sha256 必须是 64 位小写十六进制")
+    if not port.isdigit() or not 1 <= int(port) <= 65535:
+        sys.exit("port 必须是 1-65535 的整数")
+    port = str(int(port))
+
+    if sys.stdin.isatty():
+        sys.exit("secret 从 stdin 读；用法: printf '%s' \"$ZRYTHM_MCP_SECRET\" | ...")
+    secret = sys.stdin.buffer.read()
+    if not secret:
+        sys.exit("stdin 没有 secret")
+    digest = hashlib.sha256(secret).hexdigest()
 
     try:
         with open(path, encoding="utf-8") as f:
@@ -134,7 +145,7 @@ def main():
     tokens.append(f"{name}|{grant}|{digest}")
     values = {
         "mcpEnabled": "true",
-        "mcpPort": PORT,
+        "mcpPort": port,
         TOKEN_KEY: render_list(tokens),
     }
 

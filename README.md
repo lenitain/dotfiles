@@ -1,7 +1,8 @@
 # dotfiles(mise)
 
 Arch + umbriel 工作站的声明式配置。mise 管工具版本与系统收敛，`dotfiles/` 是家目录的源树，
-`tasks/` 是一次性同步任务，`xray/` 管代理域：VPS 端 xray 部署与本地生成 sing-box 客户端配置。
+`tasks/` 是一次性同步任务，`xray/` 管代理域：VPS 端 xray 部署与本地生成 sing-box
+客户端配置，`zrythm/` 管 Zrythm 域：桌面项与 MCP 设置。
 
 ## 结构
 
@@ -21,6 +22,7 @@ Arch + umbriel 工作站的声明式配置。mise 管工具版本与系统收敛
 ├── secrets/              # 密钥密文（age 加密），入库；明文只在本机
 ├── tasks/                # 一次性同步任务（lib/ 是共用库）
 ├── xray/                 # 代理域：VPS 端 xray（ansible）+ 本地生成 sing-box 客户端配置
+├── zrythm/               # Zrythm 域：桌面项 + MCP 设置
 └── README.md
 ```
 
@@ -37,7 +39,7 @@ mise ls                # 已装工具
 
 `setup-all` 依次跑：`mise bootstrap` → `mise install` + `mise upgrade` → `setup-tuning` →
 `setup-desktop` → `setup-fonts` → `setup-rime-wanxiang` →
-`setup-build` → `setup-secrets` → `setup-zrythm-mcp`。更新类步骤软失败：挂了只 warn，
+`setup-build` → `setup-secrets` → `setup-zrythm`。更新类步骤软失败：挂了只 warn，
 不中断后面的收敛。
 
 升级只在 `setup-all` 里做：它先 `sudo pacman -Syu --noconfirm` 再装声明里的包
@@ -78,7 +80,7 @@ mise ls                # 已装工具
 | `setup-fonts`         | Maple Mono 字体                                              | 用户 |
 | `setup-rime-wanxiang` | 万象拼音 → fcitx5                                            | 用户 |
 | `setup-secrets`       | 密钥密文 → 本机明文（从 origin/main 取密文解密）              | 用户 |
-| `setup-zrythm-mcp`    | 从 `ZRYTHM_MCP_SECRET` 生成 Zrythm MCP 设置（`setup-all` 末步） | 用户 |
+| `setup-zrythm`        | Zrythm 桌面项 + MCP 设置；`-- desktop` 或 `-- mcp` 可单独跑（详见 `zrythm/README.md`） | 用户 |
 | `xray-gen-singbox`    | 从 xray 密钥生成 sing-box 客户端配置并校验（本地；手动，不入 setup-all） | 用户 |
 | `setup-build`         | 本地产物编译：qb-open 静态编译 + 壁纸 SVG→PNG 导出            | 用户 |
 | `secrets-encrypt`     | 明文密钥 → age 密文（只写文件，入库走 jj/git 流程）          | 用户 |
@@ -189,42 +191,10 @@ xray 节点的身份也按文件纳管，拆成两份——密钥和地址分开
 REALITY 密钥**只能生成一次**：它是节点身份，重算等于换节点，所有客户端立即断连。
 `roles/xray` 不再自动生成密钥，要换只能显式 `mise run xray-gen-keys -- --force`。
 
-## Zrythm MCP
+## Zrythm
 
-Zrythm 2.0+ 自带 MCP server，默认关闭。`setup-zrythm-mcp` 从 `API_KEY.sh` 的
-`ZRYTHM_MCP_SECRET` 生成 `~/.config/Zrythm.org/Zrythm.conf` 的 `mcpEnabled`、`mcpPort`
-和 `mcpTokens`：token 名 `fx`，权限 Full Access，设置里只存 token 的 SHA-256。
-
-fx 的 `dotfiles/.fx/mcp.json` 通过 `bearer_token_env = "ZRYTHM_MCP_SECRET"` 连接
-`http://127.0.0.1:7777/mcp`。明文 token 在 `API_KEY.sh`，密文在
-`secrets/API_KEY.sh.age`。
-
-变量名用 `ZRYTHM_MCP_SECRET`，避免和 Zrythm 自己的 `ZRYTHM_MCP_TOKEN` 环境变量
-覆盖冲突：后者要求 `name:grant:secret` 格式，直接塞原始 secret 会让 Zrythm 判定
-格式错误并关闭 MCP。
-
-### 使用
-
-1. 开一个新终端，确认 `ZRYTHM_MCP_SECRET` 已设置、`ZRYTHM_MCP_TOKEN` 未设置。
-   旧终端里残留的 `ZRYTHM_MCP_TOKEN` 会让 Zrythm 关闭 MCP，执行
-   `unset ZRYTHM_MCP_TOKEN` 即可。
-2. 启动 fx。fx 在启动时读取 `ZRYTHM_MCP_SECRET`。
-3. 启动 Zrythm 并打开工程。MCP server 随工程会话启动，监听 `127.0.0.1:7777`。
-4. 在 fx 里运行 `/mcp`，看到 `zrythm` ready 后就可以直接让它操作 Zrythm。
-   `fx mcp show zrythm` 可以查看工具列表。
-
-### 轮换 token
-
-改 `API_KEY.sh` 里的 `ZRYTHM_MCP_SECRET`，然后：
-
-```bash
-mise run secrets-encrypt
-mise run setup-zrythm-mcp
-```
-
-重启 Zrythm 和 fx。Zrythm 运行中任务会跳过，避免它退出时覆盖设置；`setup-all` 已把
-`setup-zrythm-mcp` 排在 `setup-secrets` 之后。端口固定 7777，要改端口需同时改
-`tasks/lib/zrythm_mcp.py` 的 `PORT` 和 `.fx/mcp.json` 的 URL。
+AppImage 安装、桌面项、MCP 设置、启动包装与窗口规则见 `zrythm/README.md`。
+`mise run setup-zrythm` 收敛全部；`setup-all` 在 `setup-secrets` 之后跑它。
 
 ## ssh
 

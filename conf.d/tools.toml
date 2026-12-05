@@ -52,3 +52,9 @@ version_order = "published_at"
 asset_pattern = "Zrythm-*-Linux-x86_64.AppImage"
 format = "raw"
 bin = "zrythm"
+# AppImage 里的 .desktop / 图标 / MIME 定义不会随二进制一起落地（mise 只放
+# bin 目录，这个 runtime 也没有 --appimage-install）。postinstall 只在真正
+# 安装 / 升级后刷新；|| true 是因为 mise 会把 postinstall 失败当成安装失败
+# 并回滚刚装的版本，桌面项失败不该丢掉二进制。日常收敛由
+# `mise run setup-zrythm -- desktop` 负责。
+postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/zrythm/desktop.sh" || true', when = "install" }

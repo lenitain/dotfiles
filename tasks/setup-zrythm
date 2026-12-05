@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+#MISE description="Zrythm 用户级配置：桌面项 + MCP server 设置（-- desktop / -- mcp 可单独跑）"
+#
+# 两个阶段，触发时机不同：
+#   desktop  安装/升级后刷新 AppImage 里的 .desktop / 图标 / MIME；不需要密钥。
+#   mcp      从 API_KEY.sh 的 ZRYTHM_MCP_SECRET 生成 MCP 设置；需要密钥，且
+#            Zrythm 运行时会用内存里的旧设置覆盖文件，必须先退出。
+# 默认两段都跑，各自独立，最后汇总退出码。域文档见 zrythm/README.md。
+
+set -euo pipefail
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo_root="$(cd "$script_dir/.." && pwd)"
+source "$script_dir/lib/log.sh"
+
+zrythm_dir="$repo_root/zrythm"
+key_file="${BASH_CONFIG_HOME:-$HOME/.config/bash}/conf.d/API_KEY.sh"
+settings="${XDG_CONFIG_HOME:-$HOME/.config}/Zrythm.org/Zrythm.conf"
+MCP_PORT=7777
+MCP_TOKEN_NAME=fx
+MCP_GRANT=full
+
+run_desktop() {
+  bash "$zrythm_dir/desktop.sh"
+}
+
+run_mcp() {
+  # API_KEY.sh 是密钥明文的目标路径；环境里的同名变量可能过期，文件存在时以文件为准。
+  if [ -r "$key_file" ]; then
+    # shellcheck disable=SC1090
+    . "$key_file"
+  fi
+  if [ -z "${ZRYTHM_MCP_SECRET:-}" ]; then
+    err "缺少 ZRYTHM_MCP_SECRET（$key_file）；先 mise run setup-secrets"
+    return 1
+  fi
+
+  if command -v pgrep >/dev/null && pgrep -x zrythm >/dev/null 2>&1; then
+    warn "Zrythm 正在运行；关闭后重跑，避免它退出时覆盖设置"
+    return 1
+  fi
+
+  command -v python3 >/dev/null || { err "python3 没装"; return 1; }
+
+  info "写入 Zrythm MCP 设置: $settings"
+  local result
+  if ! result="$(printf '%s' "$ZRYTHM_MCP_SECRET" | python3 "$zrythm_dir/mcp.py" \
+    "$settings" "$MCP_TOKEN_NAME" "$MCP_GRANT" "$MCP_PORT")"; then
+    err "写入 Zrythm MCP 设置失败"
+    return 1
+  fi
+
+  case "$result" in
+    unchanged) ok "Zrythm MCP 设置已最新" ;;
+    changed) ok "Zrythm MCP 设置已写入（token $MCP_TOKEN_NAME / $MCP_GRANT）" ;;
+    *) err "zrythm/mcp.py 返回未知结果: $result"; return 1 ;;
+  esac
+}
+
+case "${1:-all}" in
+  desktop) run_desktop ;;
+  mcp) run_mcp ;;
+  all)
+    status=0
+    run_desktop || status=1
+    run_mcp || status=1
+    exit "$status"
+    ;;
+  *)
+    err "用法: mise run setup-zrythm [-- desktop|mcp]"
+    exit 2
+    ;;
+esac
