@@ -16,6 +16,10 @@ __pycache__/
 xray/node.yml
 xray/inventory.yml
 
+# 本机描述: dotfiles 的模板从这里读机器相关的值。每台机器一份, 由示例复制:
+#   cp local/machine.example.toml local/machine.toml
+local/machine.toml
+
 # fx: 运行时产物与凭据一律不入库, 只放行需要版本管理的配置
 #     FX_HOME 指向 dotfiles/.fx (真实目录, 非 symlink), 原因见 conf.d/fx.toml
 #     新增要跟踪的文件时, 在下面加一条 !dotfiles/.fx/<文件>

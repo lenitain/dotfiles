@@ -1,10 +1,15 @@
 # video-note config. The installed copy lives at ~/.config/video-note/config.toml.
 # Environment variables override this file; CLI flags override both.
+#
+# 模板源：模型服务跟 Key 所在的环境变量走，ASR 设备跟机器走，
+# 值在 local/machine.toml 的 [video_note]。
 
+{% set machine = read_toml(path=mise_config_dir ~ "/local/machine.toml") -%}
+{% set m = machine.video_note -%}
 [llm]
 # deepseek / openai / openai_gpt4 / openai_gpt35 / qwen / glm / moonshot /
 # minimax (MiniMax 境外站) / minimax_cn (MiniMax 国内站) / custom
-provider = "minimax_cn"
+provider = "{{ m.provider }}"
 # Only needed for custom; leave empty for built-in providers.
 base_url = ""
 model = ""
@@ -18,7 +23,7 @@ api_key_env = ""
 token_plan_key = ""
 # 这个环境变量里放的是 Token Plan 订阅 Key（sk-cp- 开头）。
 # 若你把订阅 Key 改放到 MINIMAX_CN_TOKEN_PLAN_API_KEY 里，就改成那个名字。
-token_plan_key_env = "MINIMAX_CN_API_KEY"
+token_plan_key_env = "{{ m.token_plan_key_env }}"
 
 [asr]
 # base = faster-whisper 的基础多语言模型（模型约 140MB，速度较快，准确率一般）
@@ -26,7 +31,7 @@ token_plan_key_env = "MINIMAX_CN_API_KEY"
 # 中文更推荐 paraformer-zh（CPU 快）或 small / belle-turbo-zh（更准）
 model = "base"
 # cpu / cuda
-device = "cpu"
+device = "{{ m.asr_device }}"
 
 [bilibili]
 # Needed for Bilibili AI subtitles. Public subtitles work without these.

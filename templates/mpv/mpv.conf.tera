@@ -1,0 +1,8 @@
+# 视频后端 & 硬解
+{% set m = read_toml(path=mise_config_dir ~ "/local/machine.toml") -%}
+gpu-api={{ m.mpv.gpu_api }}
+hwdec={{ m.mpv.hwdec }}
+
+# UI font (OSD / progress bar / notifications)
+osd-font=Noto Sans CJK SC
+osd-font-size=13

@@ -13,8 +13,13 @@ autostart = [
   'swaybg -i "$HOME/.local/share/wallpapers/starry-night-sky.png"',
 ]
 
-[events]
 # 合盖时把笔记本内屏从桌面布局里摘掉（物理面板随之熄灭），
 # 开盖时放回并恢复 outputs.toml 里的模式 / 缩放 / 位置。
-lid_close = "umbriel msg output-disable eDP-1"
-lid_open = "umbriel msg output-enable eDP-1"
+# 内屏输出名随机器而变，在 local/machine.toml 的 internal_output；
+# 台式机没有内屏，删掉那一行，整段就不写。
+{% set machine = read_toml(path=mise_config_dir ~ "/local/machine.toml") -%}
+{% if machine.internal_output -%}
+[events]
+lid_close = "umbriel msg output-disable {{ machine.internal_output }}"
+lid_open = "umbriel msg output-enable {{ machine.internal_output }}"
+{% endif -%}

@@ -1,0 +1,42 @@
+# 本机描述：随机器而变的值，dotfiles 的模板从这里读。
+#
+# 这份文件不入库（根 .gitignore 忽略 local/machine.toml）。新机器建法：
+#
+#   cp local/machine.example.toml local/machine.toml
+#
+# 然后按本机改。读它的模板：
+#
+#   templates/umbriel/outputs.toml.tera        显示器布局
+#   templates/umbriel/session.toml.tera        合盖钩子用到的内屏输出名
+#   templates/mpv/mpv.conf.tera                视频后端与硬解
+#   templates/video-note/config.toml.tera      模型服务与 ASR 设备
+
+# 内屏的输出名：笔记本才有。台式机删掉这一行，模板据此不写合盖钩子。
+internal_output = "eDP-1"
+
+[mpv]
+# 视频后端：vulkan / opengl / auto；硬解：auto-safe / no / vaapi / nvdec
+gpu_api = "vulkan"
+hwdec = "auto-safe"
+
+[video_note]
+# 模型服务：minimax_cn / minimax / openai / deepseek ...
+provider = "minimax_cn"
+# Token Plan Key 所在的环境变量名（跟 provider 走）
+token_plan_key_env = "MINIMAX_CN_API_KEY"
+# ASR 设备：cpu / cuda（装了 CUDA 的 N 卡才填 cuda）
+asr_device = "cpu"
+
+# 显示器：顺序就是布局顺序。每项是一个 [output."<name>"] 表的内容。
+[[output]]
+name = "eDP-1"
+mode = "1920x1080@60.049"
+scale = 1.25
+position = [0, 0]
+
+[[output]]
+name = "HDMI-A-1"
+mode = "2560x1440@74.968"
+scale = 1.6
+position = [-32, -900]
+comment = "外接显示器，放在笔记本屏幕正上方（水平居中）"

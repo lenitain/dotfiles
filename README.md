@@ -20,6 +20,8 @@ VPS 端 xray 部署与本地生成 sing-box 客户端配置，`rime/` 管万象�
 │   ├── age.toml          #   [env]                 age 的后量子策略（AGE_PQC_REQUIRED）
 │   └── hooks.toml        #   [bootstrap.hooks]     声明式段覆盖不到的命令
 ├── dotfiles/             # 家目录源树（相对 HOME），symlink / symlink-each 部署
+├── templates/            # 随机器而变的配置的模板源，mode = "template" 渲染
+├── local/                # 本机描述：模板读的值（machine.toml 不入库，示例入库）
 ├── fonts/                # 字体：Maple Mono 安装脚本（mise postinstall 调用）
 ├── lib/                  # 共用脚本库（日志等，tasks 与域脚本共用）
 ├── rime/                 # 万象拼音：部署到 fcitx5（mise postinstall 调用）
@@ -70,6 +72,9 @@ Maple Mono 字体是 `conf.d/tools.toml` 里的 `github:subframe7536/maple-font`
 - 程序还会往目录里写运行时产物的条目用 `symlink-each` + `manifest = "git"`：目标保持真实
   目录，只把入库的文件逐个软链过去，产物落在真实目录、不再进源树。清单见
   `conf.d/dotfiles.toml`。
+- 内容随机器而变的条目用 `mode = "template"`：源在 `templates/`，值在 `local/machine.toml`
+  （每台机器一份，不入库，模板见 `local/machine.example.toml`）。apply 把它渲染成真实
+  文件，所以同一目录的 `symlink-each` 条目要 `exclude` 掉那个目标。改值后 `mise dot apply`。
 - `mise use -g`、`packages use` 把新条目写进全局 `config.toml`，要保持分层就直接编辑
   `conf.d/tools.toml`、`conf.d/packages.toml`。
 - `~/.fx`（fx coding agent）不软链，而是让 `FX_HOME` 指向 `dotfiles/.fx` 这个真实目录：
@@ -114,6 +119,7 @@ mise bootstrap plan          # 并排「当前 vs 期望」
 ```bash
 sudo pacman -Syu git mise
 git clone <repo> ~/.config/mise && cd ~/.config/mise
+cp local/machine.example.toml local/machine.toml   # 按本机改：内屏、显示器、GPU、模型服务
 mise trust
 mise bootstrap --yes
 ```
@@ -252,8 +258,8 @@ ssh-keygen -R <host> -f ~/.config/mise/dotfiles/.ssh/known_hosts
 | `dotfiles/.ssh/**`                                      | 白名单；只放行 `known_hosts`、`id_ed25519.pub`、`authorized_keys`        |
 | `dotfiles/.config/bash/conf.d/*KEY.sh`                  | 密钥明文兜底；密文源码 `*.age` 入库，私钥在 `~/.config/age/keys.txt`     |
 | `dotfiles/.config/go/env`                               | `go env -w` 写的运行时文件；镜像由 mise `[env]` 注入                     |
-| `dotfiles/.config/umbriel/outputs.toml`                 | 显示配置与硬件相关（兜底）                                               |
 | `dotfiles/.config/qutebrowser/qsettings/`               | 浏览器运行时状态（兜底）                                                 |
+| `local/machine.toml`                                    | 本机描述（示例 `local/machine.example.toml`），模板从这里读机器相关的值  |
 | `xray/node.yml`                                         | REALITY 私钥 / uuid + 服务端参数（模板是 `node.template.yml`）           |
 | `xray/inventory.yml`                                    | 真实 VPS 地址（模板是 `inventory.template.yml`）                         |
 | `.ruff_cache/`                                          | ruff 缓存                                                                |
@@ -261,8 +267,7 @@ ssh-keygen -R <host> -f ~/.config/mise/dotfiles/.ssh/known_hosts
 `symlink-each` 条目的目录里，运行时产物落在真实目录而不是源树：密钥明文在
 `~/.config/bash/conf.d/API_KEY.sh`，jj 每仓状态在 `~/.config/jj/repos/`，插件锁在
 `~/.config/nvim/lazy-lock.json`，qutebrowser 的 Qt 状态在
-`~/.config/qutebrowser/qsettings/`，umbriel 的显示器布局在
-`~/.config/umbriel/outputs.toml`，编译产物在 `~/.local/bin/scripts/qb-open`，壁纸成品
+`~/.config/qutebrowser/qsettings/`，编译产物在 `~/.local/bin/scripts/qb-open`，壁纸成品
 （SVG/PNG）在 `~/.local/share/wallpapers/`。源树里不再
 有它们，也就没有对应的忽略行。qutebrowser 的 `bookmarks/urls` 与 `quickmarks` 相反：它们
 入库，浏览器经链接直接改源文件，git status 里能看到改动。
@@ -349,12 +354,15 @@ ACTION=="add", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", ATTR{charge_typ
 
 ### umbriel 显示布局
 
-`~/.config/umbriel/outputs.toml` 与硬件绑定，不入库（根 `.gitignore`）。umbriel 自己的
-`~/.config/umbriel/config.toml` 用 `[include.optional]` 引入它，换机器缺这个文件也不报错。
+`~/.config/umbriel/outputs.toml` 由 `templates/umbriel/outputs.toml.tera` 渲染，输出名 /
+模式 / 缩放 / 位置写在 `local/machine.toml` 的 `[[output]]`，换机器只改那份。umbriel 自己的
+`~/.config/umbriel/config.toml` 用 `[include.optional]` 引入 outputs.toml。
 
-布局改这个文件：`position` 用逻辑像素（按各屏 scale 缩放后算），主屏要显式固定在原点。
-本机（联想 81YN）是内屏 eDP-1 固定在 (0, 0)、外屏 HDMI-A-1 放在 (-32, -900)，
-外屏在主屏正上方且水平居中，具体数值写在文件注释里。
+布局改 `local/machine.toml`：`position` 用逻辑像素（按各屏 scale 缩放后算），主屏要显式固定
+在原点。本机（联想 81YN）是内屏 eDP-1 固定在 (0, 0)、外屏 HDMI-A-1 放在 (-32, -900)，
+外屏在主屏正上方且水平居中。改完 `mise dot apply`。
+
+`session.toml` 的合盖钩子用同一个 `internal_output`：台式机删掉那一行，钩子就不写。
 
 ### 壁纸
 

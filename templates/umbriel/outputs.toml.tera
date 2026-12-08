@@ -1,0 +1,16 @@
+# 显示器配置。
+#
+# 模式里的刷新率带小数（60.049 / 74.968）一样认。
+# 输出名 / 模式 / 缩放 / 位置随机器而变，值在 local/machine.toml。
+
+{% set machine = read_toml(path=mise_config_dir ~ "/local/machine.toml") -%}
+{% for out in machine.output -%}
+{% if not loop.first %}
+{% endif -%}
+{% if out.comment %}# {{ out.comment }}
+{% endif -%}
+[output."{{ out.name }}"]
+mode = "{{ out.mode }}"
+scale = {{ out.scale }}
+position = [{{ out.position[0] }}, {{ out.position[1] }}]
+{% endfor -%}
