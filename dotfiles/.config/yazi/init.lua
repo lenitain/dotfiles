@@ -11,7 +11,11 @@ Status:children_add(function()
 		return ""
 	end
 
-	local dir, name = ya.readable_path(tostring(h.url)):match("^(.*/)([^/]*)$")
+	local path = ya.readable_path(tostring(h.url))
+	local dir, name = path:match("^(.*/)([^/]*)$")
+	if not dir then
+		dir, name = path, ""
+	end
 
 	local base = ui.Style():fg("reset"):bg("reset")
 	return ui.Line {
