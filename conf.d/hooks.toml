@@ -1,0 +1,50 @@
+# hooks：声明式段覆盖不到的命令。
+
+[bootstrap.hooks.post-dotfiles]
+run = "command -v bat >/dev/null 2>&1 && bat cache --build || true"
+
+[bootstrap.hooks.final]
+run = """
+  set -euo pipefail
+  . "{{ config_root }}/.config/mise/lib/log.sh"
+
+  # files 阶段只负责写盘；udevd 要 reload 后才重读规则表，否则新规则要等重启。
+  info "重载 udev 规则 ..."
+  if sudo udevadm control --reload; then
+    ok "udev 规则已重载"
+  else
+    warn "udev 规则重载失败，重启后生效"
+  fi
+
+  if ! command -v flatpak >/dev/null 2>&1; then
+    exit 0
+  fi
+  info "更新 flathub 用户应用 (hook: final) ..."
+  if flatpak update --user -y 2>&1 | tail -3; then
+    ok "flathub 应用已更新"
+  else
+    warn "flatpak update 失败 (网络/远端不可达), 保留当前版本"
+  fi
+"""
+
+# -Syu 必须在装包前，否则是 partial upgrade；失败即中止，不要在危险态下继续。
+[bootstrap.hooks.pre-packages]
+run = [
+  "sudo pacman -Syu --noconfirm",
+  "command -v flatpak >/dev/null 2>&1 || sudo pacman -S --needed --noconfirm flatpak",
+  """
+    set -euo pipefail
+    tmp_key="$(mktemp)"
+    trap 'rm -f "$tmp_key"' EXIT
+    # USTC 的 Flathub 是对象缓存：config 里带 redirect-url 指回官方，
+    # 必须 --no-follow-redirect，否则 flatpak 会把 remote 改写回 dl.flathub.org。
+    # 缓存命中的对象走 USTC，未命中的 USTC 会 302 回官方。
+    curl -fsSL -o "$tmp_key" https://dl.flathub.org/repo/flathub.gpg
+    if ! flatpak remote-list --user | grep -q '^flathub'; then
+      flatpak remote-add --user flathub https://mirrors.ustc.edu.cn/flathub --gpg-import="$tmp_key"
+    fi
+    flatpak remote-modify --user --no-follow-redirect \
+      --url=https://mirrors.ustc.edu.cn/flathub \
+      --gpg-import="$tmp_key" flathub
+  """,
+]

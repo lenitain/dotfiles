@@ -1,0 +1,50 @@
+# 编辑器/系统杂项
+.DS_Store
+*.swp
+*.tmp
+*.log
+*.png
+*.jpg
+*.jpeg
+__pycache__/
+.ruff_cache/
+
+# xray: 节点身份与主机清单是明文产物, 密文在 secrets/ (age), 靠 setup-secrets 还原
+#   node.yml      REALITY 私钥 / uuid / short_id + 服务端参数
+#   inventory.yml 真实 VPS 地址
+# 模板 (node.template.yml / inventory.template.yml) 不含真实值, 入库。
+xray/node.yml
+xray/inventory.yml
+
+# fx: 运行时产物与凭据一律不入库, 只放行需要版本管理的配置
+#     FX_HOME 指向 dotfiles/.fx (真实目录, 非 symlink), 原因见 conf.d/fx.toml
+#     新增要跟踪的文件时, 在下面加一条 !dotfiles/.fx/<文件>
+dotfiles/.fx/**
+!dotfiles/.fx/AGENTS.md
+!dotfiles/.fx/mcp.json
+!dotfiles/.fx/settings.json
+!dotfiles/.fx/themes/
+!dotfiles/.fx/themes/**
+
+# bash conf.d 中的 API 密钥（按 *KEY.sh 命名约定自动忽略）
+# 现落在真实目录 ~/.config/bash/conf.d/, 这条只作兜底
+dotfiles/.config/bash/conf.d/*KEY.sh
+
+# gh 的登录凭据（hosts.yml 含 OAuth token；config.yml 无密钥，可入库）
+dotfiles/.config/gh/hosts.yml
+
+# ~/.ssh: 白名单, 只放行下面三个文件, 其余（含私钥）一律不入库
+#         新增要跟踪的文件时, 在下面加一条 !dotfiles/.ssh/<文件>
+dotfiles/.ssh/**
+!dotfiles/.ssh/authorized_keys
+!dotfiles/.ssh/id_ed25519.pub
+!dotfiles/.ssh/known_hosts
+
+# qutebrowser 运行时文件 (Qt 文件对话框状态) —— 现落在真实目录, 这条只作兜底
+dotfiles/.config/qutebrowser/qsettings/
+
+# 硬件相关显示配置 —— 现落在真实目录, 这条只作兜底
+dotfiles/.config/umbriel/outputs.toml
+
+# go env -w 写入的环境变量文件 (镜像等由 mise [env] 注入, 不入库)
+dotfiles/.config/go/env

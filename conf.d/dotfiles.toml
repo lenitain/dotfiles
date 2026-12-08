@@ -1,0 +1,56 @@
+[dotfiles]
+# ~/.config/go/env 不纳管: 那是 go env -w 自己写的运行时文件 (不入库, 见根 .gitignore)
+#
+# symlink-each + manifest="git": 目标保持真实目录, 只把已入库的文件逐个软链过去。
+# 适用条件: 程序还会往这个目录里写运行时产物 (密钥明文、每仓状态、缓存、编译产物) ——
+# 整目录软链会让这些产物落进 dotfiles/ 源树, 只能靠 .gitignore 事后兜底。
+# manifest 限定只部署 git 索引里的文件, 索引外的产物留在真实目录, 不被软链回源树。
+"~/.agents" = {}
+"~/.bash_profile" = {}
+"~/.bashrc" = {}
+"~/.cargo/config.toml" = {}
+"~/.config/aria2" = {}
+"~/.config/bash" = { mode = "symlink-each", manifest = "git" }
+"~/.config/bat" = {}
+"~/.config/btop" = {}
+"~/.config/cliphist" = {}
+"~/.config/environment.d" = {}
+"~/.config/fcitx5/conf/classicui.conf" = {}
+"~/.config/fcitx5/profile" = {}
+"~/.config/fontconfig" = {}
+"~/.config/foot" = {}
+"~/.config/fuzzel" = {}
+"~/.config/gh/config.yml" = {}
+"~/.config/git" = {}
+"~/.config/gtk-3.0" = {}
+"~/.config/gtk-4.0" = {}
+"~/.config/jj" = { mode = "symlink-each", manifest = "git" }
+"~/.config/lazygit" = {}
+"~/.config/mako" = {}
+"~/.config/mimeapps.list" = {}
+"~/.config/mpv" = {}
+"~/.config/nvim" = { mode = "symlink-each", manifest = "git" }
+"~/.config/psd" = { mode = "symlink-each", manifest = "git" }
+"~/.config/qutebrowser" = { mode = "symlink-each", manifest = "git" }
+"~/.config/swaylock" = {}
+"~/.config/systemd/user" = { mode = "symlink-each", manifest = "git" }
+"~/.config/umbriel" = { mode = "symlink-each", manifest = "git" }
+"~/.config/user-dirs.conf" = {}
+"~/.config/user-dirs.dirs" = {}
+"~/.config/uv" = {}
+"~/.config/video-note" = {}
+"~/.config/xdg-desktop-portal" = {}
+"~/.config/xdg-desktop-portal-umbriel" = {}
+"~/.config/yazi" = {}
+"~/.config/zathura" = {}
+"~/.local/bin/scripts" = { mode = "symlink-each", manifest = "git" }
+"~/.local/share/fcitx5/rime/default.custom.yaml" = {}
+"~/.local/share/fcitx5/rime/wanxiang.custom.yaml" = {}
+"~/.local/share/fcitx5/themes" = {}
+"~/.local/share/wallpapers" = { mode = "symlink-each", manifest = "git" }
+"~/.npmrc" = {}
+"~/.palette" = {}
+"~/.ssh" = { permissions = "0700" }
+"~/.ssh/authorized_keys" = {}
+"~/.ssh/id_ed25519.pub" = {}
+"~/.ssh/known_hosts" = {}

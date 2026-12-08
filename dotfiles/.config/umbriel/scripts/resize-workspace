@@ -1,0 +1,157 @@
+#!/usr/bin/luajit
+-- 把宽度预设一次应用到当前工作区的所有列。
+--
+--   resize-workspace fill       每列贴边铺满（Mod+F）
+--   resize-workspace 50%        每列宽度设为视口的 50%（Mod+D）
+--   resize-workspace 33.3333%   ……（Mod+S）
+--   resize-workspace 25%        ……（Mod+A）
+--
+-- Umbriel 的尺寸动作只有「当前列」这一种（window-set-primary-extent、
+-- window-toggle-maximize-to-edges 都不带窗口参数），所以只能逐列聚焦、逐列改，
+-- 最后把焦点还回原处。中间焦点会跟着走：滚动布局把视口拉到那一列，
+-- 聚焦还会清掉该窗口的 urgent 标记。
+--
+-- 「贴边」是列级的：列里只要有一个窗口贴边，整列就铺满视口，
+-- 列里的窗口仍然竖排共享高度。
+--
+-- 宽度预设会先取消该列的贴边：布局按「列里有没有贴边的窗口」决定是否铺满视口，
+-- 不取消的话列宽改了也看不见。
+
+local dir = arg[0]:match("^(.*)/") or "."
+package.path = dir .. "/?.lua;" .. package.path
+local lib = require("lib")
+
+local function die(msg)
+    io.stderr:write("resize-workspace: ", msg, "\n")
+    os.exit(1)
+end
+
+local USAGE = "用法: resize-workspace fill|<百分比>，百分比在 10% 到 400% 之间"
+
+local mode = arg[1]
+if not mode or arg[2] then die(USAGE) end
+local percent = tonumber(mode:match("^(%d+%.?%d*)%%$"))
+if mode ~= "fill" and not percent then die(USAGE) end
+local fraction = percent and percent / 100
+if fraction and (fraction < 0.1 or fraction > 4.0) then die(USAGE) end
+
+-- 查询失败就是脚本做不下去，退出；动作失败只影响那一列，继续往下走。
+local function query(cmd)
+    local payload, err = lib.umbriel_query(cmd)
+    if not payload then die(cmd .. " 请求失败: " .. err) end
+    return payload
+end
+
+local function act(name, fields)
+    local payload, err = lib.umbriel_action(name, fields)
+    if not payload then return nil, err end
+    return true
+end
+
+local function focus(id)
+    return act("window-focus", '"window":"' .. id .. '"')
+end
+
+local focused_ws
+for _, workspace in ipairs(lib.json_objects(query("workspaces"))) do
+    if lib.field(workspace, "focused") == "true" then
+        focused_ws = workspace
+        break
+    end
+end
+if not focused_ws then die("找不到聚焦工作区") end
+
+local ws_layout = lib.field(focused_ws, "layout")
+if ws_layout ~= "scrolling" then
+    die("工作区 " .. lib.field(focused_ws, "name") .. " 用的是 " .. ws_layout ..
+        " 布局，宽度预设只对滚动布局有意义")
+end
+
+-- 按列分组当前工作区的平铺窗口。浮窗和置顶窗口不参与：宽度对浮窗没有意义，
+-- 置顶窗口不在工作区的布局里。
+local ws_id = lib.field(focused_ws, "id")
+local columns = {}
+for _, window in ipairs(lib.json_objects(query("windows"))) do
+    if lib.field(window, "workspace") == ws_id
+        and lib.field(window, "floating") == "false"
+        and lib.field(window, "pinned") == "false" then
+        local column = tonumber(lib.field(window, "column"))
+        if column and column >= 0 then
+            columns[column] = columns[column] or {}
+            table.insert(columns[column], window)
+        end
+    end
+end
+
+-- 隐藏的标签页不能当代表：聚焦它会把标签组切到那一页。
+local function column_target(windows)
+    for _, window in ipairs(windows) do
+        if lib.field(window, "tab_hidden") == "false" then return window end
+    end
+    return nil
+end
+
+-- 贴边：列里已经有一个窗口贴边就跳过，重复按不会缩回去。
+local function fill_column(windows)
+    for _, window in ipairs(windows) do
+        if lib.field(window, "maximized_to_edges") == "true" then return true end
+    end
+    local target = column_target(windows)
+    if not target then return true end
+    local ok, err = focus(lib.field(target, "id"))
+    if not ok then return nil, err end
+    local toggled, toggle_err = act("window-toggle-maximize-to-edges")
+    if not toggled then return nil, toggle_err end
+    return true
+end
+
+-- 列宽：先取消这一列的贴边，否则布局仍然按铺满视口算，列宽改了也看不见。
+local function resize_column(windows)
+    for _, window in ipairs(windows) do
+        if lib.field(window, "maximized_to_edges") == "true" then
+            local ok, err = focus(lib.field(window, "id"))
+            if not ok then return nil, err end
+            local toggled, toggle_err = act("window-toggle-maximize-to-edges")
+            if not toggled then return nil, toggle_err end
+        end
+    end
+    local target = column_target(windows)
+    if not target then return true end
+    local ok, err = focus(lib.field(target, "id"))
+    if not ok then return nil, err end
+    local sized, size_err = act("window-set-primary-extent", '"fraction":' .. string.format("%.6f", fraction))
+    if not sized then return nil, size_err end
+    return true
+end
+
+-- 尺寸动作落在当前列上，所以先记住原来的焦点，最后还回去。
+-- 没有聚焦窗口时这条查询会报错，这时只是没有焦点可还。
+local restore
+do
+    local payload = lib.umbriel_query("focused-window")
+    if payload then restore = lib.field(payload, "id") end
+end
+
+local ordered = {}
+for column in pairs(columns) do table.insert(ordered, column) end
+table.sort(ordered)
+
+for _, column in ipairs(ordered) do
+    local windows = columns[column]
+    local ok, err
+    if fraction then
+        ok, err = resize_column(windows)
+    else
+        ok, err = fill_column(windows)
+    end
+    if not ok then
+        io.stderr:write("resize-workspace: 第 " .. column .. " 列失败: ", tostring(err), "\n")
+    end
+end
+
+if restore then
+    local ok, err = focus(restore)
+    if not ok then
+        io.stderr:write("resize-workspace: 焦点还回去失败: ", tostring(err), "\n")
+    end
+end

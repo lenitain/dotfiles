@@ -1,0 +1,10 @@
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+        name: gitleaks (jj diff)
+        # jj 不维护 git 暂存区，官方 hook 的 --staged 扫不到内容；改成扫工作副本的 diff
+        entry: bash -c 'jj diff --git | gitleaks stdin'
+        pass_filenames: false
+        always_run: true

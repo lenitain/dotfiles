@@ -1,0 +1,287 @@
+# 系统收敛（文件/服务/账号/登录 shell）。阶段顺序见 `mise bootstrap --help`。
+
+# 不钉 --cmd：tuigreet 列出会话供选择。greetd 无 reload，改动下次开机生效。
+[bootstrap.files."/etc/greetd/config.toml"]
+content = """
+[terminal]
+vt = 1
+
+[default_session]
+command = "tuigreet --remember --remember-user-session"
+user = "greeter"
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+
+[bootstrap.services.greetd]
+state = "running"
+enabled = true
+
+[bootstrap.files."/etc/vconsole.conf"]
+content = """
+# Written by systemd-localed(8) or systemd-firstboot(1), read by systemd-localed
+# and systemd-vconsole-setup(8). Use localectl(1) to update this file.
+XKBLAYOUT=cn
+FONT=latarcyrheb-sun32
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+
+# 必须绝对路径，按字符串精确比较（/bin/bash ≠ /usr/bin/bash）。
+[bootstrap.user]
+login_shell = "/bin/bash"
+
+[bootstrap.users.lenitain]
+group = "lenitain"
+groups = ["input"]
+
+# mise 不自动补父目录，缺了会中止 bootstrap。
+[bootstrap.directories."/etc/systemd/logind.conf.d"]
+owner = "root"
+group = "root"
+mode = "0755"
+
+# 合盖不挂起（重启生效）。
+[bootstrap.files."/etc/systemd/logind.conf.d/keep-running.conf"]
+content = """
+[Login]
+HandleLidSwitch=ignore
+HandleLidSwitchExternalPower=ignore
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+
+# ── 桌面调优 ─────────────────────────────────────────────────────
+# 场景: 编程 / 等编译 / 等下载。两件事:
+#   1) Wi-Fi 省电   → off   (rtw88 等在省电下掉吞吐、加延迟)
+#   2) 电源档位     → 插电 performance / 电池 balanced
+# 拥塞控制保持内核默认 cubic: 本机实测 bbr 与 cubic 吞吐差 <1%,
+# 而 bbr 的 ping 峰值反而更高 (长驻队列), 见 README 附录。
+# 文件与单元由 bootstrap 收敛; 立即生效 + 体检: mise run setup-tuning。
+
+# 关 Wi-Fi 省电: 逐个无线接口关掉, 无无线网卡或没有 iw 时静默退出。
+[bootstrap.files."/usr/local/bin/wifi-powersave-off"]
+content = """
+#!/usr/bin/env bash
+# 关闭 Wi-Fi 省电 —— rtw88 / iwlwifi 在省电下吞吐掉、延迟升。
+# 调用方: wifi-powersave-off.service (开机) 与 udev (无线网卡出现时)。
+set -euo pipefail
+
+command -v iw >/dev/null 2>&1 || exit 0
+
+for dir in /sys/class/net/*/wireless; do
+  [ -d "$dir" ] || continue
+  iface="$(basename "$(dirname "$dir")")"
+  if iw dev "$iface" set power_save off >/dev/null 2>&1; then
+    echo "wifi-powersave: $iface -> off"
+  else
+    echo "wifi-powersave: $iface -> 设置失败" >&2
+  fi
+done
+"""
+owner = "root"
+group = "root"
+mode = "0755"
+
+# After=NetworkManager: 无线接口由 NM 建, 太早跑会一个接口都没有。
+[bootstrap.files."/etc/systemd/system/wifi-powersave-off.service"]
+content = """
+[Unit]
+Description=关闭 Wi-Fi 省电 (iw)
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/wifi-powersave-off
+
+[Install]
+WantedBy=multi-user.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+
+[bootstrap.services."wifi-powersave-off"]
+state = "running"
+enabled = true
+
+# 电源档位跟着供电走: 插电 performance (编译/下载更快), 电池 balanced (续航)。
+# 两层都做: ppd 改平台档位, 再直接写 cpufreq governor —— 本机 ppd 只驱动
+# platform_profile, 不碰 governor, 只切档位放开不了睿频。
+[bootstrap.files."/usr/local/bin/power-profile"]
+content = """
+#!/usr/bin/env bash
+# 按供电状态切性能档 —— 插电 performance, 电池 balanced。
+# 调用方: power-profile.service (开机) 与 udev (供电状态变化时)。
+set -euo pipefail
+
+command -v powerprofilesctl >/dev/null 2>&1 || exit 0
+
+on_ac=0
+for ps in /sys/class/power_supply/*; do
+  [ -r "$ps/type" ] || continue
+  [ "$(cat "$ps/type")" = "Mains" ] || continue
+  if [ "$(cat "$ps/online" 2>/dev/null || echo 0)" = "1" ]; then
+    on_ac=1
+    break
+  fi
+done
+
+if [ "$on_ac" -eq 1 ]; then
+  target=performance
+  governor=performance
+else
+  target=balanced
+  governor=schedutil
+fi
+
+current="$(powerprofilesctl get 2>/dev/null || echo unknown)"
+if [ "$current" != "$target" ]; then
+  powerprofilesctl set "$target" || true
+fi
+
+# acpi-cpufreq 下 ppd 管不到 governor, 直接写 (需 root)。
+if command -v cpupower >/dev/null 2>&1; then
+  current_gov="$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo unknown)"
+  if [ "$current_gov" != "$governor" ]; then
+    if ! cpupower frequency-set -g "$governor" >/dev/null 2>&1; then
+      echo "power-profile: governor 改写失败 (需要 root?)" >&2
+      exit 1
+    fi
+  fi
+fi
+"""
+owner = "root"
+group = "root"
+mode = "0755"
+
+[bootstrap.files."/etc/systemd/system/power-profile.service"]
+content = """
+[Unit]
+Description=按供电状态切换电源性能档
+# ppd 自己 After=multi-user.target。本单元若也 WantedBy=multi-user.target 就成环:
+# multi-user.target After 本单元 After ppd After multi-user.target —— systemd 会删掉
+# 本单元的 start job, 开机根本起不来, mise 每次 bootstrap 都得补一次 start。
+# 挂 graphical.target 即解环, 且天然排在 ppd 之后 (真就绪)。
+After=power-profiles-daemon.service
+Wants=power-profiles-daemon.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/power-profile
+
+[Install]
+WantedBy=graphical.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+
+[bootstrap.services."power-profile"]
+state = "running"
+enabled = true
+
+# 供电状态一变就重跑上面的脚本。udev RUN 以 root 执行, 与 SYSTEMD_WANTS 相比
+# 不受单元 RemainAfterExit 的影响, 每次事件都会重新判定档位。
+[bootstrap.files."/etc/udev/rules.d/99-power-profile.rules"]
+content = """
+# 供电状态变化 → 重判电源档位 (插电 performance / 电池 balanced)
+ACTION=="change|add", SUBSYSTEM=="power_supply", RUN+="/usr/local/bin/power-profile"
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+
+# 无线网卡热插拔后省电会回到默认, 重新关一次。
+[bootstrap.files."/etc/udev/rules.d/99-wifi-powersave.rules"]
+content = """
+# 无线网卡出现 → 关闭 Wi-Fi 省电
+ACTION=="add", SUBSYSTEM=="net", KERNEL=="wlan*", RUN+="/usr/local/bin/wifi-powersave-off"
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+
+# power-profiles-daemon 默认没开, 档位切换就没载体。
+[bootstrap.services."power-profiles-daemon"]
+state = "running"
+enabled = true
+
+# ── 系统默认值 ─────────────────────────────────────────────────────
+# 与硬件无关, 新机器同样适用; 立即生效 + 体检也走 setup-tuning。
+
+# 单队列消费级 NVMe 上 none 的延迟与吞吐优于 kyber, 而 CachyOS 默认给 nvme 挂 kyber。
+# 文件名排在 60-ioschedulers.rules 之后, 同一属性由后处理的规则覆盖。
+[bootstrap.files."/etc/udev/rules.d/70-nvme-scheduler.rules"]
+content = """
+# NVMe → none: 消费级盘不需要队列调度, 省掉 kyber 的延迟目标计算
+ACTION=="add|change", KERNEL=="nvme[0-9]*", ENV{DEVTYPE}=="disk", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="none"
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+
+# 内核编译时选的是 always (CachyOS 的 PKGBUILD 显式指定), 小内存机器上换来的是
+# 折叠开销与内存膨胀; madvise 只给 MADV_HUGEPAGE 的进程用大页。
+# tmpfiles 的同名文件是整体覆盖, defrag 那行必须一起带上, 否则会被丢掉。
+[bootstrap.files."/etc/tmpfiles.d/thp.conf"]
+content = """
+w! /sys/kernel/mm/transparent_hugepage/enabled - - - - madvise
+w! /sys/kernel/mm/transparent_hugepage/defrag - - - - defer+madvise
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+
+# CachyOS 给 50M, 装完没多久就滚完; 排查挂起/唤醒要的是更长的历史。
+# 文件名排在 00-journal-size.conf 之后, 同键后读到的生效。
+[bootstrap.files."/etc/systemd/journald.conf.d/99-journal-size.conf"]
+content = """
+[Journal]
+SystemMaxUse=500M
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+
+# 缺父目录 bootstrap 会中止。
+[bootstrap.directories."/etc/systemd/journald.conf.d"]
+owner = "root"
+group = "root"
+mode = "0755"
+
+# upowerd 只由 D-Bus 按需激活, 开机后不常驻。状态面板 (umbriel/scripts/status) 读电量
+# 百分比走它的 Percentage 属性 (sysfs capacity 每次 ~83ms), 于是每次开机第一次开面板
+# 就成了激活者, 要等 daemon 起来 ~256ms。常驻后那一跳只要 ~3ms。
+[bootstrap.services.upower]
+state = "running"
+enabled = true
+
+# WebHID 配置器需要能 open /dev/hidraw*。规则不回溯已插设备，需重插生效。
+[bootstrap.files."/etc/udev/rules.d/70-hidraw-access.rules"]
+content = """
+# WebHID configurators (vial.rocks / VIA) open /dev/hidraw* directly.
+# Default 0600 root:root blocks the browser: device is listed but connect hangs.
+KERNEL=="hidraw*", GROUP="input", MODE="0660"
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+
+# 插 U 盘即挂载, 挂完就退出：udev 只当触发器, 空闲时零常驻进程 (替代 udiskie)。
+# 设备出现在 /run/media/$USER/<卷标>, yazi 里 g u 跳过去。
+# 单元与脚本在 dotfiles 里：~/.config/systemd/user/removable-mount@.service +
+# ~/.local/bin/scripts/usb-mount。
+[bootstrap.files."/etc/udev/rules.d/90-usb-automount.rules"]
+content = """# 插上 U 盘 / 移动硬盘时，让当前用户启动一次性挂载单元；挂完就退出，不留常驻进程。
+ACTION=="add", SUBSYSTEM=="block", ENV{ID_BUS}=="usb", ENV{ID_FS_USAGE}=="filesystem", ENV{UDISKS_IGNORE}!="1", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="removable-mount@%k.service"
+"""
+owner = "root"
+group = "root"
+mode = "0644"

@@ -1,0 +1,21 @@
+# 键盘 / 鼠标 / 触摸板。
+#
+# hot_corners 默认就是关的，不用写。
+
+[input.keyboard]
+layout = "us"
+numlock_toggle = true
+
+[input.mouse]
+accel_profile = "flat"
+sensitivity = -0.4
+
+[input.touchpad]
+tap = true
+natural_scroll = true
+drag_lock = "sticky"
+tap_button_map = "left_middle_right"
+
+# 靠点击切焦点，不跟随鼠标
+[input.focus]
+follows_mouse = "off"

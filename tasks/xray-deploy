@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+#MISE description="部署/收敛 VPS 上的 xray（远程，手动，不入 setup-all）"
+
+set -euo pipefail
+
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/log.sh"
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+xray_dir="$repo_root/xray"
+
+command -v ansible-playbook >/dev/null || { err "ansible-playbook 未安装；sudo pacman -S ansible"; exit 1; }
+[ -f "$xray_dir/node.yml" ] || { err "缺少 xray/node.yml；先 mise run setup-secrets"; exit 1; }
+[ -f "$xray_dir/inventory.yml" ] || { err "缺少 xray/inventory.yml；先 mise run setup-secrets"; exit 1; }
+
+cd "$xray_dir"
+info "部署 xray 到 VPS ..."
+ansible-playbook deploy.yml
+
+ok "部署完成。本机客户端配置: mise run xray-gen-singbox"

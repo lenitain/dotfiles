@@ -1,0 +1,5 @@
+#!/usr/bin/luajit
+-- fuzzel 单实例包装器：先杀旧实例，再补上 launcher profile 并 exec。
+local dir = arg[0]:match("^(.*)/") or "."
+package.path = dir .. "/?.lua;" .. package.path
+require("single-instance").run("/usr/bin/fuzzel", true)

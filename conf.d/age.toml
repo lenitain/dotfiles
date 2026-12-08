@@ -1,0 +1,12 @@
+# age（文件加密）相关配置。
+#
+# AGE_PQC_REQUIRED=ALLOW_ONLY_DECRYPT 是 age 的未来默认行为：
+#   - 用非后量子（X25519）密钥**加密** → 直接拒绝
+#   - 解密非后量子密文 → 允许（迁移期还要解开仓库里的旧密文）
+# 设成 YES 会连解密一起禁掉，迁移期不可用。
+#
+# 仓库里的密文统一用 mlkem768x25519（ML-KEM-768 + X25519 混合），
+# 公钥在 secrets/recipient.txt。
+
+[env]
+AGE_PQC_REQUIRED = "ALLOW_ONLY_DECRYPT"
