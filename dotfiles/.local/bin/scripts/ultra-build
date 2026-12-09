@@ -1,21 +1,30 @@
 #!/bin/bash
-# ultra-build —— 用最激进的优化参数构建 Rust 项目，并按真实负载做 PGO。
+# ultra-build —— 两档速度，一个命令。
 #
-#   ultra-build                  极致参数直接构建
-#   ultra-build --train '<命令>'  插桩构建 → 跑真实负载 → 合并 → 回灌重建
+#   通用档   ultra-build                    只换编译参数，不需要跑程序
+#   负载档   ultra-build --train '<命令>'   插桩 → 跑该负载 → 回灌
 #
-# 为什么默认要 PGO：实测（fsmon，20 万行 JSONL 解析负载，perf 计数）相对项目现有
-# release 配置，纯参数调优只有 -0.2% 指令数，周期数反而 +4%；用真实负载训练的 PGO
-# 是 -24% 指令 / -26% 周期。参数本身只压体积。
+# 通用档的效果取决于项目自身 release 配置有多松：
+#   - 项目没设 lto / codegen-units 时，fat LTO + cgu=1 能跨 crate 内联，通常有明显收益
+#   - 项目已经设了 lto + cgu=1（fsmon、polkit-agentd 都是）时，几乎没有余量，
+#     实测甚至 -4%（fsmon：1.046B 周期 vs 1.007B）
+# 它不需要任何项目知识，任何仓库直接能跑。
 #
-# 训练命令必须是代表性负载。用 --version 之类的空跑训练，编译器会把热路径判成冷
-# 路径，实测反而慢 10%。
+# 负载档用真实负载喂 PGO，是唯一能稳定拿到两位数收益的方式：
+#   fsmon 实测 1.007B → 0.743B 周期（-26%）。代价是要给一条训练命令。
+# 训练数据必须代表性：用 --version 之类空跑训练，实测比日常构建还慢 10%。
 #
-# mbx：构建期间设 MBX_DISABLE=1。插桩那一版如果命中 mbx 缓存，会拿到未插桩的旧产物，
-# 训练阶段跑完一个 .profraw 都不会有。
+# 两档共用的参数组合（同样带 PGO 时周期数）：
+#   lto="fat"  + codegen-units=1    0.743B   ← 采用
+#   lto="thin" + codegen-units=1    0.762B
+#   lto="fat"  + codegen-units=16   0.792B
+# thin 那组指令数反而最少（1.87B vs 1.93B）却更慢：指令数不等于速度，周期数才是。
+#
+# mbx：构建期间设 MBX_DISABLE=1。插桩那一版如果命中 mbx 缓存，会拿到未插桩的旧
+# 产物，训练阶段一个 .profraw 都不会有。
 #
 # 产物保持机器无关：不传 -C target-cpu，二进制可在任意同架构机器上运行。
-# codegen-units=1 + fat LTO 让构建显著变慢，这是本脚本的取舍。
+# codegen-units=1 + fat LTO 让构建显著变慢，这是速度取向的必付代价。
 
 set -euo pipefail
 
@@ -32,15 +41,23 @@ usage() {
     cat <<'EOF'
 用法: ultra-build [--train '<命令>'] [cargo build 的其余参数]
 
-  --train '<命令>'  完整 PGO：插桩构建 → 执行该命令 → 合并 profile → 回灌重建。
-                    命令在 workspace 根目录下用 sh -c 执行，环境变量 ULTRA_BIN
-                    指向插桩产物的绝对路径，用来跑被测代码：
+两档速度：
 
-                      ultra-build --train '"$ULTRA_BIN" query _global >/dev/null'
+  通用档（默认）
+      ultra-build
+      只换编译参数（fat LTO + codegen-units=1 + panic=abort + 去符号），不需要
+      跑程序、不需要任何项目知识。项目自身 release 配置越松，收益越明显；已经
+      设了 lto + cgu=1 的项目几乎没有余量。
 
-  其余参数原样交给 cargo build，例如 -p NAME、--bin NAME、--features FOO。
+  负载档
+      ultra-build --train '"$ULTRA_BIN" query _global >/dev/null'
+      插桩 → 执行训练命令 → 合并 profile → 回灌重建。命令在 workspace 根目录用
+      sh -c 执行，ULTRA_BIN 指向插桩产物的绝对路径。这是唯一能稳定拿到两位数
+      收益的方式，命令要贴近真实用法。
 
-产物落在 <target>/ultra/release/（PGO 模式另有 <target>/ultra-pgo/ 放插桩产物与
+其余参数原样交给 cargo build，例如 -p NAME、--bin NAME、--features FOO。
+
+产物落在 <target>/ultra/release/（负载档另有 <target>/ultra-pgo/ 放插桩产物与
 profile）。--target-dir 由本脚本管理，不能再传。
 EOF
 }
@@ -143,8 +160,11 @@ report() {
 }
 
 if [[ -z $train_cmd ]]; then
-    echo "==> 极致参数构建"
+    echo "==> 通用档：只换编译参数，不跑负载"
     build "$out_dir" "${cargo_args[@]}"
+    echo
+    echo "提示: 项目已设 lto + codegen-units=1 时这一档几乎没有余量。"
+    echo "      要稳定拿到两位数收益，用 --train '<真实负载命令>'"
 else
     pgo_dir=$target_root/ultra-pgo
     rm -rf "$pgo_dir"

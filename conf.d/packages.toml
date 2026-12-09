@@ -106,7 +106,6 @@
 "pacman:pavucontrol" = "latest"
 "pacman:just" = "latest"
 "pacman:lsof" = "latest"
-"pacman:pandoc" = "latest"
 "pacman:hyperfine" = "latest"
 "pacman:tcpdump" = "latest"
 "pacman:acpica" = "latest"
