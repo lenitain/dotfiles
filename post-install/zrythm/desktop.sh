@@ -14,7 +14,8 @@
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$script_dir/../lib/log.sh"
+source "$script_dir/../../lib/log.sh"
+source "$script_dir/../../lib/mise-tool.sh"
 
 TOOL="github:zrythm/zrythm"
 APP_ID="org.zrythm.Zrythm"
@@ -33,15 +34,11 @@ if [ ! -x "$LAUNCHER" ]; then
 fi
 
 # postinstall 钩子里 mise 给出刚装好的版本目录；独立运行时退回 mise where
-install_dir="${MISE_TOOL_INSTALL_PATH:-}"
-if [ ! -x "$install_dir/zrythm" ]; then
-  install_dir="$(mise where "$TOOL" 2>/dev/null || true)"
-fi
-if [ -z "$install_dir" ] || [ ! -x "$install_dir/zrythm" ]; then
+install_dir="$(tool_install_exe "$TOOL" zrythm)" || {
   err "找不到 Zrythm 的 AppImage（mise where $TOOL 无输出）"
   err "  → mise install"
   exit 1
-fi
+}
 appimage="$install_dir/zrythm"
 
 # 从 AppImage 里提取 share/ 下的桌面项、图标与 MIME 定义

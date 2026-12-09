@@ -43,17 +43,18 @@ zmx = "latest"                  # github:neurosnap/zmx
 # ── ④ 纯资产：GitHub Release zip，postinstall 落到用户目录 ─────────
 # mise 负责版本解析/下载/解包；落盘与外部命令由各自的脚本做。
 # when = "always" 让每次 mise install 都能补回被删的目标目录；脚本按 marker 幂等跳过。
+# 落地脚本都在 post-install/<工具>/install.sh, 由 lib/mise-tool.sh 提供目录/版本定位。
 [tools."github:subframe7536/maple-font"]
 version = "latest"
 asset_pattern = "MapleMonoNL-NF-CN-unhinted.zip"
-postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/fonts/install.sh"', when = "always" }
+postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/post-install/maple-font/install.sh"', when = "always" }
 
 # 万象拼音是数据包，没有可执行文件；postinstall 负责复制到 fcitx5 的 RIME
 # 目录、重建缓存并注册 rime。
 [tools."github:amzxyz/rime-wanxiang"]
 version = "latest"
 asset_pattern = "rime-wanxiang-base.zip"
-postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/rime/install.sh"', when = "always" }
+postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/post-install/rime-wanxiang/install.sh"', when = "always" }
 
 # ── ⑤ 用户级配置应用：postinstall 做安装期落地，setup task 做日常收敛 ──
 # 2.0 目前只有 alpha；上游的 Linux 预编译包只有 AppImage。
@@ -69,7 +70,7 @@ bin = "zrythm"
 # 安装 / 升级后刷新；|| true 是因为 mise 会把 postinstall 失败当成安装失败
 # 并回滚刚装的版本，桌面项失败不该丢掉二进制。日常收敛由
 # `mise run setup-zrythm -- desktop` 负责。
-postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/zrythm/desktop.sh" || true', when = "install" }
+postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/post-install/zrythm/desktop.sh" || true', when = "install" }
 
 # 预发布工具只在显式写 `prerelease = true` 时启用；子表必须放在 [tools] 键之后。
 # [tools."npm:@deepseek-ai/dsh"]

@@ -9,28 +9,21 @@
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$script_dir/../lib/log.sh"
+source "$script_dir/../../lib/log.sh"
+source "$script_dir/../../lib/mise-tool.sh"
 
 TOOL="github:amzxyz/rime-wanxiang"
 RIME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fcitx5/rime"
 MARKER="$RIME_DIR/.wanxiang-version"
 
 # ── 定位 mise 装好的方案文件 ──
-install_dir="${MISE_TOOL_INSTALL_PATH:-}"
-if [[ -z "$install_dir" || ! -f "$install_dir/wanxiang.schema.yaml" ]]; then
-  install_dir="$(mise where "$TOOL" 2>/dev/null || true)"
-fi
-if [[ -z "$install_dir" || ! -f "$install_dir/wanxiang.schema.yaml" ]]; then
+install_dir="$(tool_install_dir "$TOOL" "wanxiang.schema.yaml")" || {
   err "找不到万象拼音安装目录 (mise where $TOOL 无输出)"
   err "  → mise install $TOOL"
   exit 1
-fi
-install_dir="$(readlink -f "$install_dir")"
+}
 
-version="${MISE_TOOL_VERSION:-}"
-if [[ -z "$version" ]]; then
-  version="$(basename "$install_dir")"
-fi
+version="$(tool_version "$install_dir")"
 
 # ── 已部署则跳过 ──
 # 旧版 task 写的是 release tag (v18.2.1)，mise 的 MISE_TOOL_VERSION 不带前缀；

@@ -5,12 +5,12 @@ Zrythm 2.0 目前只有 alpha，Linux 预编译包只有 AppImage。mise 负责�
 
 ## 组成
 
-| 文件                 | 作用                                                                            |
-| -------------------- | ------------------------------------------------------------------------------- |
-| `zrythm/desktop.sh`  | 从 AppImage 抽 `.desktop` / 图标 / MIME，装到 `~/.local/share`                  |
-| `zrythm/mcp.py`      | 改 `~/.config/Zrythm.org/Zrythm.conf` 的 `mcpEnabled` / `mcpPort` / `mcpTokens` |
-| `tasks/setup-zrythm` | 唯一用户入口；`desktop`、`mcp` 或两段都跑                                       |
-| `conf.d/tools.toml`  | 工具版本、AppImage asset、`postinstall` 钩子                                    |
+| 文件                            | 作用                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------- |
+| `post-install/zrythm/desktop.sh` | 从 AppImage 抽 `.desktop` / 图标 / MIME，装到 `~/.local/share`                  |
+| `post-install/zrythm/mcp.py`    | 改 `~/.config/Zrythm.org/Zrythm.conf` 的 `mcpEnabled` / `mcpPort` / `mcpTokens` |
+| `tasks/setup-zrythm`            | 唯一用户入口；`desktop`、`mcp` 或两段都跑                                       |
+| `conf.d/tools.toml`             | 工具版本、AppImage asset、`postinstall` 钩子                                    |
 
 `lib/` 只放通用库，Zrythm 的实现不放在那里。
 
@@ -31,7 +31,6 @@ Zrythm 2.0 目前只有 alpha，Linux 预编译包只有 AppImage。mise 负责�
 
 `github:zrythm/zrythm` 的 AppImage 不会把内部 `share/` 装进 `$HOME`，mise 只把 AppImage
 放进 bin 目录并建 shim。`desktop.sh` 用 `--appimage-extract 'share/*'` 抽出：
-
 | 落点                                                               | 内容                                         |
 | ------------------------------------------------------------------ | -------------------------------------------- |
 | `~/.local/share/applications/org.zrythm.Zrythm.desktop`            | 桌面项，`Exec` 改成 `~/.local/bin/scripts/zrythm` |
@@ -70,17 +69,17 @@ Zrythm 2.0+ 自带 MCP server，默认关闭。
 
 这些值在域侧和消费侧各有一份，改一处要同时改另一处：
 
-| 契约           | 域侧                                | 消费侧                                                       |
-| -------------- | ----------------------------------- | ------------------------------------------------------------ |
-| MCP 端口       | `tasks/setup-zrythm` 的 `MCP_PORT`  | `dotfiles/.fx/mcp.json` 的 URL                               |
-| token 环境变量 | `API_KEY.sh` 的 `ZRYTHM_MCP_SECRET` | `dotfiles/.fx/mcp.json` 的 `bearer_token_env`                |
-| app id         | `zrythm/desktop.sh` 的 `APP_ID`     | `dotfiles/.config/umbriel/appearance.toml` 的 `match.app_id` |
-| launcher       | `zrythm/desktop.sh` 的 `LAUNCHER`   | `dotfiles/.local/bin/scripts/zrythm`                         |
-| 工具 id        | `conf.d/tools.toml`                 | `zrythm/desktop.sh` 的 `TOOL`                                |
+| 契约             | 域侧                                       | 消费侧                                                       |
+| ---------------- | ------------------------------------------ | ------------------------------------------------------------ |
+| MCP 端口         | `tasks/setup-zrythm` 的 `MCP_PORT`         | `dotfiles/.fx/mcp.json` 的 URL                               |
+| token 环境变量   | `API_KEY.sh` 的 `ZRYTHM_MCP_SECRET`        | `dotfiles/.fx/mcp.json` 的 `bearer_token_env`                |
+| app id           | `post-install/zrythm/desktop.sh` 的 `APP_ID`   | `dotfiles/.config/umbriel/appearance.toml` 的 `match.app_id` |
+| launcher         | `post-install/zrythm/desktop.sh` 的 `LAUNCHER` | `dotfiles/.local/bin/scripts/zrythm`                         |
+| 工具 id          | `conf.d/tools.toml`                        | `post-install/zrythm/desktop.sh` 的 `TOOL`                   |
 
 launcher 留在 `dotfiles/`，因为它要由 dotfiles 部署到 `$HOME`；
 `.fx/mcp.json` 留给 fx，窗口规则留给 umbriel，密钥走通用的 `API_KEY.sh` / age。
-`zrythm/` 只拥有实现和文档。
+`post-install/zrythm/` 只拥有实现和文档。
 
 窗口规则在 `dotfiles/.config/umbriel/appearance.toml`：Zrythm 的工程窗口是主窗口的子窗口，
 默认会被判成悬浮；规则按 `org.zrythm.zrythm` 把它铺满并纳入布局。

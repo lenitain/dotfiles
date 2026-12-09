@@ -9,7 +9,8 @@
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$script_dir/../lib/log.sh"
+source "$script_dir/../../lib/log.sh"
+source "$script_dir/../../lib/mise-tool.sh"
 
 TOOL="github:subframe7536/maple-font"
 FONT_GLOB="MapleMonoNL-NF-CN-*.ttf"
@@ -23,21 +24,13 @@ command -v fc-cache &>/dev/null || {
   exit 1
 }
 
-install_dir="${MISE_TOOL_INSTALL_PATH:-}"
-if [[ -z "$install_dir" || ! -d "$install_dir" ]]; then
-  install_dir="$(mise where "$TOOL" 2>/dev/null || true)"
-fi
-if [[ -z "$install_dir" || ! -d "$install_dir" ]]; then
+install_dir="$(tool_install_dir "$TOOL")" || {
   err "找不到 Maple Mono 安装目录 (mise where $TOOL 无输出)"
   err "  → mise install"
   exit 1
-fi
-install_dir="$(readlink -f "$install_dir")"
+}
 
-version="${MISE_TOOL_VERSION:-}"
-if [[ -z "$version" ]]; then
-  version="$(basename "$install_dir")"
-fi
+version="$(tool_version "$install_dir")"
 
 mapfile -t found < <(find "$install_dir" -name "$FONT_GLOB" -print)
 if [[ ${#found[@]} -eq 0 ]]; then
