@@ -126,7 +126,6 @@
 "Mod+D" = { action = "spawn ~/.config/umbriel/scripts/resize-workspace 50%", repeat = false }
 "Mod+S" = { action = "spawn ~/.config/umbriel/scripts/resize-workspace 33.3333%", repeat = false }
 "Mod+A" = { action = "spawn ~/.config/umbriel/scripts/resize-workspace 25%", repeat = false }
-# 1.0.0 新增默认绑定：窗口保持当前尺寸进入全屏
 "Mod+Alt+F" = { action = "window-toggle-windowed-fullscreen", repeat = false }
 
 # ---------------------------------------------------------------- Clipboard / OCR / Screenshot
