@@ -1,0 +1,197 @@
+#!/bin/bash
+# ultra-build —— 用最激进的优化参数构建 Rust 项目，并按真实负载做 PGO。
+#
+#   ultra-build                  极致参数直接构建
+#   ultra-build --train '<命令>'  插桩构建 → 跑真实负载 → 合并 → 回灌重建
+#
+# 为什么默认要 PGO：实测（fsmon，20 万行 JSONL 解析负载，perf 计数）相对项目现有
+# release 配置，纯参数调优只有 -0.2% 指令数，周期数反而 +4%；用真实负载训练的 PGO
+# 是 -24% 指令 / -26% 周期。参数本身只压体积。
+#
+# 训练命令必须是代表性负载。用 --version 之类的空跑训练，编译器会把热路径判成冷
+# 路径，实测反而慢 10%。
+#
+# mbx：构建期间设 MBX_DISABLE=1。插桩那一版如果命中 mbx 缓存，会拿到未插桩的旧产物，
+# 训练阶段跑完一个 .profraw 都不会有。
+#
+# 产物保持机器无关：不传 -C target-cpu，二进制可在任意同架构机器上运行。
+# codegen-units=1 + fat LTO 让构建显著变慢，这是本脚本的取舍。
+
+set -euo pipefail
+
+export MBX_DISABLE=1
+
+CARGO=${CARGO:-cargo}
+
+die() {
+    printf 'ultra-build: %s\n' "$*" >&2
+    exit 1
+}
+
+usage() {
+    cat <<'EOF'
+用法: ultra-build [--train '<命令>'] [cargo build 的其余参数]
+
+  --train '<命令>'  完整 PGO：插桩构建 → 执行该命令 → 合并 profile → 回灌重建。
+                    命令在 workspace 根目录下用 sh -c 执行，环境变量 ULTRA_BIN
+                    指向插桩产物的绝对路径，用来跑被测代码：
+
+                      ultra-build --train '"$ULTRA_BIN" query _global >/dev/null'
+
+  其余参数原样交给 cargo build，例如 -p NAME、--bin NAME、--features FOO。
+
+产物落在 <target>/ultra/release/（PGO 模式另有 <target>/ultra-pgo/ 放插桩产物与
+profile）。--target-dir 由本脚本管理，不能再传。
+EOF
+}
+
+# 两个阶段各自在原始 RUSTFLAGS 上追加，避免 profile-generate 与 profile-use 同时出现
+base_rustflags=${RUSTFLAGS:-}
+
+train_cmd=
+while [[ $# -gt 0 ]]; do
+    case $1 in
+    -h | --help)
+        usage
+        exit 0
+        ;;
+    --train)
+        [[ $# -ge 2 ]] || die "--train 需要一个命令"
+        train_cmd=$2
+        shift 2
+        ;;
+    --train=*)
+        train_cmd=${1#*=}
+        shift
+        ;;
+    --target-dir | --target-dir=*)
+        die "--target-dir 由脚本管理，用来隔离插桩产物与正式产物"
+        ;;
+    *)
+        break
+        ;;
+    esac
+done
+cargo_args=("$@")
+
+manifest=$("$CARGO" locate-project --workspace --message-format plain 2>/dev/null) ||
+    die "当前目录不在 Cargo 项目里"
+ws_root=$(dirname "$manifest")
+
+target_root=${CARGO_TARGET_DIR:-$ws_root/target}
+[[ $target_root == /* ]] || target_root=$PWD/$target_root
+out_dir=$target_root/ultra
+mkdir -p "$out_dir"
+
+# 极致参数写成独立的 config 文件，不改项目里的 Cargo.toml，任何仓库都能直接用
+profile=$out_dir/ultra-profile.toml
+cat >"$profile" <<'EOF'
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = false
+strip = "symbols"
+overflow-checks = false
+incremental = false
+EOF
+
+build() {
+    local dir=$1
+    shift
+    "$CARGO" build --release --config "$profile" --target-dir "$dir" "$@"
+}
+
+# 列出 target 目录下 release 产物里的可执行文件；带 --target 时多一层三元组目录
+find_bins() {
+    local dir=$1 d
+    for d in "$dir"/release "$dir"/*/release; do
+        [[ -d $d ]] || continue
+        find "$d" -maxdepth 1 -type f -perm -u+x ! -name '*.d' -printf '%p\n' |
+            sort
+    done
+}
+
+find_profdata() {
+    if command -v llvm-profdata >/dev/null 2>&1; then
+        command -v llvm-profdata
+        return 0
+    fi
+    local c
+    for c in "$HOME"/.rustup/toolchains/*/lib/rustlib/*/bin/llvm-profdata; do
+        if [[ -x $c ]]; then
+            printf '%s\n' "$c"
+            return 0
+        fi
+    done
+    return 1
+}
+
+# 按大小和路径报告产物
+report() {
+    local bins=()
+    while IFS= read -r b; do bins+=("$b"); done < <(find_bins "$1")
+    if [[ ${#bins[@]} -eq 0 ]]; then
+        printf '没有找到可执行文件，产物在 %s\n' "$1"
+        return
+    fi
+    local b
+    for b in "${bins[@]}"; do
+        printf '  %s  %s 字节\n' "$b" "$(stat -c%s "$b")"
+    done
+}
+
+if [[ -z $train_cmd ]]; then
+    echo "==> 极致参数构建"
+    build "$out_dir" "${cargo_args[@]}"
+else
+    pgo_dir=$target_root/ultra-pgo
+    rm -rf "$pgo_dir"
+    inst_dir=$pgo_dir/build
+    mkdir -p "$pgo_dir/data"
+
+    echo "==> 1/4 插桩构建"
+    RUSTFLAGS="${base_rustflags:+$base_rustflags }-Cprofile-generate=$pgo_dir/data"
+    export RUSTFLAGS
+    build "$inst_dir" "${cargo_args[@]}"
+
+    bins=()
+    while IFS= read -r b; do bins+=("$b"); done < <(find_bins "$inst_dir")
+    [[ ${#bins[@]} -gt 0 ]] || die "插桩构建没有产出可执行文件"
+    if [[ ${#bins[@]} -gt 1 ]]; then
+        printf '  插桩产物里有多个可执行文件，用 --bin 指定训练对象：\n' >&2
+        printf '    %s\n' "${bins[@]}" >&2
+        die "无法确定训练用的二进制"
+    fi
+    ultra_bin=${bins[0]}
+
+    echo "==> 2/4 训练：$train_cmd"
+    (
+        cd "$ws_root"
+        ULTRA_BIN=$ultra_bin sh -c "$train_cmd"
+    )
+
+    shopt -s nullglob
+    profraws=("$pgo_dir"/data/*.profraw)
+    shopt -u nullglob
+    [[ ${#profraws[@]} -gt 0 ]] ||
+        die "训练没有产生 .profraw，命令需要真正执行到被测代码"
+
+    echo "==> 3/4 合并 profile（${#profraws[@]} 个 .profraw）"
+    profdata=$(find_profdata) ||
+        die "找不到 llvm-profdata，装 llvm 或 rustup component add llvm-tools"
+    merged=$pgo_dir/merged.profdata
+    "$profdata" merge -o "$merged" "${profraws[@]}"
+
+    echo "==> 4/4 回灌重建"
+    RUSTFLAGS="${base_rustflags:+$base_rustflags }-Cprofile-use=$merged"
+    export RUSTFLAGS
+    build "$out_dir" "${cargo_args[@]}"
+
+    echo "profile 留在 $merged；下一次 --train 会重新采集"
+fi
+
+echo
+echo "产物目录: $out_dir"
+report "$out_dir"
