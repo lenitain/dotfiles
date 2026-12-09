@@ -5,5 +5,7 @@ command = [
   "footclient",
   "--app-id=polkit-nvim",
   "--client-environment",
-  "/home/lenitain/projects/polkit.nvim/bin/polkit-nvim-ui",
+  "nvim",
+  "-c",
+  "lua require('lazy').load({ plugins = { 'polkit.nvim' } }); require('polkit').run()",
 ]
