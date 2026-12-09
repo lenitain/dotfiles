@@ -39,9 +39,8 @@
 "~/.config/qutebrowser" = { mode = "symlink-each", manifest = "git" }
 "~/.config/swaylock" = {}
 "~/.config/systemd/user" = { mode = "symlink-each", manifest = "git" }
-"~/.config/umbriel" = { mode = "symlink-each", manifest = "git", exclude = ["outputs.toml", "session.toml"] }
+"~/.config/umbriel" = { mode = "symlink-each", manifest = "git", exclude = ["outputs.toml"] }
 "~/.config/umbriel/outputs.toml" = { source = "../templates/umbriel/outputs.toml.tera", mode = "template" }
-"~/.config/umbriel/session.toml" = { source = "../templates/umbriel/session.toml.tera", mode = "template" }
 "~/.config/user-dirs.conf" = {}
 "~/.config/user-dirs.dirs" = {}
 "~/.config/uv" = {}

@@ -363,7 +363,11 @@ ACTION=="add", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", ATTR{charge_typ
 在原点。本机（联想 81YN）是内屏 eDP-1 固定在 (0, 0)、外屏 HDMI-A-1 放在 (-32, -900)，
 外屏在主屏正上方且水平居中。改完 `mise dot apply`。
 
-`session.toml` 的合盖钩子用同一个 `internal_output`：台式机删掉那一行，钩子就不写。
+合盖钩子也在 outputs.toml 里：`[[output]]` 中标 `internal = true` 的那台是内屏，模板据此写
+`[events]` 的 lid_close / lid_open。台式机没有内屏，就不给任何一项写 `internal`，整段不生成。
+
+`session.toml` 只剩 `[general]`，不含随机器而变的内容，所以跟其它配置文件一样是软链到源树的
+普通纳管文件，不用单独渲染。
 
 ### 壁纸
 

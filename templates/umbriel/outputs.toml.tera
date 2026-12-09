@@ -1,10 +1,14 @@
-# 显示器配置。
+# 显示器配置 + 合盖钩子。
 #
 # 模式里的刷新率带小数（60.049 / 74.968）一样认。
 # 输出名 / 模式 / 缩放 / 位置随机器而变，值在 local/machine.toml。
+# 标了 internal 的那台是内屏：合盖时从桌面布局里摘掉（物理面板随之熄灭），
+# 开盖时放回并恢复这里写的模式 / 缩放 / 位置。台式机没有内屏，整段不写。
 
 {% set machine = read_toml(path=mise_config_dir ~ "/local/machine.toml") -%}
+{% set_global internal = "" -%}
 {% for out in machine.output -%}
+{% if out.internal %}{% set_global internal = out.name %}{% endif -%}
 {% if not loop.first %}
 {% endif -%}
 {% if out.comment %}# {{ out.comment }}
@@ -14,3 +18,8 @@ mode = "{{ out.mode }}"
 scale = {{ out.scale }}
 position = [{{ out.position[0] }}, {{ out.position[1] }}]
 {% endfor -%}
+{% if internal %}
+[events]
+lid_close = "umbriel msg output-disable {{ internal }}"
+lid_open = "umbriel msg output-enable {{ internal }}"
+{% endif -%}

@@ -6,13 +6,9 @@
 #
 # 然后按本机改。读它的模板：
 #
-#   templates/umbriel/outputs.toml.tera        显示器布局
-#   templates/umbriel/session.toml.tera        合盖钩子用到的内屏输出名
+#   templates/umbriel/outputs.toml.tera        显示器布局 + 合盖钩子
 #   templates/mpv/mpv.conf.tera                视频后端与硬解
 #   templates/video-note/config.toml.tera      模型服务与 ASR 设备
-
-# 内屏的输出名：笔记本才有。台式机删掉这一行，模板据此不写合盖钩子。
-internal_output = "eDP-1"
 
 [mpv]
 # 视频后端：vulkan / opengl / auto；硬解：auto-safe / no / vaapi / nvdec
@@ -28,8 +24,11 @@ token_plan_key_env = "MINIMAX_CN_API_KEY"
 asr_device = "cpu"
 
 # 显示器：顺序就是布局顺序。每项是一个 [output."<name>"] 表的内容。
+# internal = true 的那台是内屏：合盖时从桌面摘掉，开盖时放回。
+# 台式机没有内屏，就不给任何一项写 internal。
 [[output]]
 name = "eDP-1"
+internal = true
 mode = "1920x1080@60.049"
 scale = 1.25
 position = [0, 0]

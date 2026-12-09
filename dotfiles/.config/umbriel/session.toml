@@ -1,0 +1,17 @@
+# 会话级设置：Umbriel 自己的行为，以及会话要拉起的程序。
+#
+# [general].autostart 里都是 shell 命令，和其它文件里的配置项不是一类东西，
+# 所以单独成文件。
+#
+# 这里只放跟机器无关的部分，所以本文件是普通纳管文件（软链到源树）。
+# 合盖钩子跟内屏输出名有关，随机器而变，渲染在 outputs.toml。
+
+[general]
+mod_key = "Super"
+show_cheatsheet = false
+autostart = [
+  "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1",
+  "swayidle before-sleep 'swaylock -f'",
+  "foot --server",
+  'swaybg -i "$HOME/.local/share/wallpapers/starry-night-sky.png"',
+]
