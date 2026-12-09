@@ -121,11 +121,6 @@ map("n", "]w", function() vim.diagnostic.jump({ count = 1,  severity = vim.diagn
 -- 快速修复列表：<leader>xq（trouble 版）见 plugins/trouble.lua；
 -- 原生窗口随时可用 :copen 打开
 
--- ==================== 终端相关 ====================
-
--- 终端相关映射已移至 plugins/toggleterm.lua
--- 基础终端模式映射（Ctrl+hjkl, Ctrl+\）由 toggleterm 插件处理
-
 -- ==================== 快速编辑 ====================
 
 -- H/L 快速跳转到行首非空字符 / 行尾
