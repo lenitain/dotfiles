@@ -34,6 +34,7 @@
 "~/.config/mimeapps.list" = {}
 "~/.config/mpv" = { mode = "symlink-each", manifest = "git", exclude = ["mpv.conf"] }
 "~/.config/mpv/mpv.conf" = { source = "../templates/mpv/mpv.conf.tera", mode = "template" }
+"~/.config/polkit-agentd" = {}
 "~/.config/nvim" = { mode = "symlink-each", manifest = "git" }
 "~/.config/psd" = { mode = "symlink-each", manifest = "git" }
 "~/.config/qutebrowser" = { mode = "symlink-each", manifest = "git" }

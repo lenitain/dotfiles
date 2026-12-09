@@ -1,0 +1,9 @@
+# polkit-agentd 的 UI 命令。daemon 拉起 UI 时没有终端，footclient 负责开窗口；
+# --client-environment 让终端继承 daemon 注入的 POLKIT_AGENTD_SOCKET。
+[ui]
+command = [
+  "footclient",
+  "--app-id=polkit-nvim",
+  "--client-environment",
+  "/home/lenitain/projects/polkit.nvim/bin/polkit-nvim-ui",
+]
