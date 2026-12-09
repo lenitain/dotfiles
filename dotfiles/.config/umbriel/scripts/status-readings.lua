@@ -7,7 +7,7 @@
 --
 -- 工作区、输出、聚焦输出三样都走 Umbriel 的 IPC
 -- （{"cmd":"workspaces"} / {"cmd":"outputs"}）。index 从 1 起，
--- 与 workspace-switch 1..9 对齐。
+-- 与 workspace-switch --index 1..9 对齐。
 local dir = arg[0]:match("^(.*)/") or "."
 package.path = dir .. "/?.lua;" .. package.path
 
@@ -88,7 +88,7 @@ local function umbriel_focused_window()
 end
 
 -- 工作区按 output 分组：index 是该 output 上的序号，不同 output 可以重复。
--- Umbriel 的 index 从 1 起，与 workspace-switch 1..9 对齐。
+-- Umbriel 的 index 从 1 起，与 workspace-switch --index 1..9 对齐。
 local function umbriel_workspaces()
     local payload = lib.umbriel_query("workspaces")
     if not payload then return nil end
