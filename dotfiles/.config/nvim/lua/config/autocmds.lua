@@ -14,10 +14,12 @@ api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
 })
 
 -- 2. 高亮复制：复制文本时短暂高亮显示复制区域
+--    0.13 起 vim.highlight.on_yank 已废弃（vim.highlight 本身在 0.11 就改名 vim.hl），
+--    改用 vim.hl.hl_op：它从 vim.v.event 取 regtype/operator，行为与旧 on_yank 一致。
 api.nvim_create_autocmd("TextYankPost", {
   group = aug,
   callback = function()
-    vim.highlight.on_yank({ higroup = "IncSearch", timeout = 200 })
+    vim.hl.hl_op({ higroup = "IncSearch", timeout = 200 })
   end,
 })
 
@@ -73,7 +75,7 @@ api.nvim_create_autocmd("FileType", {
   },
   callback = function(event)
     vim.bo[event.buf].buflisted = false
-    vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = event.buf, silent = true })
+    vim.keymap.set("n", "q", "<cmd>close<cr>", { buf = event.buf, silent = true })
   end,
 })
 
@@ -109,13 +111,15 @@ api.nvim_create_autocmd("BufWinEnter", {
   end,
 })
 
--- 8. 输入法自动切换：切回 Normal 模式时无条件切换到英文
---    覆盖 InsertLeave（插入→普通）和 ModeChanged（可视/命令/终端等→普通）
+-- 8. 输入法自动切换：切回 Normal 模式时切换到英文
+--    ModeChanged 的 "*:n" 覆盖所有进入普通模式的路径（插入/可视/命令行/
+--    operator-pending/终端 → 普通），InsertLeave 是它的子集，只挂这一条，
+--    每次进入普通模式调用一次。
 local fcitx5_available = vim.fn.executable("fcitx5-remote") == 1
 if fcitx5_available then
-  api.nvim_create_autocmd({ "InsertLeave", "ModeChanged" }, {
+  api.nvim_create_autocmd("ModeChanged", {
     group = aug,
-    pattern = { "", "*:n" },
+    pattern = "*:n",
     callback = function()
       os.execute("fcitx5-remote -c")
     end,

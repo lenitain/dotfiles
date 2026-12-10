@@ -39,10 +39,12 @@ local function equalize()
 
 	local width = math.floor((vim.o.columns - (win and TREE_WIDTH or 0)) / #others)
 	for _, w in ipairs(others) do
-		vim.api.nvim_win_set_width(w, width)
+		-- 0.13 起 nvim_win_set_width 已废弃，改用 nvim_win_resize(win, width, -1)；
+		-- 高度传 -1 表示不变，只调整宽度。
+		vim.api.nvim_win_resize(w, width, -1)
 	end
 	if win then
-		vim.api.nvim_win_set_width(win, TREE_WIDTH)
+		vim.api.nvim_win_resize(win, TREE_WIDTH, -1)
 	end
 end
 
@@ -86,7 +88,7 @@ local function bind_tree_key(buf)
 	vim.schedule(function()
 		if vim.api.nvim_buf_is_valid(buf) then
 			vim.keymap.set("n", "<leader>e", expand, {
-				buffer = buf,
+				buf = buf,
 				nowait = true,
 				desc = "打开并聚焦 hunk 文件树",
 			})
@@ -183,7 +185,7 @@ return {
 
 				-- 光标在树上移动就预览右侧 diff，不必先按 <CR> 或 l
 				vim.api.nvim_create_autocmd("CursorMoved", {
-					buffer = context.buf,
+					buf = context.buf,
 					desc = "光标移动时预览 diff 文件",
 					callback = function()
 						local node = context.tree:get_node()

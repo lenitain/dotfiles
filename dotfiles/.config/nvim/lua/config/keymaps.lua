@@ -106,17 +106,26 @@ map("v", "<leader>rw", ":s/\\<<C-r><C-w>\\>/<C-r><C-w>/gI<Left><Left><Left>",
 -- 查看当前行诊断详情
 map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "行内诊断浮窗" })
 
+-- 0.12 起 vim.diagnostic.jump 的 float 选项已废弃（0.14 移除），改用 on_jump 回调：
+-- 跳转后由回调自己开浮窗，参数与旧的 float=true 等价（scope=cursor、不抢焦点）。
+local function jump_diagnostic(opts)
+  opts.on_jump = function(_, bufnr)
+    vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+  end
+  vim.diagnostic.jump(opts)
+end
+
 -- 跳转到上/下一个诊断（所有类型）
-map("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, { desc = "上一个诊断" })
-map("n", "]d", function() vim.diagnostic.jump({ count = 1,  float = true }) end, { desc = "下一个诊断" })
+map("n", "[d", function() jump_diagnostic({ count = -1 }) end, { desc = "上一个诊断" })
+map("n", "]d", function() jump_diagnostic({ count = 1 }) end, { desc = "下一个诊断" })
 
 -- 跳转到上/下一个错误（ERROR 级别）
-map("n", "[e", function() vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.ERROR, float = true }) end, { desc = "上一个错误" })
-map("n", "]e", function() vim.diagnostic.jump({ count = 1,  severity = vim.diagnostic.severity.ERROR, float = true }) end, { desc = "下一个错误" })
+map("n", "[e", function() jump_diagnostic({ count = -1, severity = vim.diagnostic.severity.ERROR }) end, { desc = "上一个错误" })
+map("n", "]e", function() jump_diagnostic({ count = 1, severity = vim.diagnostic.severity.ERROR }) end, { desc = "下一个错误" })
 
 -- 跳转到上/下一个警告（WARN 级别）
-map("n", "[w", function() vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.WARN, float = true }) end, { desc = "上一个警告" })
-map("n", "]w", function() vim.diagnostic.jump({ count = 1,  severity = vim.diagnostic.severity.WARN, float = true }) end, { desc = "下一个警告" })
+map("n", "[w", function() jump_diagnostic({ count = -1, severity = vim.diagnostic.severity.WARN }) end, { desc = "上一个警告" })
+map("n", "]w", function() jump_diagnostic({ count = 1, severity = vim.diagnostic.severity.WARN }) end, { desc = "下一个警告" })
 
 -- 快速修复列表：<leader>xq（trouble 版）见 plugins/trouble.lua；
 -- 原生窗口随时可用 :copen 打开

@@ -129,7 +129,7 @@ return {
 			callback = function(args)
 				local bufnr = args.buf
 				local map = function(keys, func, desc)
-					vim.keymap.set("n", keys, func, { buffer = bufnr, desc = desc })
+					vim.keymap.set("n", keys, func, { buf = bufnr, desc = desc })
 				end
 
 				-- 通用
