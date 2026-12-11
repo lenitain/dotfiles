@@ -31,6 +31,7 @@ zmx = "latest"                  # github:neurosnap/zmx
 "github:HalFrgrd/flyline" = "latest"
 "github:aardappel/goose" = "latest"
 "github:qu8n/mddog" = "latest"
+"github:lenitain/polkit-agentd" = "latest"
 
 # ── ③ 语言生态工具：跟包管理器走 ─────────────────────────────────
 "npm:typescript" = "latest"
