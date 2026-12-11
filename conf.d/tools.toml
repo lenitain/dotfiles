@@ -14,7 +14,6 @@ go = "latest"
 koka = "latest"
 node = "latest"
 bun = "latest"
-v = "latest"
 rust = [
   { version = "stable", profile = "default", components = ["rust-analyzer", "rust-src"], mr_boxington = true },
   { version = "nightly", profile = "minimal", components = ["miri", "rust-src"], mr_boxington = true },
