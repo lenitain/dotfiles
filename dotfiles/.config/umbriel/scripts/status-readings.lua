@@ -356,9 +356,9 @@ for i, item in ipairs(probes) do
 end
 
 add(recording_row(), "record")
+add(volume_row(results.volume), "volume")
 add(battery_row(results, battery, ac))
 for _, reading in ipairs(brightness_rows(outputs, backlights, results)) do add(reading) end
-add(volume_row(results.volume), "volume")
 add(ime_row(results.ime), "ime")
 add(workspaces_row(focused_output, workspaces, focused_window and focused_window.workspace))
 add(clock_row())
