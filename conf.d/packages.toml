@@ -17,7 +17,6 @@
 "pacman:brightnessctl" = "latest"
 "pacman:ddcutil" = "latest"
 "pacman:upower" = "latest"
-"pacman:polkit-gnome" = "latest"
 "pacman:pipewire" = "latest"
 "pacman:wireplumber" = "latest"
 "pacman:pipewire-pulse" = "latest"
