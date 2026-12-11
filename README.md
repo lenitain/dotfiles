@@ -88,19 +88,19 @@ postinstall 完成。万象拼音同样是 tools.toml 里的 `github:amzxyz/rime
 
 `mise run <task>`，`mise tasks` 是权威列表。
 
-| 任务               | 作用                                                                                   | 权限     |
-| ------------------ | -------------------------------------------------------------------------------------- | -------- |
-| `setup-all`        | 聚合入口                                                                               | sudo     |
-| `setup-tuning`     | 桌面调优（Wi-Fi / 电源档位 / NVMe / THP / journald），立即应用 + 体检                  | sudo     |
-| `boot-setup`       | systemd-boot / sdboot-manage；带守卫，手动跑，不入 setup-all                           | sudo     |
-| `setup-desktop`    | dconf 桌面设置 + 按 user-dirs.dirs 建 XDG 目录                                         | 用户     |
-| `setup-secrets`    | 密钥密文 → 本机明文（读工作副本的 secrets/ 解密，不碰 git）                            | 用户     |
+| 任务               | 作用                                                                                                | 权限     |
+| ------------------ | --------------------------------------------------------------------------------------------------- | -------- |
+| `setup-all`        | 聚合入口                                                                                            | sudo     |
+| `setup-tuning`     | 桌面调优（Wi-Fi / 电源档位 / NVMe / THP / journald），立即应用 + 体检                               | sudo     |
+| `boot-setup`       | systemd-boot / sdboot-manage；带守卫，手动跑，不入 setup-all                                        | sudo     |
+| `setup-desktop`    | dconf 桌面设置 + 按 user-dirs.dirs 建 XDG 目录                                                      | 用户     |
+| `setup-secrets`    | 密钥密文 → 本机明文（读工作副本的 secrets/ 解密，不碰 git）                                         | 用户     |
 | `setup-zrythm`     | Zrythm 桌面项 + MCP 设置；`-- desktop` 或 `-- mcp` 可单独跑（详见 `post-install/zrythm/README.md`） | 用户     |
-| `xray-gen-singbox` | 从 xray 密钥生成 sing-box 客户端配置并校验（本地；手动，不入 setup-all）               | 用户     |
-| `setup-build`      | 本地产物编译：qb-open 静态编译 + 壁纸 SVG→PNG 导出                                     | 用户     |
-| `secrets-encrypt`  | 明文密钥 → age 密文（只写文件，入库走 jj/git 流程）                                    | 用户     |
-| `xray-deploy`      | 部署/收敛 VPS 上的 xray（远程，手动，不入 setup-all）                                  | root@VPS |
-| `xray-gen-keys`    | 生成/轮换 REALITY 密钥（手动；`-- --force` 才覆盖身份）                                | 用户     |
+| `xray-gen-singbox` | 从 xray 密钥生成 sing-box 客户端配置并校验（本地；手动，不入 setup-all）                            | 用户     |
+| `setup-build`      | 本地产物编译：qb-open 静态编译 + 壁纸 SVG→PNG 导出                                                  | 用户     |
+| `secrets-encrypt`  | 明文密钥 → age 密文（只写文件，入库走 jj/git 流程）                                                 | 用户     |
+| `xray-deploy`      | 部署/收敛 VPS 上的 xray（远程，手动，不入 setup-all）                                               | root@VPS |
+| `xray-gen-keys`    | 生成/轮换 REALITY 密钥（手动；`-- --force` 才覆盖身份）                                             | 用户     |
 
 `boot-setup` 只新建 / 收敛，不卸载现有引导器；检测到 Limine / GRUB / UKI 接管内核安装会中止
 并提示先 `pacman -Rns`。
@@ -254,16 +254,16 @@ ssh-keygen -R <host> -f ~/.config/mise/dotfiles/.ssh/known_hosts
 
 ## 不入库的东西
 
-| 路径                                                    | 原因                                                                     |
-| ------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `dotfiles/.ssh/**`                                      | 白名单；只放行 `known_hosts`、`id_ed25519.pub`、`authorized_keys`        |
-| `dotfiles/.config/bash/conf.d/*KEY.sh`                  | 密钥明文兜底；密文源码 `*.age` 入库，私钥在 `~/.config/age/keys.txt`     |
-| `dotfiles/.config/go/env`                               | `go env -w` 写的运行时文件；镜像由 mise `[env]` 注入                     |
-| `dotfiles/.config/qutebrowser/qsettings/`               | 浏览器运行时状态（兜底）                                                 |
-| `local/machine.toml`                                    | 本机描述（示例 `local/machine.example.toml`），模板从这里读机器相关的值  |
-| `xray/node.yml`                                         | REALITY 私钥 / uuid + 服务端参数（模板是 `node.template.yml`）           |
-| `xray/inventory.yml`                                    | 真实 VPS 地址（模板是 `inventory.template.yml`）                         |
-| `.ruff_cache/`                                          | ruff 缓存                                                                |
+| 路径                                      | 原因                                                                    |
+| ----------------------------------------- | ----------------------------------------------------------------------- |
+| `dotfiles/.ssh/**`                        | 白名单；只放行 `known_hosts`、`id_ed25519.pub`、`authorized_keys`       |
+| `dotfiles/.config/bash/conf.d/*KEY.sh`    | 密钥明文兜底；密文源码 `*.age` 入库，私钥在 `~/.config/age/keys.txt`    |
+| `dotfiles/.config/go/env`                 | `go env -w` 写的运行时文件；镜像由 mise `[env]` 注入                    |
+| `dotfiles/.config/qutebrowser/qsettings/` | 浏览器运行时状态（兜底）                                                |
+| `local/machine.toml`                      | 本机描述（示例 `local/machine.example.toml`），模板从这里读机器相关的值 |
+| `xray/node.yml`                           | REALITY 私钥 / uuid + 服务端参数（模板是 `node.template.yml`）          |
+| `xray/inventory.yml`                      | 真实 VPS 地址（模板是 `inventory.template.yml`）                        |
+| `.ruff_cache/`                            | ruff 缓存                                                               |
 
 `symlink-each` 条目的目录里，运行时产物落在真实目录而不是源树：密钥明文在
 `~/.config/bash/conf.d/API_KEY.sh`，jj 每仓状态在 `~/.config/jj/repos/`，插件锁在
