@@ -22,7 +22,7 @@ dconf_settings=(
   "/org/gnome/desktop/interface/gtk-theme|'adw-gtk3-dark'"
   "/org/gnome/desktop/interface/icon-theme|'Adwaita'"
   "/org/gnome/desktop/interface/font-name|'Noto Sans CJK SC 13'"
-  "/org/gnome/desktop/interface/monospace-font-name|'Noto Sans Mono CJK SC 13'"
+  "/org/gnome/desktop/interface/monospace-font-name|'Intel One Mono 13'"
   "/org/gnome/desktop/interface/cursor-theme|'breeze-dark'"
   "/org/gnome/desktop/interface/cursor-size|24"
   "/org/gnome/desktop/interface/font-antialiasing|'rgba'"

@@ -104,7 +104,7 @@ mkdir -p "$out_dir"
 profile=$out_dir/ultra-profile.toml
 cat >"$profile" <<'EOF'
 [profile.release]
-opt-level = z
+opt-level = "z"
 lto = "fat"
 codegen-units = 1
 debug = false

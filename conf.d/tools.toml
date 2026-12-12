@@ -50,6 +50,13 @@ version = "latest"
 asset_pattern = "MapleMonoNL-NF-CN-unhinted.zip"
 postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/post-install/maple-font/install.sh"', when = "always" }
 
+# Intel One Mono 是西文主字体（0.614em 一格）；中文与 Nerd 图标由上面的
+# Maple Mono NL NF CN 兜底。两者装在同一 fonts 目录下的各自分目录里。
+[tools."github:intel/intel-one-mono"]
+version = "latest"
+asset_pattern = "intel-one-mono-ttf.zip"
+postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/post-install/intel-one-mono/install.sh"', when = "always" }
+
 # 万象拼音是数据包，没有可执行文件；postinstall 负责复制到 fcitx5 的 RIME
 # 目录、重建缓存并注册 rime。
 [tools."github:amzxyz/rime-wanxiang"]
