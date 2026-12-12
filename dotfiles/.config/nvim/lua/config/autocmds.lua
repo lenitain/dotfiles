@@ -137,3 +137,113 @@ api.nvim_create_autocmd("BufWritePre", {
     vim.fn.mkdir(vim.fn.fnamemodify(file, ":p:h"), "p")
   end,
 })
+
+-- 10. Tab 键插入空格：所有文件类型统一；Go 源码、Makefile 的规则行必须用 Tab，这两类除外
+local tab_required_fts = { make = true, go = true }
+
+api.nvim_create_autocmd("FileType", {
+  group = aug,
+  callback = function(event)
+    vim.schedule(function()
+      if api.nvim_buf_is_valid(event.buf) then
+        local bo = vim.bo[event.buf]
+        if not tab_required_fts[bo.filetype] then
+          bo.expandtab = true
+        end
+        bo.softtabstop = 0
+      end
+    end)
+  end,
+})
+
+-- 11. 光标行行首空白：空格画 ·，Tab 按空格宽度画同样的竖线/点
+--     行尾空格由 listchars.trail 始终显示；词中间的空白不画
+--     缩进竖线由 indent-blankline 常驻，标记只占光标行的缩进格子
+local ws_ns = api.nvim_create_namespace("user_cursorline_whitespace")
+
+local function whitespace_clear(buf)
+  if api.nvim_buf_is_valid(buf) then
+    api.nvim_buf_clear_namespace(buf, ws_ns, 0, -1)
+  end
+end
+
+local function whitespace_render()
+  local buf = api.nvim_get_current_buf()
+  local win = api.nvim_get_current_win()
+  whitespace_clear(buf)
+  if vim.bo[buf].buftype ~= "" then
+    return
+  end
+  local lnum = api.nvim_win_get_cursor(win)[1]
+  local line = api.nvim_buf_get_lines(buf, lnum - 1, lnum, false)[1]
+  if not line or line == "" then
+    return
+  end
+
+  local ts = vim.bo[buf].tabstop
+  local sw = vim.bo[buf].shiftwidth
+  if sw == 0 then
+    sw = ts
+  end
+
+  local marks = {}
+  local col, vcol = 0, 0
+  local run_col, run_len = nil, 0
+
+  local function flush()
+    if run_col then
+      marks[#marks + 1] = { run_col, string.rep("·", run_len) }
+      run_col, run_len = nil, 0
+    end
+  end
+
+  -- 只看行首缩进，遇到第一个非空白字符就停
+  while col < #line do
+    local b = line:byte(col + 1)
+    if b == 32 then
+      if vcol % sw == 0 then
+        flush() -- 这一格留给缩进竖线
+      elseif run_col and run_col + run_len == col then
+        run_len = run_len + 1
+      else
+        flush()
+        run_col, run_len = col, 1
+      end
+      vcol = vcol + 1
+    elseif b == 9 then
+      flush()
+      -- Tab 当空格处理：每个格子按缩进层级画竖线或点
+      local width = ts - vcol % ts
+      local cells = {}
+      for _ = 1, width do
+        cells[#cells + 1] = (vcol % sw == 0) and "│" or "·"
+        vcol = vcol + 1
+      end
+      marks[#marks + 1] = { col, table.concat(cells) }
+    else
+      break
+    end
+    col = col + 1
+  end
+  flush()
+
+  for _, mark in ipairs(marks) do
+    api.nvim_buf_set_extmark(buf, ws_ns, lnum - 1, mark[1], {
+      virt_text = { { mark[2], "Whitespace" } },
+      virt_text_pos = "overlay",
+      priority = 2048, -- 盖住缩进竖线；竖线只在没画标记的格子里保留
+    })
+  end
+end
+
+api.nvim_create_autocmd(
+  { "CursorMoved", "CursorMovedI", "TextChanged", "TextChangedI", "WinEnter", "BufEnter" },
+  { group = aug, callback = whitespace_render }
+)
+
+api.nvim_create_autocmd({ "WinLeave", "BufLeave" }, {
+  group = aug,
+  callback = function()
+    whitespace_clear(api.nvim_get_current_buf())
+  end,
+})

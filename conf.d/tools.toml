@@ -22,7 +22,6 @@ rust = [
 
 # ── ② 成品：上游发 GitHub Release ─────────────────────────────────
 cargo-deny = "latest"           # aqua:EmbarkStudios/cargo-deny
-gofumpt = "latest"              # aqua:mvdan/gofumpt
 golangci-lint = "latest"        # aqua:golangci/golangci-lint
 zls = "latest"                  # aqua:zigtools/zls（recipe 走 builds.zigtools.org，minisign 验签）
 lua-language-server = "latest"  # aqua:LuaLS/lua-language-server
@@ -36,7 +35,6 @@ zmx = "latest"                  # github:neurosnap/zmx
 # ── ③ 语言生态工具：跟包管理器走 ─────────────────────────────────
 "npm:typescript" = "latest"
 "npm:typescript-language-server" = "latest"
-"npm:@fsouza/prettierd" = "latest"
 "npm:eslint_d" = "latest"
 "npm:pyright" = "latest"
 "go:golang.org/x/tools/gopls" = "latest"

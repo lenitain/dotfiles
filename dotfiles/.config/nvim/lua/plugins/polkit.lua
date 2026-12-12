@@ -2,16 +2,16 @@
 local dir = vim.fn.expand("~/projects/polkit.nvim")
 
 if vim.fn.isdirectory(dir) == 1 then
-	return {
-		dir = dir,
-		name = "polkit.nvim",
-		lazy = false,
-		opts = {},
-	}
+  return {
+    dir = dir,
+    name = "polkit.nvim",
+    lazy = false,
+    opts = {},
+  }
 end
 
 return {
-	"lenitain/polkit.nvim",
-	lazy = false,
-	opts = {},
+  "lenitain/polkit.nvim",
+  lazy = false,
+  opts = {},
 }

@@ -14,17 +14,17 @@ vim.g.maplocalleader = "\\" -- 本地领导键设为反斜杠
 vim.opt.clipboard = "unnamedplus" -- 剪切板：与系统剪切板同步
 -- SSH 远程时用 OSC 52 把剪切板内容转发回本地终端
 if vim.env.SSH_CONNECTION then
-	vim.g.clipboard = {
-		name = "OSC 52",
-		copy = {
-			["+"] = require("vim.ui.clipboard.osc52").copy("+"),
-			["*"] = require("vim.ui.clipboard.osc52").copy("*"),
-		},
-		paste = {
-			["+"] = require("vim.ui.clipboard.osc52").paste("+"),
-			["*"] = require("vim.ui.clipboard.osc52").paste("*"),
-		},
-	}
+  vim.g.clipboard = {
+    name = "OSC 52",
+    copy = {
+      ["+"] = require("vim.ui.clipboard.osc52").copy("+"),
+      ["*"] = require("vim.ui.clipboard.osc52").copy("*"),
+    },
+    paste = {
+      ["+"] = require("vim.ui.clipboard.osc52").paste("+"),
+      ["*"] = require("vim.ui.clipboard.osc52").paste("*"),
+    },
+  }
 end
 vim.opt.mouse = "a" -- 启用鼠标支持（所有模式）
 vim.opt.confirm = true -- 退出时若有未保存更改，提示确认
@@ -37,9 +37,10 @@ vim.opt.timeoutlen = 300 -- 按键超时时间（毫秒），影响 which-key �
 -- --------------------------------------------
 -- 缩进与制表符
 -- --------------------------------------------
-vim.opt.expandtab = true -- 将 Tab 转为空格
+vim.opt.expandtab = true -- Tab 键插入空格；Go/Make 由文件类型插件改回真 Tab
 vim.opt.shiftwidth = 2 -- 自动缩进宽度
 vim.opt.tabstop = 2 -- Tab 显示宽度
+vim.opt.smarttab = false -- 退格逐字符删，不在缩进处一次删掉一个 shiftwidth
 vim.opt.shiftround = true -- 缩进对齐到 shiftwidth 的整数倍
 vim.opt.smartindent = true -- 智能缩进（新行自动对齐）
 vim.opt.virtualedit = "block" -- 可视模式下允许光标超出文本
@@ -84,15 +85,15 @@ vim.opt.pumheight = 10 -- 弹出菜单最大显示 10 行
 vim.opt.pumblend = 0 -- 弹出菜单透明度
 vim.opt.winblend = 0 -- 浮动窗口透明度
 vim.opt.conceallevel = 3 -- 隐藏标记文本（如 markdown 中的链接语法）
-vim.opt.list = true -- 显示不可见字符
-vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣", extends = "⟩", precedes = "⟨" } -- 不可见字符的显示符号；extends/precedes 提示左右还有被截断的内容
+vim.opt.list = true -- 行尾空格始终显示（trail）；行首标记只在光标行画
+vim.opt.listchars = { tab = "  ", leadtab = "│ ", trail = "·", extends = "⟩", precedes = "⟨" } -- trail 常显；tab 画成空格（不显示箭头）；leadtab 让缩进里的 Tab 也画成竖线；extends/precedes 提示左右被截断
 vim.opt.fillchars = { -- 窗口分隔符样式
-	foldopen = "─",
-	foldclose = "+",
-	fold = " ",
-	foldsep = " ",
-	diff = "╱",
-	eob = " ",
+  foldopen = "─",
+  foldclose = "+",
+  fold = " ",
+  foldsep = " ",
+  diff = "╱",
+  eob = " ",
 }
 vim.opt.winborder = "rounded" -- 统一所有浮窗边框为圆角
 
@@ -120,7 +121,6 @@ vim.opt.splitkeep = "screen" -- 分割窗口时保持屏幕稳定
 -- 补全与弹出菜单
 -- --------------------------------------------
 vim.opt.completeopt = "menu,menuone,noselect" -- 补全选项：显示菜单、单选项也显示、不自动选择
--- formatexpr 由 conform.nvim 加载时设置（见 lua/plugins/formatting.lua）
 vim.opt.formatoptions = "jcroqlnt" -- 格式化选项
 vim.opt.sessionoptions = { "buffers", "curdir", "tabpages", "winsize", "help", "globals", "skiprtp", "folds" } -- 会话保存选项
 vim.opt.wildmode = "longest:full,full" -- 命令行补全模式：最长匹配+完整循环
@@ -130,7 +130,7 @@ vim.opt.wildmode = "longest:full,full" -- 命令行补全模式：最长匹配+�
 -- --------------------------------------------
 local undodir = vim.fn.stdpath("state") .. "/undo" -- 撤销文件存储路径
 if not vim.uv.fs_stat(undodir) then
-	vim.fn.mkdir(undodir, "p") -- 目录不存在则创建
+  vim.fn.mkdir(undodir, "p") -- 目录不存在则创建
 end
 vim.opt.undodir = undodir -- 设置撤销目录
 

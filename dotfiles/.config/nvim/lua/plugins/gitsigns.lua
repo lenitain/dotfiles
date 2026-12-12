@@ -24,7 +24,6 @@ return {
         vim.keymap.set(mode, l, r, { buf = buffer, desc = desc, silent = true })
       end
 
-      -- stylua: ignore start
       map("n", "]h", function()
         if vim.wo.diff then
           vim.cmd.normal({ "]c", bang = true })
