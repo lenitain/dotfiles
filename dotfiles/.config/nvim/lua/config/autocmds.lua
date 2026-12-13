@@ -158,10 +158,9 @@ api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- 11. 光标行行首空白：空格画 ·，Tab 按空格宽度画同样的竖线/点
---     行尾空格由 trail 显示；行中/行尾 Tab 由 tab 显示；词中间的空格不画
---     缩进竖线由 indent-blankline 常驻，标记只占光标行的缩进格子
-local ws_ns = api.nvim_create_namespace("user_cursorline_whitespace")
+-- 11. 行尾空白常显：行尾空格和 Tab 都画 ·，光标行和非光标行都显示
+--     行首、行中不画点；只处理当前窗口可见行
+local ws_ns = api.nvim_create_namespace("user_trailing_whitespace")
 
 local function whitespace_clear(buf)
   if api.nvim_buf_is_valid(buf) then
@@ -169,84 +168,79 @@ local function whitespace_clear(buf)
   end
 end
 
-local function whitespace_render()
+local function trailing_whitespace_render()
   local buf = api.nvim_get_current_buf()
-  local win = api.nvim_get_current_win()
   whitespace_clear(buf)
   if vim.bo[buf].buftype ~= "" then
     return
   end
-  local lnum = api.nvim_win_get_cursor(win)[1]
-  local line = api.nvim_buf_get_lines(buf, lnum - 1, lnum, false)[1]
-  if not line or line == "" then
-    return
-  end
 
-  local ts = vim.bo[buf].tabstop
-  local sw = vim.bo[buf].shiftwidth
-  if sw == 0 then
-    sw = ts
-  end
+  local top = vim.fn.line("w0")
+  local bot = vim.fn.line("w$")
+  for lnum = top, bot do
+    local line = api.nvim_buf_get_lines(buf, lnum - 1, lnum, false)[1]
+    if line and line ~= "" then
+      local trailing_start = nil
+      for i = #line, 1, -1 do
+        local b = line:byte(i)
+        if b ~= 32 and b ~= 9 then
+          trailing_start = i + 1
+          break
+        end
+      end
+      if not trailing_start then
+        trailing_start = 1 -- 整行都是空白
+      end
 
-  local marks = {}
-  local col, vcol = 0, 0
-  local run_col, run_len = nil, 0
+      if trailing_start <= #line then
+        local marks = {}
+        local run_col, run_len = nil, 0
 
-  local function flush()
-    if run_col then
-      marks[#marks + 1] = { run_col, string.rep("·", run_len) }
-      run_col, run_len = nil, 0
-    end
-  end
+        local function flush()
+          if run_col then
+            marks[#marks + 1] = { run_col, string.rep("·", run_len) }
+            run_col, run_len = nil, 0
+          end
+        end
 
-  -- 只看行首缩进，遇到第一个非空白字符就停
-  while col < #line do
-    local b = line:byte(col + 1)
-    if b == 32 then
-      if vcol % sw == 0 then
-        flush() -- 这一格留给缩进竖线
-      elseif run_col and run_col + run_len == col then
-        run_len = run_len + 1
-      else
+        local col = trailing_start - 1
+        while col < #line do
+          local b = line:byte(col + 1)
+          if b == 32 then
+            if run_col and run_col + run_len == col then
+              run_len = run_len + 1
+            else
+              flush()
+              run_col, run_len = col, 1
+            end
+            col = col + 1
+          elseif b == 9 then
+            flush()
+            local vcols = vim.fn.virtcol({ lnum, col + 1 }, 1)
+            local width = vcols[2] - vcols[1] + 1
+            marks[#marks + 1] = { col, string.rep("·", width) }
+            col = col + 1
+          else
+            flush()
+            col = col + 1
+          end
+        end
         flush()
-        run_col, run_len = col, 1
-      end
-      vcol = vcol + 1
-    elseif b == 9 then
-      flush()
-      -- Tab 当空格处理：每个格子按缩进层级画竖线或点
-      local width = ts - vcol % ts
-      local cells = {}
-      for _ = 1, width do
-        cells[#cells + 1] = (vcol % sw == 0) and "│" or "·"
-        vcol = vcol + 1
-      end
-      marks[#marks + 1] = { col, table.concat(cells) }
-    else
-      break
-    end
-    col = col + 1
-  end
-  flush()
 
-  for _, mark in ipairs(marks) do
-    api.nvim_buf_set_extmark(buf, ws_ns, lnum - 1, mark[1], {
-      virt_text = { { mark[2], "Whitespace" } },
-      virt_text_pos = "overlay",
-      hl_mode = "combine", -- 继承 CursorLine 背景，避免灰点把行高亮挖空
-      priority = 2048, -- 盖住缩进竖线；竖线只在没画标记的格子里保留
-    })
+        for _, mark in ipairs(marks) do
+          api.nvim_buf_set_extmark(buf, ws_ns, lnum - 1, mark[1], {
+            virt_text = { { mark[2], "Whitespace" } },
+            virt_text_pos = "overlay",
+            hl_mode = "combine", -- 继承 CursorLine 背景，避免灰点把行高亮挖空
+            priority = 2048, -- 覆盖 listchars 的空白显示
+          })
+        end
+      end
+    end
   end
 end
 
 api.nvim_create_autocmd(
-  { "CursorMoved", "CursorMovedI", "TextChanged", "TextChangedI", "WinEnter", "BufEnter" },
-  { group = aug, callback = whitespace_render }
+  { "BufEnter", "BufWinEnter", "WinEnter", "WinScrolled", "VimResized", "TextChanged", "TextChangedI" },
+  { group = aug, callback = trailing_whitespace_render }
 )
-
-api.nvim_create_autocmd({ "WinLeave", "BufLeave" }, {
-  group = aug,
-  callback = function()
-    whitespace_clear(api.nvim_get_current_buf())
-  end,
-})

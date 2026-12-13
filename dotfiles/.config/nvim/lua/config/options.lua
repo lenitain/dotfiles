@@ -90,8 +90,8 @@ vim.opt.pumheight = 10 -- 弹出菜单最大显示 10 行
 vim.opt.pumblend = 0 -- 弹出菜单透明度
 vim.opt.winblend = 0 -- 浮动窗口透明度
 vim.opt.conceallevel = 3 -- 隐藏标记文本（如 markdown 中的链接语法）
-vim.opt.list = true -- 行尾空格始终显示（trail）；行首标记只在光标行画
-vim.opt.listchars = { tab = "··", leadtab = "│ ", trail = "·", extends = "⟩", precedes = "⟨" } -- trail 常显；tab 每个显示列画 ·；leadtab 让缩进里的 Tab 画成竖线；extends/precedes 提示左右被截断
+vim.opt.list = true -- 行首 Tab 的 leadtab 需要 list；行中/行尾的点由光标行 extmark 画
+vim.opt.listchars = { tab = "  ", leadtab = "│ ", extends = "⟩", precedes = "⟨" } -- 行首 Tab 画竖线；行中/行尾空白只在光标行显示点；extends/precedes 提示左右被截断
 vim.opt.fillchars = { -- 窗口分隔符样式
   foldopen = "─",
   foldclose = "+",
