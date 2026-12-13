@@ -138,8 +138,10 @@ api.nvim_create_autocmd("BufWritePre", {
   end,
 })
 
--- 10. Tab 键插入空格：所有文件类型统一；Go 源码、Makefile 的规则行必须用 Tab，这两类除外
-local tab_required_fts = { make = true, go = true }
+-- 10. 统一缩进：所有 filetype 都用 2 空格，避免 ftplugin 把 tabstop/shiftwidth
+--     改成 4/8 后，Tab 键插入的空格数和 Backspace 次数随文件类型变化。
+--     Makefile 是唯一例外：配方行必须以真 Tab 开头，否则 make 报 missing separator。
+local tab_required_fts = { make = true }
 
 api.nvim_create_autocmd("FileType", {
   group = aug,
@@ -147,17 +149,17 @@ api.nvim_create_autocmd("FileType", {
     vim.schedule(function()
       if api.nvim_buf_is_valid(event.buf) then
         local bo = vim.bo[event.buf]
-        if not tab_required_fts[bo.filetype] then
-          bo.expandtab = true
-        end
+        bo.tabstop = 2
+        bo.shiftwidth = 2
         bo.softtabstop = 0
+        bo.expandtab = not tab_required_fts[bo.filetype]
       end
     end)
   end,
 })
 
 -- 11. 光标行行首空白：空格画 ·，Tab 按空格宽度画同样的竖线/点
---     行尾空格由 listchars.trail 始终显示；词中间的空白不画
+--     行尾空格由 trail 显示；行中/行尾 Tab 由 tab 显示；词中间的空格不画
 --     缩进竖线由 indent-blankline 常驻，标记只占光标行的缩进格子
 local ws_ns = api.nvim_create_namespace("user_cursorline_whitespace")
 

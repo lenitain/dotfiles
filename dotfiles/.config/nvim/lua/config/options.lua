@@ -37,10 +37,10 @@ vim.opt.timeoutlen = 300 -- 按键超时时间（毫秒），影响 which-key �
 -- --------------------------------------------
 -- 缩进与制表符
 -- --------------------------------------------
-vim.opt.expandtab = true -- Tab 键插入空格；Go/Make 由文件类型插件改回真 Tab
+vim.opt.expandtab = true -- Tab 键插入空格；Make 是唯一例外（配方行必须是真 Tab）
 vim.opt.shiftwidth = 2 -- 自动缩进宽度
 vim.opt.tabstop = 2 -- Tab 显示宽度
-vim.opt.smarttab = false -- 退格逐字符删，不在缩进处一次删掉一个 shiftwidth
+vim.opt.smarttab = false -- Tab 键按 tabstop 插入，不按 shiftwidth；退格逐字符由 softtabstop=0 控制
 vim.opt.shiftround = true -- 缩进对齐到 shiftwidth 的整数倍
 vim.opt.smartindent = true -- 智能缩进（新行自动对齐）
 vim.opt.virtualedit = "block" -- 可视模式下允许光标超出文本
@@ -68,7 +68,10 @@ vim.opt.incsearch = true -- 增量搜索（边输入边搜索）
 -- --------------------------------------------
 -- 界面显示
 -- --------------------------------------------
-vim.opt.wrap = false -- 不自动换行：长行横向滚动，宽表格/代码保持对齐（<leader>uw 临时切换）
+vim.opt.wrap = false -- 不折行显示：长行横向滚动，宽表格/代码保持对齐（<leader>uw 临时切换）
+vim.opt.linebreak = true -- 折行时优先在词边界断开（仅 wrap 开启时生效）
+vim.opt.breakindent = true -- 续行保持首行的缩进层次
+vim.opt.showbreak = "↳ " -- 续行开头标记，区分软折行与真实换行（占 2 列）
 vim.opt.title = true -- 启用终端标题栏（否则下面的 titlestring 不生效）
 vim.opt.titlestring = 'nvim: %{expand("%:~")}' -- 标题格式：nvim: 路径/文件名（家目录缩写为 ~）
 vim.opt.titlelen = 0 -- 标题不按窗口宽度截断（0 = 用完整路径；百分比会在窄窗口下把标题截成 "<.../LICENSE"）
@@ -86,7 +89,7 @@ vim.opt.pumblend = 0 -- 弹出菜单透明度
 vim.opt.winblend = 0 -- 浮动窗口透明度
 vim.opt.conceallevel = 3 -- 隐藏标记文本（如 markdown 中的链接语法）
 vim.opt.list = true -- 行尾空格始终显示（trail）；行首标记只在光标行画
-vim.opt.listchars = { tab = "  ", leadtab = "│ ", trail = "·", extends = "⟩", precedes = "⟨" } -- trail 常显；tab 画成空格（不显示箭头）；leadtab 让缩进里的 Tab 也画成竖线；extends/precedes 提示左右被截断
+vim.opt.listchars = { tab = "··", leadtab = "│ ", trail = "·", extends = "⟩", precedes = "⟨" } -- trail 常显；tab 每个显示列画 ·；leadtab 让缩进里的 Tab 画成竖线；extends/precedes 提示左右被截断
 vim.opt.fillchars = { -- 窗口分隔符样式
   foldopen = "─",
   foldclose = "+",

@@ -221,11 +221,11 @@ map("n", "<leader>uL", function()
   vim.wo.relativenumber = not vim.wo.relativenumber
 end, { desc = "切换相对行号" })
 
--- 切换自动换行
+-- 切换折行显示：wrap 只作用于显示层，窗口级，不写文件
 map("n", "<leader>uw", function()
   vim.wo.wrap = not vim.wo.wrap
-  vim.notify("wrap: " .. (vim.wo.wrap and "开" or "关"))
-end, { desc = "切换自动换行" })
+  vim.notify("折行显示: " .. (vim.wo.wrap and "开" or "关"))
+end, { desc = "切换折行显示（wrap）" })
 
 -- 切换拼写检查
 map("n", "<leader>us", function()
