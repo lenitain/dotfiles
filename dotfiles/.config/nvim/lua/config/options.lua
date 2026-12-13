@@ -37,10 +37,12 @@ vim.opt.timeoutlen = 300 -- 按键超时时间（毫秒），影响 which-key �
 -- --------------------------------------------
 -- 缩进与制表符
 -- --------------------------------------------
+local indent_width = 4 -- 统一缩进宽度；FileType autocmd 也读取这个全局值
 vim.opt.expandtab = true -- Tab 键插入空格；Make 是唯一例外（配方行必须是真 Tab）
-vim.opt.shiftwidth = 2 -- 自动缩进宽度
-vim.opt.tabstop = 2 -- Tab 显示宽度
-vim.opt.smarttab = false -- Tab 键按 tabstop 插入，不按 shiftwidth；退格逐字符由 softtabstop=0 控制
+vim.opt.shiftwidth = indent_width -- 自动缩进宽度
+vim.opt.tabstop = indent_width -- Tab 显示宽度
+vim.opt.softtabstop = 0 -- 不使用软 Tab 成组退格；Backspace 逐字符删
+vim.opt.smarttab = false -- Tab 键按 tabstop 插入，不按 shiftwidth
 vim.opt.shiftround = true -- 缩进对齐到 shiftwidth 的整数倍
 vim.opt.smartindent = true -- 智能缩进（新行自动对齐）
 vim.opt.virtualedit = "block" -- 可视模式下允许光标超出文本

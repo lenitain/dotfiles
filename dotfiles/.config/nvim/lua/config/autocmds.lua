@@ -138,8 +138,8 @@ api.nvim_create_autocmd("BufWritePre", {
   end,
 })
 
--- 10. 统一缩进：所有 filetype 都用 2 空格，避免 ftplugin 把 tabstop/shiftwidth
---     改成 4/8 后，Tab 键插入的空格数和 Backspace 次数随文件类型变化。
+-- 10. 统一缩进：FileType 之后把 ftplugin 改掉的 tabstop/shiftwidth/softtabstop
+--     恢复成全局值；宽度只在 options.lua 里配置一次。
 --     Makefile 是唯一例外：配方行必须以真 Tab 开头，否则 make 报 missing separator。
 local tab_required_fts = { make = true }
 
@@ -149,10 +149,10 @@ api.nvim_create_autocmd("FileType", {
     vim.schedule(function()
       if api.nvim_buf_is_valid(event.buf) then
         local bo = vim.bo[event.buf]
-        bo.tabstop = 2
-        bo.shiftwidth = 2
-        bo.softtabstop = 0
-        bo.expandtab = not tab_required_fts[bo.filetype]
+        bo.tabstop = vim.go.tabstop
+        bo.shiftwidth = vim.go.shiftwidth
+        bo.softtabstop = vim.go.softtabstop
+        bo.expandtab = vim.go.expandtab and not tab_required_fts[bo.filetype]
       end
     end)
   end,
@@ -233,6 +233,7 @@ local function whitespace_render()
     api.nvim_buf_set_extmark(buf, ws_ns, lnum - 1, mark[1], {
       virt_text = { { mark[2], "Whitespace" } },
       virt_text_pos = "overlay",
+      hl_mode = "combine", -- 继承 CursorLine 背景，避免灰点把行高亮挖空
       priority = 2048, -- 盖住缩进竖线；竖线只在没画标记的格子里保留
     })
   end
