@@ -6,8 +6,8 @@
 # postinstall 提供 MISE_TOOL_INSTALL_PATH / MISE_TOOL_VERSION；也可手动运行，
 # 此时用 mise where 查安装目录。
 #
-# 与 maple-font 的分工：Intel One Mono 只管西文（0.614em 一格），
-# 中文和 Nerd 图标由 Maple Mono NL NF CN 兜底，两者共同构成 2:1 混排。
+# 与更纱黑体的分工：Intel One Mono 只管西文（0.614em 一格），
+# 中文由 ttf-sarasa-gothic 的 Sarasa Fixed SC 兜底。
 
 set -euo pipefail
 

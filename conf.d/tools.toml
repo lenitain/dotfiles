@@ -43,13 +43,8 @@ zmx = "latest"                  # github:neurosnap/zmx
 # mise 负责版本解析/下载/解包；落盘与外部命令由各自的脚本做。
 # when = "always" 让每次 mise install 都能补回被删的目标目录；脚本按 marker 幂等跳过。
 # 落地脚本都在 post-install/<工具>/install.sh, 由 lib/mise-tool.sh 提供目录/版本定位。
-[tools."github:subframe7536/maple-font"]
-version = "latest"
-asset_pattern = "MapleMonoNL-NF-CN-unhinted.zip"
-postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/post-install/maple-font/install.sh"', when = "always" }
-
-# Intel One Mono 是西文主字体（0.614em 一格）；中文与 Nerd 图标由上面的
-# Maple Mono NL NF CN 兜底。两者装在同一 fonts 目录下的各自分目录里。
+# Intel One Mono 是西文主字体（0.614em 一格）；中文由 pacman 包 ttf-sarasa-gothic 的
+# Sarasa Fixed SC 兜底（见 packages.toml 和 dotfiles/.config/fontconfig/fonts.conf）。
 [tools."github:intel/intel-one-mono"]
 version = "latest"
 asset_pattern = "intel-one-mono-ttf.zip"

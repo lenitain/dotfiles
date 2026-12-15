@@ -9,7 +9,7 @@
 
 # 打印工具的安装目录 (绝对路径)；找不到时返回 1，不输出。
 #
-#   $1  mise 工具 id, 如 github:subframe7536/maple-font
+#   $1  mise 工具 id, 如 github:amzxyz/rime-wanxiang
 #   $2  可选。安装目录里必须存在的相对路径 (如 wanxiang.schema.yaml)。
 #       给了它, MISE_TOOL_INSTALL_PATH 不含该路径时回退到 mise where;
 #       两个来源都不满足则返回 1。

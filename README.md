@@ -24,7 +24,7 @@ VPS 端 xray 部署与本地生成 sing-box 客户端配置，`post-install/` �
 ├── local/                # 本机描述：模板读的值（machine.toml 不入库，示例入库）
 ├── lib/                  # 共用脚本库（日志等，tasks 与域脚本共用）
 ├── post-install/         # 工具落地脚本：mise postinstall 钩子调用，按工具分子目录
-│   ├── maple-font/       #   字体：Maple Mono 装到用户字体目录
+│   ├── intel-one-mono/   #   字体：Intel One Mono 装到用户字体目录
 │   ├── rime-wanxiang/    #   万象拼音：部署到 fcitx5
 │   └── zrythm/           #   Zrythm 域：桌面项 + MCP 设置
 ├── secrets/              # 密钥密文（age 加密），入库；明文只在本机
@@ -48,10 +48,12 @@ mise ls                # 已装工具
 `setup-desktop` → `setup-build` → `setup-secrets` → `setup-zrythm`。
 更新类步骤软失败：挂了只 warn，不中断后面的收敛。
 
-Maple Mono 字体是 `conf.d/tools.toml` 里的 `github:subframe7536/maple-font`，随
-`mise install` / `mise upgrade` 安装，落盘由 `post-install/maple-font/install.sh` 的
-postinstall 完成。万象拼音同样是 tools.toml 里的 `github:amzxyz/rime-wanxiang`，落盘、
-构建与 fcitx5 注册由 `post-install/rime-wanxiang/install.sh` 的 postinstall 完成。
+中文字体是 `conf.d/packages.toml` 里的 `pacman:ttf-sarasa-gothic`（Sarasa Fixed SC，即
+更纱黑体），随系统包安装。Intel One Mono 是 `conf.d/tools.toml` 里的
+`github:intel/intel-one-mono`，随 `mise install` / `mise upgrade` 安装，落盘由
+`post-install/intel-one-mono/install.sh` 的 postinstall 完成。万象拼音同样是 tools.toml
+里的 `github:amzxyz/rime-wanxiang`，落盘、构建与 fcitx5 注册由
+`post-install/rime-wanxiang/install.sh` 的 postinstall 完成。
 
 升级只在 `setup-all` 里做：它先 `sudo pacman -Syu --noconfirm` 再装声明里的包
 （`pre-packages` hook，见 `conf.d/hooks.toml`）。mise 装包只发 `pacman -S --needed`，

@@ -18,13 +18,13 @@ __bash_prompt_color_jj_change=$'\e[1m\e[38;5;13m'
 __bash_prompt_symbol='❯'
 # 符号行上的其它符号：
 #   root 前缀 #（pure_symbol_prefix_root_prompt）
-#   退出码前缀 ✗（U+2717，Maple Mono 有；✖ U+2716 不在主字体里）
+#   退出码前缀 ✗（U+2717，Intel One Mono 有；✖ U+2716 不在 Intel One Mono 里）
 #   管道各段之间仍然用 |，它在这里只表示管道分隔
 __bash_prompt_symbol_root='#'
 __bash_prompt_symbol_exit_status='✗'
 __bash_prompt_symbol_pipestatus='|'
 # repo 段的符号：dirty 由 git 与 jj 共用（两边各写一遍就是两份事实，见 README 的「验证」）；
-# ↑ ↓ 是通用箭头，Maple Mono 里有，不再需要为回退字体留空格。
+# ↑ ↓ 是通用箭头，Intel One Mono 里有，不再需要为回退字体留空格。
 __bash_prompt_symbol_dirty='*'
 __bash_prompt_symbol_ahead='↑'
 __bash_prompt_symbol_behind='↓'
