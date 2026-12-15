@@ -47,7 +47,7 @@ set render-loading-bg "#232A2E"
 set render-loading-fg "#D3C6AA"
 
 # Font (UI only: statusbar, inputbar, notifications)
-set font "Noto Sans CJK SC 13"
+set font "Sarasa Gothic SC 13"
 
 # Misc
 set window-title-home-tilde true

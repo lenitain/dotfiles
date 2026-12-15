@@ -61,13 +61,13 @@ c.url.searchengines = {
     "ddg": "https://duckduckgo.com/?q={}",
 }
 
-# ==================== 字体：Noto Sans CJK SC（多层回退） ====================
+# ==================== 字体：Sarasa Gothic SC（多层回退） ====================
 font_family = [
-    "Noto Sans CJK SC",
-    "Noto Sans CJK TC",
-    "Noto Sans CJK JP",
-    "Noto Sans CJK KR",
-    "Noto Sans CJK HK",
+    "Sarasa Gothic SC",
+    "Sarasa Gothic TC",
+    "Sarasa Gothic J",
+    "Sarasa Gothic K",
+    "Sarasa Gothic HC",
     "Source Han Sans SC",
     "Microsoft YaHei",
     "WenQuanYi Micro Hei",
@@ -80,13 +80,13 @@ font_family = [
 c.fonts.default_size = "16pt"
 c.fonts.default_family = font_family
 
-# ==================== 网页字体：Noto（按语义分配，多层回退） ====================
-_noto_sans = [
-    "Noto Sans CJK SC",
-    "Noto Sans CJK TC",
-    "Noto Sans CJK JP",
-    "Noto Sans CJK KR",
-    "Noto Sans CJK HK",
+# ==================== 网页字体：Sarasa（按语义分配，多层回退） ====================
+_sarasa_sans = [
+    "Sarasa Gothic SC",
+    "Sarasa Gothic TC",
+    "Sarasa Gothic J",
+    "Sarasa Gothic K",
+    "Sarasa Gothic HC",
     "Source Han Sans SC",
     "Microsoft YaHei",
     "WenQuanYi Micro Hei",
@@ -96,24 +96,23 @@ _noto_sans = [
     "Arial",
     "sans-serif",
 ]
-_noto_serif = [
-    "Noto Serif CJK SC",
-    "Noto Serif CJK TC",
-    "Noto Serif CJK JP",
-    "Noto Serif CJK KR",
-    "Noto Serif CJK HK",
+_sarasa_serif = [
+    "Sarasa Gothic SC",
+    "Sarasa Gothic TC",
+    "Sarasa Gothic J",
+    "Sarasa Gothic K",
+    "Sarasa Gothic HC",
     "Source Han Serif SC",
     "SimSun",
     "STSong",
-    "Noto Serif",
     "Times New Roman",
     "serif",
 ]
-_noto_fixed = [
-    "Noto Sans Mono",
-    "Noto Sans CJK SC",
-    "Noto Sans CJK TC",
-    "Noto Sans CJK JP",
+_sarasa_fixed = [
+    "Sarasa Fixed SC",
+    "Sarasa Gothic SC",
+    "Sarasa Gothic TC",
+    "Sarasa Gothic J",
     "Source Han Sans SC",
     "WenQuanYi Micro Hei Mono",
     "Microsoft YaHei",
@@ -121,12 +120,12 @@ _noto_fixed = [
     "monospace",
 ]
 
-c.fonts.web.family.standard = ", ".join(_noto_sans)
-c.fonts.web.family.sans_serif = ", ".join(_noto_sans)
-c.fonts.web.family.serif = ", ".join(_noto_serif)
-c.fonts.web.family.fixed = ", ".join(_noto_fixed)
-c.fonts.web.family.cursive = ", ".join(_noto_sans)  # 无 Noto CJK 草书，回退到无衬线
-c.fonts.web.family.fantasy = ", ".join(_noto_sans)  # 无 Noto CJK 幻想，回退到无衬线
+c.fonts.web.family.standard = ", ".join(_sarasa_sans)
+c.fonts.web.family.sans_serif = ", ".join(_sarasa_sans)
+c.fonts.web.family.serif = ", ".join(_sarasa_serif)
+c.fonts.web.family.fixed = ", ".join(_sarasa_fixed)
+c.fonts.web.family.cursive = ", ".join(_sarasa_sans)  # Sarasa 没有草书字形，回退到无衬线
+c.fonts.web.family.fantasy = ", ".join(_sarasa_sans)  # Sarasa 没有幻想字形，回退到无衬线
 
 # ==================== 标签页：左侧显示 ====================
 c.tabs.position = "left"
