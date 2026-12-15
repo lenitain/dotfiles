@@ -4,5 +4,5 @@ gpu-api={{ m.mpv.gpu_api }}
 hwdec={{ m.mpv.hwdec }}
 
 # UI font (OSD / progress bar / notifications)
-osd-font=Sarasa Gothic SC
+osd-font=Sarasa UI SC
 osd-font-size=13

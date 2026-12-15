@@ -7,7 +7,7 @@
 # 此时用 mise where 查安装目录。
 #
 # 与更纱黑体的分工：Intel One Mono 只管西文（0.614em 一格），
-# 中文由 ttf-sarasa-gothic 的 Sarasa Fixed SC 兜底。
+# 中文由 ttf-sarasa-gothic 的 Sarasa Mono SC 兜底。
 
 set -euo pipefail
 

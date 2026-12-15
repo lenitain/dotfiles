@@ -61,13 +61,13 @@ c.url.searchengines = {
     "ddg": "https://duckduckgo.com/?q={}",
 }
 
-# ==================== 字体：Sarasa Gothic SC（多层回退） ====================
-font_family = [
-    "Sarasa Gothic SC",
-    "Sarasa Gothic TC",
-    "Sarasa Gothic J",
-    "Sarasa Gothic K",
-    "Sarasa Gothic HC",
+# ==================== UI 字体：Sarasa UI SC（多层回退） ====================
+_sarasa_ui = [
+    "Sarasa UI SC",
+    "Sarasa UI TC",
+    "Sarasa UI J",
+    "Sarasa UI K",
+    "Sarasa UI HC",
     "Source Han Sans SC",
     "Microsoft YaHei",
     "WenQuanYi Micro Hei",
@@ -78,7 +78,10 @@ font_family = [
     "sans-serif",
 ]
 c.fonts.default_size = "16pt"
-c.fonts.default_family = font_family
+c.fonts.default_family = _sarasa_ui
+c.fonts.prompts = "default_size default_family"
+c.fonts.contextmenu = "default_size default_family"
+c.fonts.tooltip = "default_size default_family"
 
 # ==================== 网页字体：Sarasa（按语义分配，多层回退） ====================
 _sarasa_sans = [
@@ -109,7 +112,7 @@ _sarasa_serif = [
     "serif",
 ]
 _sarasa_fixed = [
-    "Sarasa Fixed SC",
+    "Sarasa Mono SC",
     "Sarasa Gothic SC",
     "Sarasa Gothic TC",
     "Sarasa Gothic J",

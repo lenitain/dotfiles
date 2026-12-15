@@ -9,8 +9,8 @@
 
 * {
   font-family:
-    "Sarasa Gothic SC", "Sarasa Gothic TC", "Sarasa Gothic J",
-    "Sarasa Gothic K", sans-serif;
+    "Sarasa UI SC", "Sarasa UI TC", "Sarasa UI J",
+    "Sarasa UI K", "Sarasa UI HC", sans-serif;
 }
 
 @define-color accent_color #a7c080;

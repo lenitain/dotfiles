@@ -9,7 +9,7 @@ on-button-left=dismiss
 on-button-right=dismiss-group
 
 # ---------- 行为 ----------
-font=Sarasa Gothic SC 16
+font=Sarasa UI SC 16
 max-visible=5
 group-by=app-name
 default-timeout=5000

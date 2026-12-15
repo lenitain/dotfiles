@@ -48,8 +48,8 @@ mise ls                # 已装工具
 `setup-desktop` → `setup-build` → `setup-secrets` → `setup-zrythm`。
 更新类步骤软失败：挂了只 warn，不中断后面的收敛。
 
-中文字体是 `conf.d/packages.toml` 里的 `pacman:ttf-sarasa-gothic`（Sarasa Fixed SC，即
-更纱黑体），随系统包安装。Intel One Mono 是 `conf.d/tools.toml` 里的
+中文字体是 `conf.d/packages.toml` 里的 `pacman:ttf-sarasa-gothic`，随系统包安装：桌面 UI
+用 Sarasa UI SC，等宽回退用 Sarasa Mono SC。Intel One Mono 是 `conf.d/tools.toml` 里的
 `github:intel/intel-one-mono`，随 `mise install` / `mise upgrade` 安装，落盘由
 `post-install/intel-one-mono/install.sh` 的 postinstall 完成。万象拼音同样是 tools.toml
 里的 `github:amzxyz/rime-wanxiang`，落盘、构建与 fcitx5 注册由
