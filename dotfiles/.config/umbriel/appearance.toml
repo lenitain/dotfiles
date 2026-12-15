@@ -67,7 +67,7 @@ outer = "#7fbbb3"
 # 「壁纸透出来」的效果这里必须透明。
 background_tint = "#00000000"
 # 工作区预览垫淡黑底，圆角卡片和外侧阴影才看得出来
-workspace_background = "#00000016"
+workspace_background = "#00000020"
 # overview 卡片左上角快捷键徽标的数字颜色：everforest dark medium 的 blue
 badge = "#7FBBB3"
 
