@@ -127,7 +127,7 @@ match.title = "^(打开|保存|选择|另存为|属性|上传)"
 default_floating = true
 default_maximize_to_edges = false
 
-# polkit 授权对话框（polkit-gnome / polkit-kde 等认证代理）：按自身尺寸居中弹出
+# polkit 授权对话框：按自身尺寸居中弹出
 [[window_rule]]
 match.app_id = "^polkit[\\w-]*$"
 default_floating = true
