@@ -75,8 +75,6 @@
 "pacman:cliphist" = "latest"
 "pacman:zip" = "latest"
 "pacman:btop" = "latest"
-"pacman:noto-fonts-cjk" = "latest"
-"pacman:noto-fonts" = "latest"
 "pacman:swaybg" = "latest"
 "pacman:onefetch" = "latest"
 "pacman:fastfetch" = "latest"
