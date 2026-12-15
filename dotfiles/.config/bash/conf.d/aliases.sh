@@ -1,62 +1,63 @@
-# 别名：常用命令的短写。
-# 不带尾随空格：bash 的尾随空格会让下一个词也参与别名展开。
+# 常用命令的短写。
+# 全部定义为函数：运行期解析，参数通过 "$@" 转发给包装的命令；
+# 包装同名命令时用 command 绕过函数自身，避免递归。
 
 # ─── File Listing ───
-alias ls='eza -al --color=always --group-directories-first --icons=always'
-alias la='eza -a --color=always --group-directories-first --icons=always'
-alias ll='eza -l --color=always --group-directories-first --icons=always'
-alias lt='eza -aT --color=always --group-directories-first --icons=always'
-alias l.="eza -a | grep -e '^\.'"
+function ls { eza -al --color=always --group-directories-first --icons=always "$@"; }
+function la { eza -a --color=always --group-directories-first --icons=always "$@"; }
+function ll { eza -l --color=always --group-directories-first --icons=always "$@"; }
+function lt { eza -aT --color=always --group-directories-first --icons=always "$@"; }
+function l. { eza -a | grep -e '^\.' "$@"; }
 
 # ─── Navigation ───
-alias ..='cd ..'
-alias ...='cd ../..'
-alias ....='cd ../../..'
-alias .....='cd ../../../..'
-alias ......='cd ../../../../..'
+function .. { cd .. "$@"; }
+function ... { cd ../.. "$@"; }
+function .... { cd ../../.. "$@"; }
+function ..... { cd ../../../.. "$@"; }
+function ...... { cd ../../../../.. "$@"; }
 
 # ─── Search ───
-alias grep='grep --color=auto'
-alias fgrep='fgrep --color=auto'
-alias egrep='egrep --color=auto'
-alias rg='rg --color=auto'
+function grep { command grep --color=auto "$@"; }
+function fgrep { command fgrep --color=auto "$@"; }
+function egrep { command egrep --color=auto "$@"; }
+function rg { command rg --color=auto "$@"; }
 
 # ─── Package Management ───
-alias sps='sudo pacman -S --needed'
-alias update='sudo pacman -Syu'
-alias delete='sudo pacman -R'
-alias all_delete='sudo pacman -Rns'
-alias cleanup='sudo pacman -Rns $(pacman -Qtdq)'
-alias mirror='sudo cachyos-rate-mirrors'
-alias gitpkg='pacman -Q | grep -i "\-git" | wc -l'
+function sps { sudo pacman -S --needed "$@"; }
+function update { sudo pacman -Syu "$@"; }
+function delete { sudo pacman -R "$@"; }
+function all_delete { sudo pacman -Rns "$@"; }
+function cleanup { sudo pacman -Rns $(pacman -Qtdq) "$@"; }
+function mirror { sudo cachyos-rate-mirrors "$@"; }
+function gitpkg { pacman -Q | grep -i "\-git" | wc -l "$@"; }
 
 # ─── Publish (绕开镜像, 直连上游) ───
 # npm 的 registry 默认指向只读镜像 npmmirror, 发布必须走 npmjs.org;
 # cargo 的 [source.crates-io] replace-with 只改下载源, 但这里仍显式指定 crates-io 以免歧义。
-alias npm-pub='npm stage publish --registry=https://registry.npmjs.org/'
-alias cargo-pub='cargo publish --registry crates-io'
+function npm-pub { npm stage publish --registry=https://registry.npmjs.org/ "$@"; }
+function cargo-pub { cargo publish --registry crates-io "$@"; }
 
 # ─── System ───
-alias jctl='journalctl -p 3 -xb'
-alias hw='hwinfo --short'
-alias s='systemctl suspend'
-alias psmem='ps auxf | sort -nr -k 4'
-alias psmem10='ps auxf | sort -nr -k 4 | head -10'
+function jctl { journalctl -p 3 -xb "$@"; }
+function hw { hwinfo --short "$@"; }
+function s { systemctl suspend "$@"; }
+function psmem { ps auxf | sort -nr -k 4 "$@"; }
+function psmem10 { ps auxf | sort -nr -k 4 | head -10 "$@"; }
 
 # ─── Download & Archive ───
-alias tarnow='tar -acf'
-alias untar='tar -zxvf'
-alias wget='wget -c'
-alias a='aria2c -c'
+function tarnow { tar -acf "$@"; }
+function untar { tar -zxvf "$@"; }
+function wget { command wget -c "$@"; }
+function a { aria2c -c "$@"; }
 
 # ─── App Shortcuts ───
-alias n='nvim'
-alias lg='lazygit'
-alias mc='cd ~/.config/mise'
-alias mr='__bash_mise_refresh'
-alias ms='mise run setup-all'
-alias ap='ansible-playbook'
-alias zl='zmx-select'
-alias vn='video-note'
-alias ds='fx --provider deepseek --model deepseek-flash --effort max'
-alias mx='fx --provider minimax-cn --model MiniMax-M4 --effort max'
+function n { nvim "$@"; }
+function lg { lazygit "$@"; }
+function mc { cd ~/.config/mise "$@"; }
+function mr { __bash_mise_refresh "$@"; }
+function ms { mise run setup-all "$@"; }
+function ap { ansible-playbook "$@"; }
+function zl { zmx-select "$@"; }
+function vn { video-note "$@"; }
+function ds { fx --provider deepseek --model deepseek-flash --effort max "$@"; }
+function mx { fx --provider minimax-cn --model MiniMax-M4 --effort max "$@"; }
