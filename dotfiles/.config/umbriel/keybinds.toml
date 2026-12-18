@@ -145,6 +145,8 @@
 # ---------------------------------------------------------------- Exit / Power
 "Ctrl+Alt+Delete" = { action = "session-quit skip-confirmation", repeat = false }
 "Mod+O" = { action = "overview-toggle", repeat = false }
+# 窗口摊开概览：把所有工作区 / 输出的窗口铺成一张网格
+"Mod+Z" = { action = "overview-toggle spread", repeat = false }
 
 # ---------------------------------------------------------------- 窗口切换
 "Mod+Tab" = "window-focus-next"
