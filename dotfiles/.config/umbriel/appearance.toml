@@ -41,20 +41,6 @@ softness = 4
 offset_x = 0
 offset_y = 0
 
-[appearance.title_bar]
-# 默认关闭；Mod+W 打开或关闭。
-# 打开时用 Umbriel 的标题栏；应用自己要求客户端装饰时仍跟随应用，
-# 与上面的 prefer_no_csd = true 配合，避免和自绘标题栏的应用出现双标题栏。
-mode = "off"
-# Sarasa UI SC 13 的文本逻辑高度为 22px，24px 高时上下各留 1px。
-height = 24
-# UI 字体沿用 Sarasa UI SC（fcitx / mako / swaylock 同款），13pt 约 17px 高。
-font = "Sarasa UI SC 13"
-# 标题居中，没有按钮后整条左右对称。
-title_align = "center"
-# 不显示最小化 / 最大化 / 关闭按钮，标题占满整条。
-buttons = []
-
 [colors]
 # backdrop 是整屏最底层的实色。
 backdrop = "#232A2EFF"
@@ -74,15 +60,6 @@ unfocused = "#859289"
 # 外圈颜色是单独一项，不随聚焦变化；外圈宽度由下面的窗口规则控制，
 # 只在聚焦窗口上出现。
 outer = "#7fbbb3"
-
-[colors.title_bar]
-# 取 everforest dark medium（同 ~/.palette/everforest.md）。
-# 激活与未激活共用深色底 bg_dim #232A2E（同桌面 backdrop），状态靠文字颜色与窗口描边区分。
-background = "#232A2EFF"
-background_unfocused = "#232A2EFF"
-# 聚焦文字用 fg #D3C6AA；失焦文字用 grey2 #9DA9A0（inactive tab label，对 bg_dim 约 6.0:1）。
-text = "#D3C6AAFF"
-text_unfocused = "#9DA9A0FF"
 
 [colors.overview]
 # backdrop 映射到 colors.backdrop，不是这里。background_tint 是叠在桌面上的
