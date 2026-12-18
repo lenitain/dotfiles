@@ -1,6 +1,6 @@
 -- Umbriel IPC、JSON 取值与进程/文件运行时。
 --
--- resize-workspace 用 IPC 部分；status 面板的读数层除 IPC 外还要跑外部命令、
+-- resize-workspace / toggle-tab-bar 与 workspace.lua 用 IPC 部分；status 面板的读数层除 IPC 外还要跑外部命令、
 -- 读 sysfs、查录制状态，用下面的运行时部分。不直接执行。
 --
 -- Umbriel 的 IPC 是一行 JSON 请求、一行 JSON 回复，回完一行就把连接关掉，

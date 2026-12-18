@@ -4,6 +4,9 @@
 #
 # Mod+F / Mod+D / Mod+S / Mod+A 由 umbriel/scripts/resize-workspace 作用于当前工作区的
 # 所有窗口：脚本逐列聚焦、逐列改，最后把焦点还回去。
+# Mod+W 由 umbriel/scripts/toggle-tab-bar 作用于当前工作区的所有列：
+# 逐列切换 tab group / tab bar（普通列出现 tab bar，tab group 恢复堆叠），
+# 最后把焦点还回去。
 #
 # 面板类脚本（启动器 / 剪贴板 / 状态面板 / 截图 / OCR）都在 umbriel/scripts/ 下，
 # 状态面板的读数层走 Umbriel 的 IPC。
@@ -34,8 +37,8 @@
 
 # ---------------------------------------------------------------- Window ops
 "Mod+Q" = { action = "window-close" }
-# 默认键位：切换当前列的 tab group
-"Mod+W" = { action = "column-toggle-tabbed", repeat = false }
+# 切换当前工作区所有列的 tab group / tab bar
+"Mod+W" = { action = "spawn ~/.config/umbriel/scripts/toggle-tab-bar", repeat = false }
 "Mod+Left" = "window-focus-left"
 "Mod+H" = "window-focus-left"
 "Mod+Right" = "window-focus-right"

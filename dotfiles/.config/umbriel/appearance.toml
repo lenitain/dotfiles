@@ -41,6 +41,13 @@ softness = 4
 offset_x = 0
 offset_y = 0
 
+[appearance.tab_bar]
+# 对齐之前 title bar 的尺寸与字体：Sarasa UI SC 13 的文本逻辑高度为 22px，
+# 24px 高时上下各留 1px；标题居中，左右内边距沿用默认 8（同 title bar 的标题边距）。
+height = 24
+font = "Sarasa UI SC 13"
+title_align = "center"
+
 [colors]
 # backdrop 是整屏最底层的实色。
 backdrop = "#232A2EFF"
@@ -60,6 +67,20 @@ unfocused = "#859289"
 # 外圈颜色是单独一项，不随聚焦变化；外圈宽度由下面的窗口规则控制，
 # 只在聚焦窗口上出现。
 outer = "#7fbbb3"
+
+[colors.tab_bar]
+# 取 everforest dark medium（同 ~/.palette/everforest.md）。
+# 各状态共用未激活底色 bg_dim #232A2E（同桌面 backdrop）。
+# 文字沿用之前 title bar：聚焦列 active 用 fg #D3C6AA，失焦列与未激活 tab 用 grey2 #9DA9A0。
+background = "#232A2EFF"
+text = "#9DA9A0FF"
+active = "#232A2EFF"
+active_text = "#D3C6AAFF"
+active_unfocused = "#232A2EFF"
+active_unfocused_text = "#9DA9A0FF"
+# 后台求关注的隐藏 tab：red #E67E80 文字。
+urgent = "#232A2EFF"
+urgent_text = "#E67E80FF"
 
 [colors.overview]
 # backdrop 映射到 colors.backdrop，不是这里。background_tint 是叠在桌面上的
