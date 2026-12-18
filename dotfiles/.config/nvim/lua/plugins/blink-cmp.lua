@@ -5,7 +5,7 @@ return {
   -- use a release tag to download pre-built binaries
   version = "1.*",
   build = function(plugin)
-    local tag = vim.trim(vim.fn.system({ "git", "describe", "--tags", "--exact-match" }))
+    local tag = vim.trim(vim.fn.system({ "git", "-C", plugin.dir, "describe", "--tags", "--exact-match" }))
     if vim.v.shell_error ~= 0 or tag == "" then return end
     local rel = plugin.dir .. "/target/release/"
     local ok, ver = pcall(vim.fn.readfile, rel .. "version")
