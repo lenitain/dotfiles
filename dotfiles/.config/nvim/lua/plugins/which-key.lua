@@ -16,7 +16,6 @@ return {
       { "<leader>s", group = "search" },
       { "<leader>u", group = "ui" },
       { "<leader>w", group = "windows" },
-      { "<leader>x", group = "diagnostics" },
       { "<leader>t", group = "test" },
       { "<leader>c", group = "code" },
       { "<leader>r", group = "replace" },
