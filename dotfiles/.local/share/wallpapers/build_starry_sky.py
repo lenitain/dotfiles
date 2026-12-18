@@ -3,7 +3,7 @@
 
 Two base colours drive the picture:
 
-* SKY_BASE (#2b3339) — the slate backdrop. Every background tint is mixed
+* SKY_BASE (#232a2e) — the slate backdrop. Every background tint is mixed
   from it, so the rendered sky stays as close to that colour as possible.
 * STAR_BASE (#d3c6aa) — the warm sand every star colour is mixed from.
 """
@@ -17,7 +17,7 @@ W, H = 1920, 1080
 SEED = 21101984
 OUT = Path(__file__).with_name("starry-night-sky.svg")
 
-SKY_BASE = (0x2B, 0x33, 0x39)
+SKY_BASE = (0x23, 0x2A, 0x2E)
 STAR_BASE = (0xD3, 0xC6, 0xAA)
 WHITE = (0xFF, 0xFF, 0xFF)
 BLACK = (0x00, 0x00, 0x00)
@@ -109,8 +109,8 @@ def build():
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080"
      preserveAspectRatio="xMidYMid meet" shape-rendering="geometricPrecision">
 <title>Nightfall — pure starry sky wallpaper</title>
-<desc>A slate vector night sky on a #2b3339 base with thousands of stars tinted
-from #d3c6aa and a faint galactic dusting. No UI, just the wallpaper.</desc>
+<desc>A slate vector night sky on a {hexof(SKY_BASE)} base with thousands of stars tinted
+from {hexof(STAR_BASE)} and a faint galactic dusting. No UI, just the wallpaper.</desc>
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
   <stop offset="0" stop-color="{sky_shifted(3)}"/>
