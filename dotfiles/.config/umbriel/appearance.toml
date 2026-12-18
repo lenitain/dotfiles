@@ -15,6 +15,10 @@ center_focused = "never"
 # 条带比视口窄时居中
 center_underfull_strip = true
 
+[layout.tabs]
+# 新列和 master 区一开出来就是 tab group，即默认显示 tab bar
+default_display = "tabbed"
+
 [workspaces]
 # 空工作区排在上方
 empty_above = true
