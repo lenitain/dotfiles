@@ -97,6 +97,8 @@ badge = "#7FBBB3"
 [overview]
 # 概览缩放
 zoom = 0.4
+# 卡片上不显示关闭按钮（工作区 overview 与 spread overview 共用）
+close_buttons = false
 # 概览不模糊背景
 background_blur = false
 # 壁纸是 overview 的底图，不进每个工作区预览；background 层本来就不随 overview 缩放，
