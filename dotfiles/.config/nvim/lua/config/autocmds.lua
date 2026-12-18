@@ -63,7 +63,6 @@ api.nvim_create_autocmd("FileType", {
     "help",
     "man",
     "qf",
-    "lspinfo",
     "spectre_panel",
     "PlenaryTestPopup",
     "startuptime",

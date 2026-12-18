@@ -88,8 +88,8 @@ return {
           --    想要"与上游逐 bit 相同"就把这三个组也钉成上游渲染值（red/red/纯下划线）。
           -- 2) 上游疑似疏漏：TSStrike→Grey（:628）没有 strikethrough，而组名就是"删除线"；
           --    这里用 grey1 + strikethrough。想严格一致就去掉上面 hl.TSStrike 的样式。
-          -- 3) 语义 token 层（@lsp.*）：你的配置关闭了 semantic tokens
-          --    （lua/plugins/lspconfig.lua:119），这些组不会渲染，未做逐一对齐。
+          -- 3) 语义 token 层（@lsp.*）：当前配置没有提供语义 token 的 LSP 服务器，
+          --    这些组不会渲染，未做逐一对齐。
           -- 4) @variable.member.yaml：上游只映射旧名 @field.yaml，新名渲染成蓝；这里
           --    由主题给绿。yaml 查询两个名字都不发（键走 @property），实际不渲染。
 

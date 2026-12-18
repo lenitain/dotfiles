@@ -127,8 +127,7 @@ map("n", "]e", function() jump_diagnostic({ count = 1, severity = vim.diagnostic
 map("n", "[w", function() jump_diagnostic({ count = -1, severity = vim.diagnostic.severity.WARN }) end, { desc = "上一个警告" })
 map("n", "]w", function() jump_diagnostic({ count = 1, severity = vim.diagnostic.severity.WARN }) end, { desc = "下一个警告" })
 
--- 快速修复列表：<leader>xq（trouble 版）见 plugins/trouble.lua；
--- 原生窗口随时可用 :copen 打开
+-- 快速修复列表：原生窗口用 :copen 打开
 
 -- ==================== 快速编辑 ====================
 
