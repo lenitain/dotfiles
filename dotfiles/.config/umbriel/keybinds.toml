@@ -48,6 +48,11 @@
 "Mod+Down" = "window-focus-down"
 "Mod+J" = "window-focus-down"
 
+# ---------------------------------------------------------------- Tab switch
+# 在聚焦的 tab group 内切换 tab：H 上一个，L 下一个
+"Mod+Shift+H" = "column-focus-tab-previous"
+"Mod+Shift+L" = "column-focus-tab-next"
+
 # ---------------------------------------------------------------- Move direction
 "Mod+Ctrl+Left" = "column-move-left"
 "Mod+Ctrl+H" = "column-move-left"
