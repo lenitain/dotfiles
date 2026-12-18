@@ -28,10 +28,11 @@ return {
     --   方向键/C-n/C-p/Tab/S-Tab 切换，<C-y> 才真正填入；
     --   Enter 恒为原生行为（编辑区换行、命令区直接执行命令）
     keymap = {
-      -- default preset 的 Tab 只管片段跳转：菜单开着时会在编辑区插入字面制表符、
-      -- 在命令区被过滤后唤出原生 wildmenu。显式加上候选切换，两区统一由候选框接管
-      ["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
-      ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
+      -- default preset 的 Tab 绑定片段跳转，菜单开着时会在编辑区插入字面制表符、
+      -- 在命令区被过滤后唤出原生 wildmenu。这里改为只切换候选，不做片段跳转；
+      -- 菜单未打开时回落到原生行为（编辑区缩进、命令区 wildmenu）
+      ["<Tab>"] = { "select_next", "fallback" },
+      ["<S-Tab>"] = { "select_prev", "fallback" },
     },
 
     -- (Default) Only show the documentation popup when manually triggered
