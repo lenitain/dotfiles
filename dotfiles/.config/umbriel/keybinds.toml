@@ -34,8 +34,8 @@
 
 # ---------------------------------------------------------------- Window ops
 "Mod+Q" = { action = "window-close" }
-# 切换全局标题栏，默认关（appearance.toml）；开启用 runtime override，关闭时 unset 回到文件值。
-"Mod+W" = { action = "spawn if [ \"$(umbriel config get appearance.title_bar.mode)\" = off ]; then umbriel config set appearance.title_bar.mode \"'on'\"; else umbriel config unset appearance.title_bar.mode; fi", repeat = false }
+# 默认键位：切换当前列的 tab group
+"Mod+W" = { action = "column-toggle-tabbed", repeat = false }
 "Mod+Left" = "window-focus-left"
 "Mod+H" = "window-focus-left"
 "Mod+Right" = "window-focus-right"
