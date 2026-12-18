@@ -130,6 +130,12 @@
 "Mod+A" = { action = "spawn ~/.config/umbriel/scripts/resize-workspace 25%", repeat = false }
 "Mod+Alt+F" = { action = "window-toggle-windowed-fullscreen", repeat = false }
 
+# ---------------------------------------------------------------- Zoom
+# 屏幕放大镜：放大指针所在的输出，随指针移动；reset 恢复 1x
+"Mod+Alt+WheelUp" = "zoom-in"
+"Mod+Alt+WheelDown" = "zoom-out"
+"Mod+Alt+0" = "zoom-reset"
+
 # ---------------------------------------------------------------- Clipboard / OCR / Screenshot
 "Mod+V" = { action = "spawn ~/.config/umbriel/scripts/cliphist-fuzzel" }
 "Mod+G" = { action = "spawn ~/.config/umbriel/scripts/ocr-select" }
