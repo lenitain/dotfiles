@@ -6,8 +6,7 @@ return {
 
     local eslint = vim.fn.executable("eslint_d") == 1 and { "eslint_d" } or {}
     lint.linters_by_ft = {
-      -- rust/python 不在此配置：clippy 由 rustaceanvim checkOnSave 提供，
-      -- ruff 由 LSP ruff server 提供，这里再配会出双份诊断
+      -- python 不在此配置：ruff 由 LSP ruff server 提供，这里再配会出双份诊断
       javascript = eslint, typescript = eslint,
       javascriptreact = eslint, typescriptreact = eslint,
       -- lua: lua_ls 诊断已覆盖 luacheck，不重复配置
