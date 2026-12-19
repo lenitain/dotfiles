@@ -33,14 +33,16 @@ set highlight-active-color "#DBBC7F"
 # Completion dropdown
 set completion-bg "#3D484D"
 set completion-fg "#D3C6AA"
-set completion-highlight-bg "#475258"
-set completion-highlight-fg "#A7C080"
+# 选中补全项反色：前景/背景互换
+set completion-highlight-bg "#A7C080"
+set completion-highlight-fg "#475258"
 
 # Index / TOC
 set index-bg "#2D353B"
 set index-fg "#D3C6AA"
-set index-active-bg "#343F44"
-set index-active-fg "#D3C6AA"
+# 选中项反色：前景/背景互换
+set index-active-bg "#D3C6AA"
+set index-active-fg "#343F44"
 
 # Loading indicator
 set render-loading-bg "#232A2E"

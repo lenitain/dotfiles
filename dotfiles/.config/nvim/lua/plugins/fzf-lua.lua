@@ -30,6 +30,12 @@ return {
       true,
       bg = "-1",
       gutter = "-1",
+      -- 选中行反色（与 shell 的 fzf 同一观感）：fg+ / hl+ 带 reverse 属性，
+      -- bg+ 取 Normal 的 bg（bg0）。fzf-lua 生成 --color 时只抽高亮组的十六进制
+      -- 色值，纯 reverse 的高亮组取不到颜色，所以在这里显式加 reverse 属性。
+      ["fg+"] = { "fg", "Normal", "reverse" },
+      ["bg+"] = { "bg", "Normal" },
+      ["hl+"] = { "fg", "FzfLuaFzfMatch", "reverse" },
     },
     -- UI options
     winopts = {

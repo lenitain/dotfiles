@@ -262,18 +262,19 @@ c.colors.tabs.odd.bg = bg1
 c.colors.tabs.odd.fg = fg
 c.colors.tabs.even.bg = bg1
 c.colors.tabs.even.fg = fg
-c.colors.tabs.selected.odd.bg = bg2
-c.colors.tabs.selected.odd.fg = fg
-c.colors.tabs.selected.even.bg = bg2
-c.colors.tabs.selected.even.fg = fg
+# 选中标签反色：fg 作底、bg2 作字
+c.colors.tabs.selected.odd.bg = fg
+c.colors.tabs.selected.odd.fg = bg2
+c.colors.tabs.selected.even.bg = fg
+c.colors.tabs.selected.even.fg = bg2
 c.colors.tabs.pinned.odd.bg = bg1
 c.colors.tabs.pinned.odd.fg = fg
 c.colors.tabs.pinned.even.bg = bg1
 c.colors.tabs.pinned.even.fg = fg
-c.colors.tabs.pinned.selected.odd.bg = bg2
-c.colors.tabs.pinned.selected.odd.fg = fg
-c.colors.tabs.pinned.selected.even.bg = bg2
-c.colors.tabs.pinned.selected.even.fg = fg
+c.colors.tabs.pinned.selected.odd.bg = fg
+c.colors.tabs.pinned.selected.odd.fg = bg2
+c.colors.tabs.pinned.selected.even.bg = fg
+c.colors.tabs.pinned.selected.even.fg = bg2
 
 # 下载栏
 c.colors.downloads.bar.bg = bg0
@@ -305,10 +306,13 @@ c.colors.completion.category.bg = bg0
 c.colors.completion.category.fg = fg
 c.colors.completion.category.border.top = bg0
 c.colors.completion.category.border.bottom = bg0
-c.colors.completion.item.selected.bg = bg2
-c.colors.completion.item.selected.fg = fg
-c.colors.completion.item.selected.border.top = bg2
-c.colors.completion.item.selected.border.bottom = bg2
+# 选中补全项反色：fg 作底、bg2 作字，边框跟选中底色一致
+c.colors.completion.item.selected.bg = fg
+c.colors.completion.item.selected.fg = bg2
+c.colors.completion.item.selected.border.top = fg
+c.colors.completion.item.selected.border.bottom = fg
+# 选中项里的匹配字符：浅底上用 bg_visual 深色保持可读
+c.colors.completion.item.selected.match.fg = bg_visual
 c.colors.completion.match.fg = green
 c.colors.completion.scrollbar.bg = bg0
 c.colors.completion.scrollbar.fg = fg

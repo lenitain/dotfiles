@@ -93,6 +93,16 @@ return {
           --    这些组不会渲染，未做逐一对齐。
           -- 4) @variable.member.yaml：上游只映射旧名 @field.yaml，新名渲染成蓝；这里
           --    由主题给绿。yaml 查询两个名字都不发（键走 @property），实际不渲染。
+          -- ===== C. 选中项反色 =====
+          -- 与 yazi / fzf / fuzzel 等其他工具的选中样式保持一致：选中项前景背景互换。
+          -- PmenuSel 同时驱动 blink.cmp 菜单（BlinkCmpMenuSelection 链接到它）与 WildMenu。
+          hl.PmenuSel = { reverse = true }
+          hl.Visual = { reverse = true }
+          hl.VisualNOS = { reverse = true }
+          hl.TabLineSel = { reverse = true }
+          -- BlinkCmpDocCursorLine 默认链接到 Visual（文档弹窗的光标行），
+          -- 这里钉回原来的 bg_visual，避免跟着 Visual 一起反色。
+          hl.BlinkCmpDocCursorLine = { bg = palette.bg_visual }
         end,
       }
       -- 终端 16 色：上游 colors/everforest.vim:537-568 在 dark 下把 0–7 与 8–15
