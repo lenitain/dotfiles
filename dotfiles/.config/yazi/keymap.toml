@@ -29,6 +29,7 @@ prepend_keymap = [
   # =======================
   # 智能进入
   # =======================
+  { on = "<Enter>", run = "plugin smart-enter", desc = "智能进入目录或打开文件" },
   { on = "<Right>", run = "plugin smart-enter", desc = "智能进入目录或打开文件" },
 
   # =======================
