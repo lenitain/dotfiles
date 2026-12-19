@@ -98,7 +98,6 @@ mise ls                # 已装工具
 | `setup-desktop`    | dconf 桌面设置 + 按 user-dirs.dirs 建 XDG 目录                                                      | 用户     |
 | `setup-secrets`    | 密钥密文 → 本机明文（读工作副本的 secrets/ 解密，不碰 git）                                         | 用户     |
 | `setup-zrythm`     | Zrythm 桌面项 + MCP 设置；`-- desktop` 或 `-- mcp` 可单独跑（详见 `post-install/zrythm/README.md`） | 用户     |
-| `setup-music`      | 音乐分析统一环境：uv lock+sync `~/projects/music-analysis`（手动，不入 setup-all）                  | 用户     |
 | `xray-gen-singbox` | 从 xray 密钥生成 sing-box 客户端配置并校验（本地；手动，不入 setup-all）                            | 用户     |
 | `setup-build`      | 本地产物编译：qb-open 静态编译 + 壁纸 SVG→PNG 导出                                                  | 用户     |
 | `secrets-encrypt`  | 明文密钥 → age 密文（只写文件，入库走 jj/git 流程）                                                 | 用户     |
