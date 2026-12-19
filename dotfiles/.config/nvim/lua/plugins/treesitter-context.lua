@@ -4,7 +4,7 @@ return {
   event = { "BufReadPost", "BufNewFile" },
   opts = {
     enable = true,
-    max_lines = 3,
+    max_lines = 5,
     trim_scope = "outer",
   },
 }
