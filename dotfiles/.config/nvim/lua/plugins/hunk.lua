@@ -119,7 +119,7 @@ local function bind_tree_key(buf)
   end)
 end
 
-return {
+local spec = {
   "julienvincent/hunk.nvim",
   -- 主要作为 jj 的 diff-editor 使用，因此按命令懒加载
   cmd = { "HunkDiffView", "HunkDiffEditor" },
@@ -231,3 +231,13 @@ return {
     },
   },
 }
+
+-- 本地开发时优先使用 ~/projects 下的 checkout；其它机器回退到 GitHub。
+local dir = vim.fn.expand("~/projects/hunk.nvim")
+if vim.fn.isdirectory(dir) == 1 then
+  spec[1] = nil
+  spec.dir = dir
+  spec.name = "hunk.nvim"
+end
+
+return spec
