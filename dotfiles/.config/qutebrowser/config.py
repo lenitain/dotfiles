@@ -262,19 +262,18 @@ c.colors.tabs.odd.bg = bg1
 c.colors.tabs.odd.fg = fg
 c.colors.tabs.even.bg = bg1
 c.colors.tabs.even.fg = fg
-# 选中标签反色：fg 作底、bg2 作字
-c.colors.tabs.selected.odd.bg = fg
-c.colors.tabs.selected.odd.fg = bg2
-c.colors.tabs.selected.even.bg = fg
-c.colors.tabs.selected.even.fg = bg2
+c.colors.tabs.selected.odd.bg = bg2
+c.colors.tabs.selected.odd.fg = fg
+c.colors.tabs.selected.even.bg = bg2
+c.colors.tabs.selected.even.fg = fg
 c.colors.tabs.pinned.odd.bg = bg1
 c.colors.tabs.pinned.odd.fg = fg
 c.colors.tabs.pinned.even.bg = bg1
 c.colors.tabs.pinned.even.fg = fg
-c.colors.tabs.pinned.selected.odd.bg = fg
-c.colors.tabs.pinned.selected.odd.fg = bg2
-c.colors.tabs.pinned.selected.even.bg = fg
-c.colors.tabs.pinned.selected.even.fg = bg2
+c.colors.tabs.pinned.selected.odd.bg = bg2
+c.colors.tabs.pinned.selected.odd.fg = fg
+c.colors.tabs.pinned.selected.even.bg = bg2
+c.colors.tabs.pinned.selected.even.fg = fg
 
 # 下载栏
 c.colors.downloads.bar.bg = bg0
