@@ -182,6 +182,27 @@ rules = [
 	{ mime = "application/{pdf,doc,rtf}", fg = "#83c092" },
 	# Virtual file system
 	{ mime = "vfs/{absent,stale}", fg = "#859289" },
+
+	# Rules matched by URL (extension), so files in preview panes are colored
+	# even when their MIME type has not been fetched yet.
+	# Image
+	{ url = "*.{jpg,jpeg,jpe,jfif,png,apng,gif,bmp,dib,webp,tiff,tif,svg,ico,icns,avif,heic,heif,jxl,psd,xcf,eps,raw,dng,cr2,cr3,nef,arw,orf,rw2,raf,tga,djvu}", fg = "#dbbc7f" },
+	# Audio / Video
+	{ url = "*.{mp3,wav,wave,flac,aac,m4a,m4b,ogg,oga,opus,wma,alac,aiff,aif,aifc,ape,mid,midi,amr,mka,au,snd,mp4,m4v,mkv,webm,avi,mov,qt,wmv,flv,f4v,mpg,mpeg,mpe,m2v,3gp,3g2,m2ts,ogv,rm,rmvb,vob,asf,divx,mxf}", fg = "#d699b6" },
+	# Archive / Package / Disk image
+	{ url = "*.{zip,zipx,rar,7z,tar,ar,a,lib,gz,gzip,bz,bz2,bzip2,xz,zst,zstd,lz4,lzma,lz,tgz,tbz,tbz2,txz,tzst,cpio,arj,xar,cab,iso,img,squashfs,vhdx,vmdk,vdi,qcow2,deb,rpm,apk,jar,war,ear,dmg,pkg,msi,appimage,snap,flatpak}", fg = "#e67e80" },
+	# Document
+	{ url = "*.{pdf,ai,doc,docx,docm,dot,dotx,odt,rtf,xls,xlsx,xlsm,xlsb,ods,ppt,pptx,pptm,odp,epub,mobi,azw,azw3,kfx,fb2,chm,md,markdown,mdx,rst,tex,latex,txt,org,csv,tsv,log,srt,vtt,ass,ssa,pages,numbers,xps,ps}", fg = "#83c092" },
+	# Binary / Executable / Font
+	{ url = "*.{exe,com,dll,so,dylib,o,obj,ko,class,pyc,pyo,beam,wasm,elf,bin,run,out,rlib,rmeta,ttf,ttc,otf,woff,woff2,eot,sqlite,sqlite3,db}", fg = "#e69875" },
+	# Code / Config
+	{ url = "*.{c,h,cc,cpp,cxx,c++,hh,hpp,hxx,h++,ino,rs,go,py,pyw,pyi,pyx,ipynb,js,mjs,cjs,jsx,ts,tsx,mts,cts,java,kt,kts,scala,sc,groovy,gradle,swift,m,mm,cs,fs,fsx,vb,rb,erb,php,phtml,pl,pm,lua,r,rmd,jl,dart,zig,nim,v,sv,svh,vhdl,ex,exs,erl,hrl,clj,cljs,cljc,cljd,edn,lisp,lsp,el,scm,ss,hs,lhs,ml,mli,mll,mly,sql,graphql,gql,proto,thrift,sh,bash,zsh,fish,ksh,csh,tcsh,awk,sed,ps1,psm1,bat,cmd,html,htm,xhtml,vue,svelte,astro,css,scss,sass,less,styl,wat,wgsl,glsl,vert,frag,hlsl,metal,asm,s,nix,json,jsonc,json5,jsonl,ndjson,yaml,yml,toml,ini,cfg,conf,config,properties,env,envrc,xml,xsd,xsl,xslt,plist,desktop,service,socket,timer,mount,lock,mk,cmake}", fg = "#a7c080" },
+	# Dotfiles
+	{ url = "*.{gitignore,gitattributes,gitmodules,gitconfig,editorconfig,bashrc,bash_profile,bash_logout,bash_aliases,profile,inputrc,zshrc,zshenv,zprofile,zlogin,vimrc,npmrc,yarnrc,dockerignore,containerignore,prettierrc,eslintrc,babelrc,clang-format,clangd,rustfmt,tool-versions}", fg = "#a7c080" },
+	{ url = "*.env.*", fg = "#a7c080" },
+	# Common build files
+	{ url = "*{Makefile,Dockerfile,Containerfile,Justfile,Procfile,CMakeLists.txt,Gemfile,Rakefile,Vagrantfile,Jenkinsfile,Brewfile}*", fg = "#a7c080" },
+
 	# Fallback
 	{ url = "*", fg = "#d3c6aa" },
 	{ url = "*/", fg = "#7fbbb3" },
