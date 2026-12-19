@@ -1,0 +1,148 @@
+# Everforest Dark Medium —— jjui 主题
+#
+# 配色严格取自上游 sainnhe/everforest（dark + medium）：
+#   bg_dim #232A2E  bg0 #2D353B  bg1 #343F44  bg2 #3D484D  bg3 #475258  bg4 #4F585E
+#   bg5 #56635F    bg_visual #543A48  bg_red #514045  bg_yellow #4D4C43
+#   bg_green #425047  bg_blue #3A515D  bg_purple #4A444E
+#   fg #D3C6AA  grey0 #7A8478  grey1 #859289  grey2 #9DA9A0
+#   red #E67E80  orange #E69875  yellow #DBBC7F  green #A7C080
+#   aqua #83C092  blue #7FBBB3  purple #D699B6
+#
+# 语义对照上游 colors/everforest.vim 的默认高亮（dark + medium + 默认选项）：
+#   Normal          fg on bg0       Float / Pmenu    fg on bg2
+#   FloatBorder     grey1           Title            orange bold
+#   SpecialKey      yellow          Comment          grey1 italic
+#   Keyword         red             String / Function green
+#   Number          purple          Type / Class     yellow
+#   Constant        aqua            Search           bg0 on green
+#   StatusLine      grey1 on bg2    StatusLine 模式块  bg0 on green bold（同 TabLineSel）
+#   CursorLine      bg1             Visual           bg_visual
+#   DiffAdd/Change/Delete 背景 bg_green / bg_blue / bg_red
+#
+# jj 自身的 VCS 颜色（diff * / bookmark / change_id / commit_id / conflict）会在主题
+# 之后叠加，统一在 config.toml 的 [ui.colors] 用上游 hex 钉死，避免依赖终端 ANSI
+# 调色板；details 与 annotation 用到的 added、deleted 等别名由 jjui 从 "diff *"
+# 自动派生，本文件只补它们的选中态。
+#
+# 选中样式：
+#   - 列表 / 菜单 / 弹窗沿用本机 fzf、fuzzel、yazi 的约定：反色（fg 作底、bg2 作字）
+#   - revisions / oplog / evolog 当前行保留 jj 的彩色着色段，用 bg2 作底保持对比度
+#   - annotation 选区用上游 Visual 的 bg_visual
+#   - 弹窗背景统一 bg2（Pmenu / Float），边框 grey1，说明文字 grey2（PmenuExtra）
+
+[colors]
+# ── 全局 ────────────────────────────────────────────────────────────
+"text" = { fg = "#D3C6AA" }
+"dimmed" = { fg = "#859289" }
+"border" = { fg = "#859289" }
+"title" = { fg = "#E69875", bold = true }
+"shortcut" = { fg = "#DBBC7F" }
+"matched" = { fg = "#A7C080", bold = true }
+"success" = { fg = "#A7C080" }
+"error" = { fg = "#E67E80" }
+":selected" = { fg = "#3D484D", bg = "#D3C6AA" }
+
+# 反色选中行上的各角色
+"text:selected" = { fg = "#3D484D" }
+"dimmed:selected" = { fg = "#475258" }
+"title:selected" = { fg = "#232A2E", bold = true }
+"shortcut:selected" = { fg = "#343F44", bold = true }
+"matched:selected" = { fg = "#2D353B", bg = "#A7C080", bold = true }
+"success:selected" = { fg = "#2D353B", bg = "#A7C080", bold = true }
+"error:selected" = { fg = "#2D353B", bg = "#E67E80", bold = true }
+"conflict:selected" = { fg = "#2D353B", bg = "#E67E80", bold = true }
+"added:selected" = { fg = "#3D484D" }
+"deleted:selected" = { fg = "#3D484D" }
+"modified:selected" = { fg = "#3D484D" }
+"renamed:selected" = { fg = "#3D484D" }
+"copied:selected" = { fg = "#3D484D" }
+
+# ── 操作标记 ────────────────────────────────────────────────────────
+"source_marker" = { fg = "#2D353B", bg = "#83C092", bold = true }
+"target_marker" = { fg = "#2D353B", bg = "#E67E80", bold = true }
+
+# ── 语法高亮（chroma → jjui syntax 角色）────────────────────────────
+"syntax keyword" = { fg = "#E67E80" }
+"syntax string" = { fg = "#A7C080" }
+"syntax number" = { fg = "#D699B6" }
+"syntax comment" = { fg = "#859289", italic = true }
+"syntax function" = { fg = "#A7C080" }
+"syntax type" = { fg = "#DBBC7F" }
+"syntax class" = { fg = "#DBBC7F" }
+"syntax text" = { fg = "#D3C6AA" }
+
+# ── 底部状态栏 ──────────────────────────────────────────────────────
+"status" = { bg = "#3D484D" }
+"status title" = { fg = "#2D353B", bg = "#A7C080", bold = true }
+"status shortcut" = { fg = "#DBBC7F" }
+"status dimmed" = { fg = "#859289" }
+
+# ── Revset 输入栏 / 补全 ────────────────────────────────────────────
+"revset text" = { fg = "#D3C6AA", bold = true }
+"revset completion" = { bg = "#3D484D" }
+"revset completion text" = { fg = "#D3C6AA", bold = false }
+"revset completion matched" = { fg = "#A7C080", bold = true }
+"revset completion dimmed" = { fg = "#9DA9A0" }
+
+# ── 主列表（revisions / oplog / evolog）─────────────────────────────
+# revisions 不设基底背景：未选中行沿用终端背景 bg0（foot 同为 everforest），
+# 避免 revisions text/dimmed 的 bg 渗入书签输入等行内操作，在选中行上盖出色块。
+"revisions:selected" = { fg = "#D3C6AA", bg = "#3D484D" }
+"revisions matched" = { reverse = true, underline = false }
+"revisions details:selected" = { fg = "#3D484D", bg = "#D3C6AA" }
+"revisions details matched" = { fg = "#A7C080", bold = true, reverse = false }
+
+"oplog" = { bg = "#2D353B" }
+"oplog:selected" = { fg = "#D3C6AA", bg = "#3D484D" }
+"oplog matched" = { reverse = true, underline = false }
+
+"evolog:selected" = { fg = "#D3C6AA", bg = "#3D484D" }
+
+# ── Annotation（行内审阅 / 评论）────────────────────────────────────
+"annotation" = { bg = "#2D353B" }
+"annotation:selected" = { fg = "#D3C6AA", bg = "#543A48" }
+
+# ── Preview / Diff ─────────────────────────────────────────────────
+"preview" = { bg = "#2D353B" }
+"diff" = { bg = "#2D353B" }
+
+# ── 弹窗（统一 bg2 + grey1 边框）────────────────────────────────────
+"help" = { bg = "#3D484D" }
+"help dimmed" = { fg = "#9DA9A0" }
+"help desc" = { fg = "#D3C6AA" }
+
+"confirmation" = { bg = "#3D484D" }
+"confirmation text" = { fg = "#DBBC7F", bold = true }
+"confirmation:selected" = { fg = "#3D484D", bg = "#D3C6AA", bold = true }
+"confirmation dimmed" = { fg = "#9DA9A0" }
+# details / describe 的确认框以 revisions 为 scope，annotation 退出确认框以
+# annotation 为 scope；不覆盖的话会继承主界面的 bg2/bg0，且选中项会被
+# revisions:selected、annotation:selected 抢先覆盖。
+"revisions confirmation" = { bg = "#3D484D" }
+"revisions confirmation:selected" = { fg = "#3D484D", bg = "#D3C6AA", bold = true }
+"annotation confirmation" = { bg = "#3D484D" }
+"annotation confirmation:selected" = { fg = "#3D484D", bg = "#D3C6AA", bold = true }
+
+"undo" = { bg = "#3D484D" }
+"undo confirmation:selected" = { fg = "#3D484D", bg = "#D3C6AA", bold = true }
+"redo" = { bg = "#3D484D" }
+"redo confirmation:selected" = { fg = "#3D484D", bg = "#D3C6AA", bold = true }
+
+"choose" = { bg = "#3D484D" }
+"choose input" = { fg = "#D3C6AA" }
+
+"input" = { bg = "#3D484D" }
+"password" = { bg = "#3D484D" }
+
+"picker" = { bg = "#3D484D" }
+"picker dimmed" = { fg = "#9DA9A0" }
+
+"git" = { bg = "#3D484D" }
+"git dimmed" = { fg = "#9DA9A0" }
+
+"bookmarks" = { bg = "#3D484D" }
+"bookmarks dimmed" = { fg = "#9DA9A0" }
+"bookmarks bookmark:selected" = { fg = "#2D353B", bg = "#D699B6", bold = true }
+"bookmarks deleted:selected" = { fg = "#2D353B", bg = "#E67E80", bold = true }
+
+"flash" = { bg = "#3D484D" }

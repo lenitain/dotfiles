@@ -1,0 +1,31 @@
+# jjui 配置 —— Everforest Dark Medium
+#
+# 完整主题在 themes/everforest-dark-medium.toml，调色板严格取自
+# sainnhe/everforest（dark + medium）。这里只做两件事：选主题，并把 jj 的 VCS 颜色
+# 层钉到同一调色板上。
+
+[ui]
+theme = "everforest-dark-medium"
+# 关闭选中背景与周围底色的混合（jjui 会按比例算出调色板之外的中间色）
+background_blend = 0.0
+
+[ui.colors]
+# jjui 启动时读取 `jj config list --include-defaults`，其中的 colors.*（diff *、
+# bookmark、change_id、commit_id、conflict）会在主题之后叠加。jj 默认值只是 ANSI
+# 色名，这里用上游 everforest 对应的 hex 钉死，保证不依赖终端 ANSI 调色板。
+# 映射：jj 默认色相 → everforest 16 色（foot/nvim 的 ANSI 映射同源）
+#   green #A7C080  red #E67E80  yellow #DBBC7F  blue #7FBBB3
+#   purple #D699B6  aqua #83C092
+# "diff modified" 取上游 Changed = Blue（与 DiffChange 背景 bg_blue 同语义）；
+# "diff renamed" 沿用 jj 默认 cyan → Aqua；"diff copied" / "diff added" → Green。
+# 这些键同时会被 jjui 派生为 details 与 annotation 的 added / deleted / modified /
+# renamed / copied 角色。
+"diff added" = { fg = "#A7C080" }
+"diff removed" = { fg = "#E67E80" }
+"diff modified" = { fg = "#7FBBB3" }
+"diff renamed" = { fg = "#83C092" }
+"diff copied" = { fg = "#A7C080" }
+"bookmark" = { fg = "#D699B6" }
+"change_id" = { fg = "#D699B6" }
+"commit_id" = { fg = "#7FBBB3" }
+"conflict" = { fg = "#E67E80", bold = true }

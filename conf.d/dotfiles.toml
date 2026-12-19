@@ -29,6 +29,7 @@
 "~/.config/gtk-3.0" = {}
 "~/.config/gtk-4.0" = {}
 "~/.config/jj" = { mode = "symlink-each", manifest = "git" }
+"~/.config/jjui" = {}
 "~/.config/mako" = {}
 "~/.config/mimeapps.list" = {}
 "~/.config/mpv" = { mode = "symlink-each", manifest = "git", exclude = ["mpv.conf"] }
