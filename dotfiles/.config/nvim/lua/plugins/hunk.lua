@@ -49,6 +49,9 @@ local function equalize()
 end
 
 local function expand()
+  if not (tree_buf and vim.api.nvim_buf_is_valid(tree_buf) and tree_opts) then
+    return
+  end
   if tree_win() then
     vim.api.nvim_set_current_win(tree_win())
     return
@@ -84,15 +87,36 @@ end
 
 -- hunk 会在 tree.create 之后才给 buffer 装自己的 <leader>e（只会聚焦原窗口），
 -- 所以推迟到下一轮事件循环再覆盖，改用能重建窗口的 expand()
+local function view_prefix(buf)
+  if not (buf and vim.api.nvim_buf_is_valid(buf)) then
+    return nil
+  end
+  return vim.api.nvim_buf_get_name(buf):match("^(hunk://view/[^/]+/)")
+end
+
 local function bind_tree_key(buf)
   vim.schedule(function()
-    if vim.api.nvim_buf_is_valid(buf) then
-      vim.keymap.set("n", "<leader>e", expand, {
-        buf = buf,
-        nowait = true,
-        desc = "打开并聚焦 hunk 文件树",
-      })
+    if
+      not (
+        vim.api.nvim_buf_is_valid(buf)
+        and tree_buf
+        and vim.api.nvim_buf_is_valid(tree_buf)
+        and tree_opts
+      )
+    then
+      return
     end
+    -- 只给本模块 on_tree_mount 管理的同一个 hunk 视图绑键；
+    -- jj log 预览借用 hunk 视图但使用自己的 hooks，不能沿用这里的 expand()
+    local buf_prefix = view_prefix(buf)
+    if not buf_prefix or buf_prefix ~= view_prefix(tree_buf) then
+      return
+    end
+    vim.keymap.set("n", "<leader>e", expand, {
+      buf = buf,
+      nowait = true,
+      desc = "打开并聚焦 hunk 文件树",
+    })
   end)
 end
 
