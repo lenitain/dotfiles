@@ -1,6 +1,7 @@
 #!/bin/bash
 # 电源菜单：fuzzel 列出锁屏并熄屏 / 退出会话 / 挂起 / 重启 / 关机，回车执行，Esc 取消。
-# 宽度 / 行数 / 排序 / namespace 在 ~/.config/fuzzel/power.ini。
+# 宽度 / 行数 / 排序在 ~/.config/fuzzel/power.ini；fuzzel-wrapper 按面板名加载
+# 这个 profile，并把 layer namespace 设为 fuzzel-power。
 #
 # 显示列以单个唯一的大写首字母开头，后接中文说明：输入一个字母就只会命中
 # 对应项。不写英文全称，否则 fuzzel 的模糊匹配会把单词中间的字母也算进去
@@ -30,7 +31,7 @@ action=$(printf '%s\n' \
     $'󰒲  S  挂起\tsuspend' \
     $'󰜉  R  重启\treboot' \
     $'󰐥  P  关机\tpoweroff' | "$dir/fuzzel-wrapper" \
-    --config="${XDG_CONFIG_HOME:-$HOME/.config}/fuzzel/power.ini" \
+    power \
     --dmenu --prompt="Power " --with-nth=1 --accept-nth=2 --only-match)
 
 case $action in

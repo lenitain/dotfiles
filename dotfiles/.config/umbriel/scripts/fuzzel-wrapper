@@ -1,5 +1,190 @@
 #!/usr/bin/luajit
--- fuzzel 单实例包装器：先杀旧实例，再补上 launcher profile 并 exec。
+-- fuzzel 面板入口与状态机。
+--
+-- 用法：fuzzel-wrapper <panel> [fuzzel 参数...]
+--
+-- 面板的身份就是 <panel>：配置取 ~/.config/fuzzel/<panel>.ini，
+-- layer namespace 设为 fuzzel-<panel>。当前打开哪些面板从 Umbriel 的
+-- layers 快照读取（namespace 匹配 fuzzel-* 且已映射），不在本地另存状态。
+--
+-- 状态转换：
+--   没有面板     → 打开请求的面板
+--   同一面板     → 关闭
+--   另一个面板   → 等新面板映射出来后关掉旧面板，屏幕上直接替换
+--   新面板没映射 → 保留旧面板
+--
+-- 转换由一把 flock 串行化，连按快捷键时不会有两个调用同时切换。
 local dir = arg[0]:match("^(.*)/") or "."
 package.path = dir .. "/?.lua;" .. package.path
-require("single-instance").run("/usr/bin/fuzzel", true)
+local lib = require("lib")
+
+local FUZZEL = "/usr/bin/fuzzel"
+local NAMESPACE_PREFIX = "fuzzel-"
+local MAPPED_TIMEOUT_MS = 1000
+local UNMAPPED_TIMEOUT_MS = 500
+local O_WRONLY, O_CREAT = 1, 64
+local LOCK_EX = 2
+
+local function fail(message)
+    io.stderr:write("fuzzel-wrapper: ", message, "\n")
+end
+
+local function config_path(panel)
+    local base = os.getenv("XDG_CONFIG_HOME")
+    if not base or base == "" then
+        local home = os.getenv("HOME")
+        if home and home ~= "" then base = home .. "/.config" end
+    end
+    if not base then return nil end
+    local path = base .. "/fuzzel/" .. panel .. ".ini"
+    local file = io.open(path, "r")
+    if not file then return nil end
+    file:close()
+    return path
+end
+
+-- 当前已映射的 fuzzel 面板列表：{ name = ..., pid = ... }。
+local function active_panels()
+    local payload, err = lib.umbriel_query("layers")
+    if not payload then return nil, err end
+    local panels = {}
+    for _, obj in ipairs(lib.json_objects(payload)) do
+        if lib.field(obj, "mapped") == "true" then
+            local namespace = lib.field(obj, "namespace")
+            local name = namespace and namespace:match("^fuzzel%-(.+)$")
+            local pid = name and tonumber(lib.field(obj, "pid"))
+            if pid then panels[#panels + 1] = { name = name, pid = pid } end
+        end
+    end
+    return panels
+end
+
+local function acquire_transition_lock()
+    local runtime = os.getenv("XDG_RUNTIME_DIR") or "/tmp"
+    local display = os.getenv("WAYLAND_DISPLAY") or "default"
+    local path = runtime .. "/fuzzel-panel-" .. display .. ".lock"
+    -- open 是可变参数函数：Lua number 在 varargs 里按 double 传，mode 会变成 0，
+    -- 锁文件因此不可写。这里必须显式传 int cdata。
+    local fd = lib.ffi.C.open(path, O_WRONLY + O_CREAT, lib.ffi.new("int", 384))
+    if fd < 0 then return nil, "打不开切换锁 " .. path end
+    while true do
+        if lib.ffi.C.flock(fd, LOCK_EX) == 0 then return fd end
+        if lib.ffi.errno() ~= 4 then -- EINTR
+            lib.ffi.C.close(fd)
+            return nil, "拿不到切换锁 " .. path
+        end
+    end
+end
+
+-- fork + exec，保留 stdin/stdout/stderr，让新实例接管输入输出管道和界面。
+-- 切换锁只属于本进程的临界区，子进程在 exec 前关掉自己那份 fd。
+local function spawn(argv, lock_fd)
+    local pid = lib.ffi.C.fork()
+    if pid < 0 then return nil end
+    if pid == 0 then
+        lib.ffi.C.close(lock_fd)
+        lib.exec(argv)
+    end
+    return pid
+end
+
+-- 关掉一个面板：先结束进程，再等它的 layer surface 从合成器消失，
+-- 这样释放切换锁后，下一次查询看到的就是完整的新状态。
+local function close_panel(panel)
+    if not lib.stop_process(panel.pid) then
+        fail("面板 " .. panel.name .. " 的进程 " .. panel.pid .. " 没有退出")
+        return false
+    end
+    if not lib.wait_for_layer_unmapped(panel.pid, UNMAPPED_TIMEOUT_MS) then
+        fail("面板 " .. panel.name .. " 的 layer surface 没有消失")
+        return false
+    end
+    return true
+end
+
+-- fuzzel 1.15 用 flock 独占 $XDG_RUNTIME_DIR/fuzzel-$WAYLAND_DISPLAY.lock。
+-- 替换面板时新旧实例要短暂并存：删掉锁路径让新实例锁住新的 inode；
+-- 旧实例仍持有已经被删掉的旧 inode，退出时 unlink 路径不影响新实例已拿到的锁。
+local function release_fuzzel_lock()
+    local display = os.getenv("WAYLAND_DISPLAY")
+    if not display or display == "" then return end
+    local runtime = os.getenv("XDG_RUNTIME_DIR") or "/tmp"
+    os.remove(runtime .. "/fuzzel-" .. display .. ".lock")
+end
+
+local function run(panel, args)
+    local config = config_path(panel)
+    if not config then
+        fail("找不到面板配置 " .. panel .. ".ini")
+        return 1
+    end
+
+    local lock_fd, lock_err = acquire_transition_lock()
+    if not lock_fd then
+        fail(lock_err)
+        return 1
+    end
+
+    local active, query_err = active_panels()
+    if not active then
+        fail("查询 Umbriel layers 失败: " .. tostring(query_err))
+        lib.ffi.C.close(lock_fd)
+        return 1
+    end
+
+    local same_active = false
+    for _, entry in ipairs(active) do
+        if entry.name == panel then same_active = true end
+    end
+
+    -- 同一面板再按一次只关闭；顺带清掉任何残留的其他 fuzzel 面板。
+    if same_active then
+        local closed = true
+        for _, entry in ipairs(active) do
+            if not close_panel(entry) then closed = false end
+        end
+        lib.ffi.C.close(lock_fd)
+        return closed and 0 or 1
+    end
+
+    local argv = {
+        FUZZEL,
+        "--config=" .. config,
+        "--namespace=" .. NAMESPACE_PREFIX .. panel,
+    }
+    for _, value in ipairs(args) do argv[#argv + 1] = value end
+
+    if #active > 0 then release_fuzzel_lock() end
+    local new_pid = spawn(argv, lock_fd)
+    if not new_pid then
+        fail("启动 fuzzel 失败")
+        lib.ffi.C.close(lock_fd)
+        return 1
+    end
+
+    if not lib.wait_for_layer_mapped(new_pid, MAPPED_TIMEOUT_MS) then
+        -- 新面板没有出现：保留旧面板，清掉没映射出来的新进程。
+        lib.stop_process(new_pid)
+        fail("面板 " .. panel .. " 没有映射出来")
+        lib.ffi.C.close(lock_fd)
+        return 1
+    end
+
+    -- 新面板已经可见，再关旧面板，中间不会露出底下的画面。
+    local closed = true
+    for _, entry in ipairs(active) do
+        if not close_panel(entry) then closed = false end
+    end
+    lib.ffi.C.close(lock_fd)
+    return closed and 0 or 1
+end
+
+local panel = arg[1]
+if not panel or not panel:match("^[%w_-]+$") then
+    io.stderr:write("用法: fuzzel-wrapper <panel> [fuzzel 参数...]\n")
+    os.exit(2)
+end
+
+local args = {}
+for i = 2, #arg do args[#args + 1] = arg[i] end
+os.exit(run(panel, args))

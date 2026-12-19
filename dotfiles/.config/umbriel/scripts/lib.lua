@@ -1,7 +1,7 @@
 -- Umbriel IPC、JSON 取值与进程/文件运行时。
 --
--- resize-workspace / toggle-tab-bar 与 workspace.lua 用 IPC 部分；status 面板的读数层除 IPC 外还要跑外部命令、
--- 读 sysfs、查录制状态，用下面的运行时部分。不直接执行。
+-- resize-workspace / toggle-tab-bar / fuzzel-wrapper 与 workspace.lua 用 IPC 部分；
+-- status 面板的读数层除 IPC 外还要跑外部命令、读 sysfs、查录制状态，用下面的运行时部分。不直接执行。
 --
 -- Umbriel 的 IPC 是一行 JSON 请求、一行 JSON 回复，回完一行就把连接关掉，
 -- 所以每次请求都重新连一次 socket。
@@ -227,6 +227,43 @@ function M.umbriel_query(cmd)
     return M.umbriel_request('{"cmd":"' .. cmd .. '"}')
 end
 
+-- layers 快照里指定 pid 的 layer surface 是否已映射。
+local function layer_mapped_in(objects, pid)
+    local wanted = tostring(pid)
+    for _, obj in ipairs(objects) do
+        if M.field(obj, "pid") == wanted and M.field(obj, "mapped") == "true" then
+            return true
+        end
+    end
+    return false
+end
+
+-- 等指定进程的 layer surface 达到 want_mapped 状态。
+-- 切换面板时用它确认新窗口可见、旧窗口已经从合成器消失；状态以 layers 快照为准。
+local function wait_for_layer_state(pid, want_mapped, timeout_ms)
+    local interval = 0.005
+    local attempts = math.max(1, math.ceil((timeout_ms or 1000) / 1000 / interval))
+    for attempt = 1, attempts do
+        local payload, err = M.umbriel_query("layers")
+        if not payload then return false, err end
+        if layer_mapped_in(M.json_objects(payload), pid) == want_mapped then
+            return true
+        end
+        if attempt < attempts then M.nanosleep(interval) end
+    end
+    return false
+end
+
+-- 等指定进程的 layer surface 映射出来（缓冲区已提交、窗口可见）。
+function M.wait_for_layer_mapped(pid, timeout_ms)
+    return wait_for_layer_state(pid, true, timeout_ms)
+end
+
+-- 等指定进程的 layer surface 从合成器消失（进程退出后 surface 可能稍晚销毁）。
+function M.wait_for_layer_unmapped(pid, timeout_ms)
+    return wait_for_layer_state(pid, false, timeout_ms)
+end
+
 -- 动作：fields 是已经拼好的 JSON 片段（如 'window":"id"'），值必须本身是安全的 JSON 片段。
 function M.umbriel_action(action, fields)
     local payload = '{"cmd":"action","action":"' .. action .. '"'
@@ -448,6 +485,23 @@ function M.nanosleep(seconds)
     ts.tv_sec = sec
     ts.tv_nsec = math.floor((seconds - sec) * 1000000000)
     ffi.C.nanosleep(ts, nil)
+end
+
+-- 发 SIGTERM 并等进程退出（最多 100ms）；进程已经不在也返回 true。
+-- 本进程 fork 出的子进程退出后会停在僵尸态，要 waitpid 收掉才算结束。
+function M.stop_process(pid)
+    local status = ffi.new("int[1]")
+    local function gone()
+        if ffi.C.kill(pid, 0) ~= 0 then return true end
+        return ffi.C.waitpid(pid, status, 1) == pid
+    end
+    if gone() then return true end
+    if ffi.C.kill(pid, 15) ~= 0 then return gone() end
+    for _ = 1, 100 do
+        if gone() then return true end
+        M.nanosleep(0.001)
+    end
+    return gone()
 end
 
 function M.exec(argv)

@@ -10,17 +10,18 @@
 #
 # 面板类脚本（启动器 / 剪贴板 / 状态面板 / 电源菜单 / 截图 / OCR）都在 umbriel/scripts/ 下，
 # 状态面板的读数层走 Umbriel 的 IPC。
+# 所有 fuzzel 面板：原快捷键再按一次是关闭，按另一个面板快捷键直接替换。
 
 [keybinds]
 # 状态面板：fuzzel 快照（录制 / 熄屏抑制 / 输入法 / 电量 / 亮度 / 音量 / 工作区 / 时钟）。
 # 录制一行在面板最上面：回车即开始/停止录制。
-# 再按一次是刷新，因为 fuzzel-wrapper 先杀后开。
-# repeat=false：按住不放只会反复「杀 fuzzel、再开 fuzzel」，没有第二个意思。
+# 再按一次是关闭；换别的面板快捷键直接替换。
+# repeat=false：按住不放只会反复开关 fuzzel，没有第二个意思。
 "Mod+R" = { action = "spawn ~/.config/umbriel/scripts/status", repeat = false }
 
 # ---------------------------------------------------------------- Applications
 # 应用启动器：fuzzel。
-"Mod+Space" = { action = "spawn ~/.config/umbriel/scripts/fuzzel-wrapper", repeat = false }
+"Mod+Space" = { action = "spawn ~/.config/umbriel/scripts/fuzzel-wrapper launcher", repeat = false }
 "Mod+Return" = { action = "spawn footclient", repeat = false }
 "Mod+B" = { action = "spawn ~/.local/bin/scripts/qb-open", repeat = false }
 "Mod+E" = { action = "spawn footclient -e yazi", repeat = false }
