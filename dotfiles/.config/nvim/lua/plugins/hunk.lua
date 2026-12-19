@@ -2,7 +2,7 @@
 -- 收起由「焦点离开树」自动完成（不做 toggle）。
 -- hunk 的 split 模式下 Component.close()/toggle() 只会聚焦、不会隐藏，
 -- 所以这里自己管窗口：收起 = 关掉窗口，展开 = 最左边重建竖分屏。
-local TREE_WIDTH = 35
+local TREE_WIDTH = 40
 
 local tree_buf -- 树 buffer（关窗后 buffer 仍在，映射与内容都保留）
 local tree_opts -- hunk 传给 ui.tree.create 的 opts 表：改写其 winid 才能让
@@ -27,7 +27,7 @@ local function other_win()
   end
 end
 
--- 树收起后剩余两栏均分，展开后树固定 35 列、其余均分
+-- 树收起后剩余两栏均分，展开后树固定 40 列、其余均分
 local function equalize()
   local win = tree_win()
   local others = {}
