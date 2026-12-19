@@ -108,6 +108,8 @@
 "pacman:vcpkg" = "latest"
 "pacman:ttf-sarasa-gothic" = "latest"
 "pacman:ttf-meslo-nerd" = "latest"
+"pacman:aubio" = "latest"
+"pacman:sox " = "latest"
 
 "flatpak-user:com.tencent.WeChat" = "latest"
 "flatpak-user:com.qq.QQ" = "latest"
