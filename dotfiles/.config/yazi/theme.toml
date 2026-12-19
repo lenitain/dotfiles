@@ -2,7 +2,7 @@
 dark = "everforest-dark-medium"
 
 [indicator]
-parent  = { bg = "#343f44", bold = true }
-current = { bg = "#343f44", bold = true }
-preview = { bg = "#343f44", bold = true }
-padding = { open = "(", close = ")" }
+parent  = { reversed = true, bold = true }
+current = { reversed = true, bold = true }
+preview = { reversed = true, bold = true }
+padding = { open = "", close = "" }
