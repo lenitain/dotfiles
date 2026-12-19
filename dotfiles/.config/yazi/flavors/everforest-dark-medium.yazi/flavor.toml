@@ -3,7 +3,7 @@
 # : Manager {{{
 
 [mgr]
-cwd = { fg = "#7fbbb3" }
+cwd = { fg = "#83c092" }
 
 # Find
 find_keyword  = { fg = "#dbbc7f", bold = true, italic = true, underline = true }
@@ -12,7 +12,7 @@ find_position = { fg = "#d699b6", bg = "reset", bold = true, italic = true }
 # Marker
 marker_copied   = { fg = "#a7c080", bg = "#a7c080" }
 marker_cut      = { fg = "#e67e80", bg = "#e67e80" }
-marker_marked   = { fg = "#7fbbb3", bg = "#7fbbb3" }
+marker_marked   = { fg = "#83c092", bg = "#83c092" }
 marker_selected = { fg = "#dbbc7f", bg = "#dbbc7f" }
 
 # Count
@@ -52,12 +52,12 @@ normal_main = { fg = "#2d353b", bg = "#7fbbb3", bold = true }
 normal_alt  = { fg = "#7fbbb3", bg = "#343f44" }
 
 # Select mode
-select_main = { fg = "#2d353b", bg = "#7fbbb3", bold = true }
-select_alt  = { fg = "#7fbbb3", bg = "#343f44" }
+select_main = { fg = "#2d353b", bg = "#e67e80", bold = true }
+select_alt  = { fg = "#e67e80", bg = "#343f44" }
 
 # Unset mode
-unset_main = { fg = "#2d353b", bg = "#dbbc7f", bold = true }
-unset_alt  = { fg = "#dbbc7f", bg = "#343f44" }
+unset_main = { fg = "#2d353b", bg = "#e67e80", bold = true }
+unset_alt  = { fg = "#e67e80", bg = "#343f44" }
 
 # : }}}
 
@@ -70,10 +70,10 @@ sep_left  = { open = "█", close = "" }
 sep_right = { open = "", close = "█" }
 # Permissions
 perm_sep   = { fg = "#4f585e" }
-perm_type  = { fg = "#7fbbb3" }
+perm_type  = { fg = "#a7c080" }
 perm_read  = { fg = "#dbbc7f" }
 perm_write = { fg = "#e67e80" }
-perm_exec  = { fg = "#a7c080" }
+perm_exec  = { fg = "#83c092" }
 
 # Progress
 progress_label  = { fg = "#d3c6aa", bold = true }
@@ -126,7 +126,7 @@ hovered = { fg = "#d699b6", bold = true }
 
 [which]
 mask            = { bg = "#343f44" }
-cand            = { fg = "#7fbbb3" }
+cand            = { fg = "#83c092" }
 rest            = { fg = "#859289" }
 desc            = { fg = "#d699b6" }
 separator       = "  "
@@ -138,7 +138,7 @@ separator_style = { fg = "#4f585e" }
 # : Help {{{
 
 [help]
-on      = { fg = "#7fbbb3" }
+on      = { fg = "#83c092" }
 run     = { fg = "#d699b6" }
 hovered = { reversed = true, bold = true }
 footer  = { fg = "#343f44", bg = "#d3c6aa" }
@@ -152,7 +152,7 @@ footer  = { fg = "#343f44", bg = "#d3c6aa" }
 border   = { fg = "#7fbbb3" }
 title    = { fg = "#7fbbb3" }
 tbl_col  = { fg = "#7fbbb3" }
-tbl_cell = { fg = "#d699b6", bg = "#4f585e" }
+tbl_cell = { fg = "#2d353b", bg = "#dbbc7f" }
 
 # : }}}
 
@@ -173,13 +173,13 @@ title_error = { fg = "#e67e80" }
 
 rules = [
 	# Image
-	{ mime = "image/*", fg = "#7fbbb3" },
+	{ mime = "image/*", fg = "#dbbc7f" },
 	# Media
-	{ mime = "{audio,video}/*", fg = "#dbbc7f" },
+	{ mime = "{audio,video}/*", fg = "#d699b6" },
 	# Archive
-	{ mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#d699b6" },
+	{ mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#e67e80" },
 	# Document
-	{ mime = "application/{pdf,doc,rtf}", fg = "#a7c080" },
+	{ mime = "application/{pdf,doc,rtf}", fg = "#83c092" },
 	# Virtual file system
 	{ mime = "vfs/{absent,stale}", fg = "#859289" },
 	# Fallback

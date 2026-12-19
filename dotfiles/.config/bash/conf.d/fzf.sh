@@ -10,6 +10,11 @@
 # 布局固定 reverse：输入栏在上、候选列表在下。调用点不要再自带 layout，
 # 命令行优先级高于 FZF_DEFAULT_OPTS，两边不一致时以调用点为准，反而会跑偏。
 # 主题的十六进制值取自 theme/everforest_dark_medium.sh，改色只改那一处。
+# 角色映射与上游 colors/everforest.vim 的 g:fzf_colors 一致：
+#   hl=Green、hl+/info=Aqua、border/header=Grey(grey1)、prompt=Orange、
+#   pointer=Blue、marker/spinner=Yellow；上游未定义的 gutter/query/scrollbar/
+#   separator 取 bg / fg / Grey(grey1)（fzf-lua 的 scrollbar/separator 也继承
+#   FzfLuaBorder → Grey，保证两边一致）。
 #
 # FZF_DEFAULT_OPTS 由 fzf 自己继承：从 shell 启动的每个 fzf 都拿到这一份设置
 # （bash 集成的 Ctrl+T / Alt+C、functions/zmx-select.sh，以及 yazi、nvim 里
@@ -25,19 +30,19 @@ __bash_fzf_opts() {
         "--color=bg:#$EVERFOREST_BG" \
         "--color=border:#$EVERFOREST_COMMENT" \
         "--color=fg:#$EVERFOREST_FG" \
-        "--color=fg+:#$EVERFOREST_FG:bold" \
+        "--color=fg+:#$EVERFOREST_FG" \
         "--color=gutter:#$EVERFOREST_BG" \
-        "--color=header:#$EVERFOREST_GREEN" \
-        "--color=hl+:#$EVERFOREST_GREEN" \
+        "--color=header:#$EVERFOREST_COMMENT" \
+        "--color=hl+:#$EVERFOREST_AQUA" \
         "--color=hl:#$EVERFOREST_GREEN" \
-        "--color=info:#$EVERFOREST_COMMENT" \
-        "--color=marker:#$EVERFOREST_RED" \
-        "--color=pointer:#$EVERFOREST_RED" \
-        "--color=prompt:#$EVERFOREST_YELLOW:regular" \
+        "--color=info:#$EVERFOREST_AQUA" \
+        "--color=marker:#$EVERFOREST_YELLOW" \
+        "--color=pointer:#$EVERFOREST_BLUE" \
+        "--color=prompt:#$EVERFOREST_ORANGE" \
         "--color=query:#$EVERFOREST_FG:regular" \
-        "--color=scrollbar:#$EVERFOREST_SCROLLBAR" \
-        "--color=separator:#$EVERFOREST_SEPARATOR" \
-        "--color=spinner:#$EVERFOREST_RED" \
+        "--color=scrollbar:#$EVERFOREST_COMMENT" \
+        "--color=separator:#$EVERFOREST_COMMENT" \
+        "--color=spinner:#$EVERFOREST_YELLOW" \
         "--bind='tab:replace-query'" \
         "--bind='btab:toggle+down'"
 }
