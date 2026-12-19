@@ -10,6 +10,7 @@ default-command = "log"
 # 描述 / commit message 编辑器；$line 让 `jj resolve --tool :editor` 直接跳到冲突行
 editor = ["nvim", "+$line"]
 # hunk.nvim：交互式挑选 hunk / 行，空格+回车 写回 output，q 以非 0 退出即放弃
+# jjui 的 shift+e、Details 的 interactive split/restore、squash 的 i 都会调用它
 # 默认全部选中（= 保留所有改动），要丢哪块就在 hunk 里按 a / A 取消
 # 路径经环境变量传入，TMPDIR / 仓库路径含空格也不会被 command 参数切碎
 diff-editor = [
@@ -27,39 +28,8 @@ diff-editor = [
 merge-editor = ":builtin"
 # hunk 自带 g? 帮助面板，不再生成 JJ-INSTRUCTIONS 文件
 diff-instructions = false
-# jj diff / jj show / jj interdiff 默认也走 hunk；pager 会截住 nvim，必须关掉
-# 没有终端（管道 / 脚本 / agent）时下面的 sh 会退回 git diff，保证输出不丢
-diff-formatter = "hunk"
+# jjui 在子进程里捕获 jj 的 diff 输出；保持无 pager，避免终端交互扰乱输出
 paginate = "never"
-
-# hunk.nvim 目录对比工具：默认 diff formatter，也可 jj diff --tool hunk 显式指定
-# sh 负责把 nvim 接到终端（jj 会捕获工具输出），路径同理走环境变量
-[merge-tools.hunk]
-program = "sh"
-diff-invocation-mode = "dir"
-diff-do-chdir = false
-conflict-marker-style = "snapshot"
-# git diff --no-index 在遇到差异时退出码为 1，不需要 jj 报错
-# 是否开 hunk 由父进程 stdout 是否终端决定（见上面的 sh）
-diff-expected-exit-codes = [0, 1]
-diff-args = [
-  "-c",
-  '''
-  # jj 会把工具的 stdout 收走，所以只能看父进程（jj）的 fd 1：
-  # 只有它指回终端时才用 hunk；重定向到文件或管道时退回 git diff，
-  # 否则 hunk 会抢屏而 jj diff > patch 写出空文件。
-  case $(readlink "/proc/$PPID/fd/1" 2>/dev/null) in
-    /dev/pts/*|/dev/tty*)
-      export HUNK_LEFT="$1" HUNK_RIGHT="$2"
-      exec nvim -c "lua require('lazy').load({ plugins = { 'hunk.nvim' } }); require('hunk').view(vim.env.HUNK_LEFT, vim.env.HUNK_RIGHT)" </dev/tty >/dev/tty
-      ;;
-  esac
-  git --no-pager diff --no-index --color=auto -- "$1" "$2" | sed "s#${1#/}/##g; s#${2#/}/##g"
-  ''',
-  "hunk-difftool",
-  "$left",
-  "$right",
-]
 
 [diff.git]
 context = 5

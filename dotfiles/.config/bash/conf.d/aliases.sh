@@ -51,7 +51,7 @@ function a { aria2c -c "$@"; }
 
 # ─── App Shortcuts ───
 function n { nvim "$@"; }
-function j { command nvim -c 'J' "$@"; }
+function j { jjui "$@"; }
 function mc { cd ~/.config/mise "$@"; }
 function mr { __bash_mise_refresh "$@"; }
 function ms { mise run setup-all "$@"; }

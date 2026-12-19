@@ -106,8 +106,7 @@ local function bind_tree_key(buf)
     then
       return
     end
-    -- 只给本模块 on_tree_mount 管理的同一个 hunk 视图绑键；
-    -- jj log 预览借用 hunk 视图但使用自己的 hooks，不能沿用这里的 expand()
+    -- 只给本模块 on_tree_mount 管理的同一个 hunk 视图绑键
     local buf_prefix = view_prefix(buf)
     if not buf_prefix or buf_prefix ~= view_prefix(tree_buf) then
       return
