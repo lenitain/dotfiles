@@ -56,9 +56,11 @@ theme[cpu_mid]="#dbbc7f"
 theme[cpu_end]="#e67e80"
 
 # Mem/Disk free meter
-theme[free_start]="#a7c080"
+# free / available / used / download 四组渐变方向与 btop 上游 themes/everforest-dark-medium.theme 一致；
+# 上游用 light 变体的 red，这里取 dark medium 的 red（#e67e80）。
+theme[free_start]="#e67e80"
 theme[free_mid]="#dbbc7f"
-theme[free_end]="#e67e80"
+theme[free_end]="#a7c080"
 
 # Mem/Disk cached meter
 theme[cached_start]="#7fbbb3"
@@ -66,19 +68,19 @@ theme[cached_mid]="#83c092"
 theme[cached_end]="#a7c080"
 
 # Mem/Disk available meter
-theme[available_start]="#a7c080"
+theme[available_start]="#e67e80"
 theme[available_mid]="#dbbc7f"
-theme[available_end]="#e67e80"
+theme[available_end]="#a7c080"
 
 # Mem/Disk used meter
-theme[used_start]="#e67e80"
+theme[used_start]="#a7c080"
 theme[used_mid]="#dbbc7f"
-theme[used_end]="#a7c080"
+theme[used_end]="#e67e80"
 
 # Download graph colors
-theme[download_start]="#7fbbb3"
+theme[download_start]="#a7c080"
 theme[download_mid]="#83c092"
-theme[download_end]="#a7c080"
+theme[download_end]="#7fbbb3"
 
 # Upload graph colors
 theme[upload_start]="#dbbc7f"

@@ -1,1 +1,64 @@
-@import url("../../.palette/everforest_dark_medium.css");
+/*
+* GTK4 (libadwaita) colors - Everforest Dark Medium
+*
+* @define-color comes from the GTK3 file (same palette). The :root custom
+* properties live here because GTK3 aborts parsing on the :root pseudo-class.
+*/
+
+@import url("../gtk-3.0/gtk.css");
+
+:root {
+  --accent-color: #a7c080;
+  --accent-bg-color: #a7c080;
+  --accent-fg-color: #2d353b;
+
+  --destructive-color: #e67e80;
+  --destructive-bg-color: #e67e80;
+  --destructive-fg-color: #2d353b;
+
+  --error-color: #e67e80;
+  --error-bg-color: #e67e80;
+  --error-fg-color: #2d353b;
+
+  --window-bg-color: #2d353b;
+  --window-fg-color: #d3c6aa;
+
+  --view-bg-color: #2d353b;
+  --view-fg-color: #d3c6aa;
+
+  --headerbar-bg-color: #2d353b;
+  --headerbar-fg-color: #d3c6aa;
+  --headerbar-backdrop-color: #2d353b;
+
+  --popover-bg-color: #3d484d;
+  --popover-fg-color: #d3c6aa;
+
+  --card-bg-color: #3d484d;
+  --card-fg-color: #d3c6aa;
+
+  --dialog-bg-color: #2d353b;
+  --dialog-fg-color: #d3c6aa;
+
+  --overview-bg-color: #3d484d;
+  --overview-fg-color: #d3c6aa;
+
+  --sidebar-bg-color: #3d484d;
+  --sidebar-fg-color: #d3c6aa;
+  --sidebar-backdrop-color: #2d353b;
+  --sidebar-border-color: #2d353b;
+
+  --secondary-sidebar-bg-color: #2d353b;
+  --secondary-sidebar-fg-color: #d3c6aa;
+  --secondary-sidebar-backdrop-color: #2d353b;
+  --secondary-sidebar-border-color: #2d353b;
+
+  --warning-color: #dbbc7f;
+  --warning-bg-color: #4d4c43;
+  --warning-fg-color: #d3c6aa;
+
+  --success-color: #83c092;
+  --success-bg-color: #425047;
+  --success-fg-color: #d3c6aa;
+
+  --shade-color: rgba(0, 0, 0, 0.36);
+}

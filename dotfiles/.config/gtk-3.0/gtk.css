@@ -1,1 +1,71 @@
-@import url("../../.palette/everforest_dark_medium.css");
+/*
+* GTK Colors - Everforest Dark Medium
+*
+* GTK3 loads this file directly. GTK4 (gtk-4.0/gtk.css) imports it for the
+* same @define-color definitions; the GTK4-only :root custom properties live
+* there because GTK3 aborts parsing on the :root pseudo-class.
+*/
+
+* {
+  font-family:
+    "Sarasa UI SC", "Sarasa UI TC", "Sarasa UI J",
+    "Sarasa UI K", "Sarasa UI HC", sans-serif;
+}
+
+@define-color accent_color #a7c080;
+@define-color accent_bg_color #a7c080;
+@define-color accent_fg_color #2d353b;
+
+@define-color destructive_color #e67e80;
+@define-color destructive_bg_color #e67e80;
+@define-color destructive_fg_color #2d353b;
+
+@define-color error_color #e67e80;
+@define-color error_bg_color #e67e80;
+@define-color error_fg_color #2d353b;
+
+@define-color window_bg_color #2d353b;
+@define-color window_fg_color #d3c6aa;
+
+@define-color view_bg_color #2d353b;
+@define-color view_fg_color #d3c6aa;
+
+@define-color headerbar_bg_color #2d353b;
+@define-color headerbar_fg_color #d3c6aa;
+@define-color headerbar_backdrop_color @window_bg_color;
+
+@define-color popover_bg_color #3d484d;
+@define-color popover_fg_color #d3c6aa;
+
+@define-color card_bg_color #3d484d;
+@define-color card_fg_color #d3c6aa;
+
+@define-color dialog_bg_color #2d353b;
+@define-color dialog_fg_color #d3c6aa;
+
+@define-color overview_bg_color #3d484d;
+@define-color overview_fg_color #d3c6aa;
+
+@define-color sidebar_bg_color #3d484d;
+@define-color sidebar_fg_color #d3c6aa;
+@define-color sidebar_backdrop_color @window_bg_color;
+@define-color sidebar_border_color @window_bg_color;
+
+@define-color secondary_sidebar_bg_color #2d353b;
+@define-color secondary_sidebar_fg_color #d3c6aa;
+
+@define-color warning_color #dbbc7f;
+@define-color warning_bg_color #4d4c43;
+@define-color warning_fg_color #d3c6aa;
+
+@define-color success_color #83c092;
+@define-color success_bg_color #425047;
+@define-color success_fg_color #d3c6aa;
+
+/* Backdrop/unfocused states */
+@define-color theme_unfocused_fg_color @window_fg_color;
+@define-color theme_unfocused_text_color @view_fg_color;
+@define-color theme_unfocused_bg_color @window_bg_color;
+@define-color theme_unfocused_base_color @window_bg_color;
+@define-color theme_unfocused_selected_bg_color @accent_bg_color;
+@define-color theme_unfocused_selected_fg_color @accent_fg_color;
