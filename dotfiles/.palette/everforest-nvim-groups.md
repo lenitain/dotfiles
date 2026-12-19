@@ -11,8 +11,8 @@ reference : sainnhe/everforest master@2026-10-02  (colors/everforest.vim sha256:
 ```
 
 基准是 **sainnhe 原版的渲染结果**（dark + medium + 上游默认选项）。注意：上游 README 的
-Usages 列（= everforest.md 里那张表）在多处与实现不符 —— Properties 实际是 Blue、诊断 Hint
-实际是 purple、TS `@conceal` 实际是 grey1、状态栏背景实际是 bg2/bg1；本表一律以实现为准。
+Usages 列在多处与实现不符 —— Properties 实际是 Blue、诊断 Hint 实际是 purple、
+TS `@conceal` 实际是 grey1、状态栏背景实际是 bg2/bg1；本表一律以实现为准。
 表里的值 = 本机配置实际渲染出的值；与上游的差异只有文末列出的那几条有意例外。
 
 styles 列只列非默认属性（bold / italic / underline / undercurl / strikethrough / reverse）。

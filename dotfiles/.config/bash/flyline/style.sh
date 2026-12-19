@@ -6,7 +6,7 @@
 . "${BASH_CONFIG_HOME:-$HOME/.config/bash}/theme/everforest_dark_medium.sh"
 
 flyline set-style \
-    recognised-command="#$EVERFOREST_CYAN" \
+    recognised-command="#$EVERFOREST_BLUE" \
     unrecognised-command="#$EVERFOREST_RED" \
     single-quoted-text="#$EVERFOREST_YELLOW" \
     double-quoted-text="#$EVERFOREST_YELLOW" \

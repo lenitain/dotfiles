@@ -1,0 +1,2 @@
+# 默认使用随 dotfiles 安装的 Everforest 主题（fzf 预览显式指定同一个）
+--theme="everforest-dark-medium"

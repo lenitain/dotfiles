@@ -203,7 +203,7 @@ c.editor.command = [
 ]
 
 # ==================== Everforest Dark Medium 配色 ====================
-# 参考 ~/palette.md
+# 色值取上游 sainnhe/everforest（dark / medium）的 palette1 / palette2
 
 # 背景色 (palette1 - dark medium)
 bg_dim = "#232A2E"
@@ -325,7 +325,7 @@ c.colors.webpage.darkmode.algorithm = "lightness-cielab"
 c.colors.webpage.darkmode.policy.images = "never"
 c.colors.webpage.darkmode.threshold.background = 87
 
-# 全局页面底色：Everforest bg0，亮度低于阈值，darkmode 不会把它反转成纯黑
+# 全局页面底色：Everforest bg0，亮度低于阈值，darkmode 不会把它反转成纯黑（见 dark-bg.css）
 # 用绝对路径：相对文件名 "dark-bg.css" 在这一版会校验失败
 # （Invalid value 'dark-bg.css' - expected a value of type list but got str），
 # 一旦抛异常，本行之后的所有设置都不会生效。

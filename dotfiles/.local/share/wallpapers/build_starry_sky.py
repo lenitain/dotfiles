@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Build the clean star-field wallpaper that sits behind the dashboard.
 
-Two base colours drive the picture:
+Three base colours drive the picture:
 
 * SKY_BASE (#232a2e) — the slate backdrop. Every background tint is mixed
   from it, so the rendered sky stays as close to that colour as possible.
 * STAR_BASE (#d3c6aa) — the warm sand every star colour is mixed from.
+* COOL (#7fbbb3) — the Everforest blue every cool tint is mixed from.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ SKY_BASE = (0x23, 0x2A, 0x2E)
 STAR_BASE = (0xD3, 0xC6, 0xAA)
 WHITE = (0xFF, 0xFF, 0xFF)
 BLACK = (0x00, 0x00, 0x00)
-COOL = (0x86, 0xA6, 0xA2)
+COOL = (0x7F, 0xBB, 0xB3)
 
 
 def mix(base, toward, t):

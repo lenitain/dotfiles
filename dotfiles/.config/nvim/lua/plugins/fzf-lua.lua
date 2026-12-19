@@ -75,7 +75,7 @@ return {
       bat = {
         cmd = "bat",
         args = "--color=always --style=numbers,changes",
-        theme = "ansi", -- bat theme
+        theme = "everforest-dark-medium", -- 与 bat config / shell fzf 预览一致
       },
       head = {
         cmd = "head",

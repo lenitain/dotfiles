@@ -62,7 +62,7 @@ shadow = "#000000aa"
 # 强调色
 accent_primary = "#7fbbb3"
 # 紧急状态色
-error = "#ff9999ff"
+error = "#E67E80FF"
 
 [colors.border]
 # 聚焦 / 失焦两色
@@ -73,7 +73,7 @@ unfocused = "#859289"
 outer = "#7fbbb3"
 
 [colors.tab_bar]
-# 取 everforest dark medium（同 ~/.palette/everforest.md）。
+# 取 everforest dark medium（上游 sainnhe/everforest）。
 # 未激活及各非聚焦状态共用 bg_dim #232A2E（同桌面 backdrop）；
 # 聚焦列的活动 tab 用 bg0 #2D353B 突出。
 # 文字沿用之前 title bar：聚焦列 active 用 fg #D3C6AA，失焦列与未激活 tab 用 grey2 #9DA9A0。

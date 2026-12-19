@@ -63,7 +63,7 @@ return {
       bold = true,
     })
     vim.api.nvim_set_hl(0, "LualineReadonly", {
-      fg = get("Comment", "fg", "#7a7a7a"),
+      fg = get("Comment", "fg", "#859289"),
       bg = get("lualine_c_normal", "bg"),
     })
   end,

@@ -1,4 +1,4 @@
-# mako — Everforest Dark Medium（色值对应 ~/.palette/everforest.md）
+# mako — Everforest Dark Medium（色值取上游 sainnhe/everforest 色板）
 
 # 注意：分节头（如 [app-name=Fcitx]）之后的所有选项都只对该分节匹配的
 # 通知生效。全局选项必须写在任何分节头之前，分节一律放到文件末尾。

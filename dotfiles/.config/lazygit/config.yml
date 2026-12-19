@@ -1,5 +1,5 @@
-# lazygit 主题：everforest dark medium 调色板，与 bash/fzf/yazi 同一套。
-# 十六进制值取自 ~/.config/bash/theme/everforest_dark_medium.sh（bash 侧唯一来源）。
+# lazygit 主题：everforest dark medium 调色板（上游 sainnhe/everforest），
+# 与 bash / fzf / yazi 同一套。
 gui:
   nerdFontsVersion: "3"
   theme:
@@ -19,13 +19,12 @@ gui:
       - "#7fbbb3"
 
     # 选中行：整行抬亮一档 + 加粗，不改前景色。
-    # 和 fzf 的 bg+ / yazi 的 indicator 同一写法（都是「浅一档背景 + 加粗」），
-    # 不用反色块。背景取调色板里的 SELECTION 色。
+    # 面板底色是 bg0，聚焦选中行用 bg2（#3d484d），失焦时退到 bg1（#343f44）。
     selectedLineFgColor:
       - "bold"
     selectedLineBgColor:
-      - "#3a464c"
-    # 失焦面板里的选中行：再弱一档（fzf 的 bg+ 同色）
+      - "#3d484d"
+    # 失焦面板里的选中行：再弱一档，用 bg1
     inactiveViewSelectedLineBgColor:
       - "#343f44"
 
