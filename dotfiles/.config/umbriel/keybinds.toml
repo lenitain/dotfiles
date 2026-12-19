@@ -151,7 +151,8 @@
 # 取色：hyprpicker 选像素，颜色进剪贴板 + mako 通知
 # （Umbriel 没有取色动作，用脚本调 hyprpicker）
 "Mod+Shift+G" = { action = "spawn ~/.config/umbriel/scripts/pick-color", repeat = false }
-"Mod+P" = { action = "spawn ~/.config/umbriel/scripts/screenshot" }
+# 截图：I 对应 Image
+"Mod+I" = { action = "spawn ~/.config/umbriel/scripts/screenshot" }
 
 # ---------------------------------------------------------------- Emergency escape
 # allow_when_inhibited：即便应用抢占了快捷键，这个键仍然可用
@@ -160,7 +161,7 @@
 # ---------------------------------------------------------------- Exit / Power
 # 电源菜单：fuzzel 列出熄屏 / 退出会话 / 挂起 / 重启 / 关机，回车执行，Esc 取消。
 # 挂起前由 swayidle 的 before-sleep 自动锁屏（见 session.toml）。
-"Mod+X" = { action = "spawn ~/.config/umbriel/scripts/power", repeat = false }
+"Mod+P" = { action = "spawn ~/.config/umbriel/scripts/power", repeat = false }
 "Ctrl+Alt+Delete" = { action = "session-quit skip-confirmation", repeat = false }
 "Mod+O" = { action = "overview-toggle", repeat = false }
 # 窗口摊开概览：把所有工作区 / 输出的窗口铺成一张网格
