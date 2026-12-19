@@ -305,13 +305,12 @@ c.colors.completion.category.bg = bg0
 c.colors.completion.category.fg = fg
 c.colors.completion.category.border.top = bg0
 c.colors.completion.category.border.bottom = bg0
-# 选中补全项反色：fg 作底、bg2 作字，边框跟选中底色一致
-c.colors.completion.item.selected.bg = fg
-c.colors.completion.item.selected.fg = bg2
-c.colors.completion.item.selected.border.top = fg
-c.colors.completion.item.selected.border.bottom = fg
-# 选中项里的匹配字符：浅底上用 bg_visual 深色保持可读
-c.colors.completion.item.selected.match.fg = bg_visual
+c.colors.completion.item.selected.bg = bg2
+c.colors.completion.item.selected.fg = fg
+c.colors.completion.item.selected.border.top = bg2
+c.colors.completion.item.selected.border.bottom = bg2
+# 匹配字符在选中项与未选中项都用 green，避免落回 qutebrowser 默认红色 #ff4444
+c.colors.completion.item.selected.match.fg = green
 c.colors.completion.match.fg = green
 c.colors.completion.scrollbar.bg = bg0
 c.colors.completion.scrollbar.fg = fg

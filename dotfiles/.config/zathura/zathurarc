@@ -33,16 +33,16 @@ set highlight-active-color "#DBBC7F"
 # Completion dropdown
 set completion-bg "#3D484D"
 set completion-fg "#D3C6AA"
-# 选中补全项反色：前景/背景互换
+# 选中项用 everforest Menu Selection：statusline1 绿底 + bg0 字
 set completion-highlight-bg "#A7C080"
-set completion-highlight-fg "#475258"
+set completion-highlight-fg "#2D353B"
 
 # Index / TOC
 set index-bg "#2D353B"
 set index-fg "#D3C6AA"
-# 选中项反色：前景/背景互换
-set index-active-bg "#D3C6AA"
-set index-active-fg "#343F44"
+# 选中项同用 everforest Menu Selection：statusline1 绿底 + bg0 字
+set index-active-bg "#A7C080"
+set index-active-fg "#2D353B"
 
 # Loading indicator
 set render-loading-bg "#232A2E"

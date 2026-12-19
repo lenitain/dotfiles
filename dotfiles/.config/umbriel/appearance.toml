@@ -75,11 +75,11 @@ outer = "#7fbbb3"
 [colors.tab_bar]
 # 取 everforest dark medium（上游 sainnhe/everforest）。
 # 未激活及各非聚焦状态共用 bg_dim #232A2E（同桌面 backdrop）；
-# 聚焦列的活动 tab 反色：fg #D3C6AA 作底、bg0 #2D353B 作字，与其他工具的选中反色一致。
+# 聚焦列的活动 tab 用 accent 蓝 #7FBBB3 作底、bg0 #2D353B 作字（与 yazi 的 tabs.active 一致）。
 # 失焦列与未激活 tab 用 grey2 #9DA9A0。
 background = "#232A2EFF"
 text = "#9DA9A0FF"
-active = "#D3C6AAFF"
+active = "#7FBBB3FF"
 active_text = "#2D353BFF"
 active_unfocused = "#232A2EFF"
 active_unfocused_text = "#9DA9A0FF"
