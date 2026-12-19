@@ -1,5 +1,14 @@
 return {
   "echasnovski/mini.diff",
   event = "VeryLazy",
-  opts = {},
+  opts = {
+    view = {
+      style = "sign",
+      signs = {
+        add = "▎",
+        change = "▎",
+        delete = "▎",
+      },
+    },
+  },
 }
