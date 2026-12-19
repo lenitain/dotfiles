@@ -8,7 +8,7 @@
 # 逐列切换 tab group / tab bar（普通列出现 tab bar，tab group 恢复堆叠），
 # 最后把焦点还回去。
 #
-# 面板类脚本（启动器 / 剪贴板 / 状态面板 / 截图 / OCR）都在 umbriel/scripts/ 下，
+# 面板类脚本（启动器 / 剪贴板 / 状态面板 / 电源菜单 / 截图 / OCR）都在 umbriel/scripts/ 下，
 # 状态面板的读数层走 Umbriel 的 IPC。
 
 [keybinds]
@@ -157,6 +157,9 @@
 "Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
 # ---------------------------------------------------------------- Exit / Power
+# 电源菜单：fuzzel 列出熄屏 / 退出会话 / 挂起 / 重启 / 关机，回车执行，Esc 取消。
+# 挂起前由 swayidle 的 before-sleep 自动锁屏（见 session.toml）。
+"Mod+X" = { action = "spawn ~/.config/umbriel/scripts/power", repeat = false }
 "Ctrl+Alt+Delete" = { action = "session-quit skip-confirmation", repeat = false }
 "Mod+O" = { action = "overview-toggle", repeat = false }
 # 窗口摊开概览：把所有工作区 / 输出的窗口铺成一张网格

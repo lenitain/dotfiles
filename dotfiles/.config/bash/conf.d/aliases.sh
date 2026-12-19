@@ -40,7 +40,6 @@ function cargo-pub { cargo publish --registry crates-io "$@"; }
 # ─── System ───
 function jctl { journalctl -p 3 -xb "$@"; }
 function hw { hwinfo --short "$@"; }
-function s { systemctl suspend "$@"; }
 function psmem { ps auxf | sort -nr -k 4 "$@"; }
 function psmem10 { ps auxf | sort -nr -k 4 | head -10 "$@"; }
 
@@ -57,7 +56,5 @@ function mc { cd ~/.config/mise "$@"; }
 function mr { __bash_mise_refresh "$@"; }
 function ms { mise run setup-all "$@"; }
 function ap { ansible-playbook "$@"; }
-function zl { zmx-select "$@"; }
 function vn { video-note "$@"; }
 function ds { fx --provider deepseek --model deepseek-flash --effort max "$@"; }
-function mx { fx --provider minimax-cn --model MiniMax-M4 --effort max "$@"; }

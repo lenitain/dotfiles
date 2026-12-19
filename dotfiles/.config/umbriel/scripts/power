@@ -1,0 +1,42 @@
+#!/bin/bash
+# 电源菜单：fuzzel 列出锁屏并熄屏 / 退出会话 / 挂起 / 重启 / 关机，回车执行，Esc 取消。
+# 宽度 / 行数 / 排序 / namespace 在 ~/.config/fuzzel/power.ini。
+#
+# 显示列以单个唯一的大写首字母开头，后接中文说明：输入一个字母就只会命中
+# 对应项。不写英文全称，否则 fuzzel 的模糊匹配会把单词中间的字母也算进去
+# （比如 p 会同时命中 Display / Power / Suspend）。
+#
+# 每行两列，tab 分隔：第 1 列是图标 + 文字（显示），第 2 列是回车时执行的动作名。
+#   --with-nth=1     只显示读数列
+#   --accept-nth=2   回车只回报动作名 —— 文字排版进不了 shell，也就不需要转义
+#   --only-match     打到不匹配的字符串时，回车不给「把输入原样返回」的出口，
+#                    case 不会收到任意文本
+# Esc 或没有匹配时直接退出，什么都不做。
+#
+# 锁屏并熄屏：先 swaylock -f --daemonize 等锁屏建立，再 Umbriel 的 dpms-off；
+# 所有输出全灭时任意输入都会唤醒，醒来仍停在锁屏界面（见 outputs.md）。
+# 退出会话直接跳过确认：从菜单里选中它本身已经是明确的一次确认。
+# 挂起前由 swayidle 的 before-sleep 自动锁屏（见 session.toml）。
+
+set -u
+
+# 不 fork dirname：快捷键调用的 BASH_SOURCE 是绝对路径。
+dir=${BASH_SOURCE[0]%/*}
+[[ $dir == "${BASH_SOURCE[0]}" ]] && dir=.
+
+action=$(printf '%s\n' \
+    $'󰶐  D  锁屏并熄屏\tdisplay-off' \
+    $'󰍃  L  退出会话\tlogout' \
+    $'󰒲  S  挂起\tsuspend' \
+    $'󰜉  R  重启\treboot' \
+    $'󰐥  P  关机\tpoweroff' | "$dir/fuzzel-wrapper" \
+    --config="${XDG_CONFIG_HOME:-$HOME/.config}/fuzzel/power.ini" \
+    --dmenu --prompt="Power " --with-nth=1 --accept-nth=2 --only-match)
+
+case $action in
+    display-off) swaylock -f && umbriel msg dpms-off ;;
+    logout) umbriel msg session-quit skip-confirmation ;;
+    suspend) systemctl suspend ;;
+    reboot) systemctl reboot ;;
+    poweroff) systemctl poweroff ;;
+esac
