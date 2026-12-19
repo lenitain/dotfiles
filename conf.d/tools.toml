@@ -23,6 +23,7 @@ rust = [
 # ── ② 成品：上游发 GitHub Release ─────────────────────────────────
 cargo-deny = "latest"           # aqua:EmbarkStudios/cargo-deny
 golangci-lint = "latest"        # aqua:golangci/golangci-lint
+jjui = "latest"                 # aqua:idursun/jjui
 zmx = "latest"                  # github:neurosnap/zmx
 "github:vercel-labs/fx" = "latest"
 "github:HalFrgrd/flyline" = "latest"
