@@ -2,9 +2,9 @@
 dark = "everforest-dark-medium"
 
 [indicator]
-parent  = { reversed = true }
+parent  = { reversed = true, bold = true }
 current = { reversed = true, bold = true }
-preview = { reversed = true }
+preview = { reversed = true, bold = true }
 padding = { open = "", close = "" }
 
 # File colors follow GNU ls's categories, without bold; bold is reserved
