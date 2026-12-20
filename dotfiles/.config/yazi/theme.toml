@@ -2,7 +2,32 @@
 dark = "everforest-dark-medium"
 
 [indicator]
-parent  = { reversed = true, bold = true }
+parent  = { reversed = true }
 current = { reversed = true, bold = true }
-preview = { reversed = true, bold = true }
+preview = { reversed = true }
 padding = { open = "", close = "" }
+
+# File colors follow GNU ls's categories, without bold; bold is reserved
+# for the entry under the cursor. First matching rule wins.
+[filetype]
+rules = [
+	# Symlinks, including orphans and links to directories
+	{ url = "*",  is = "link",  fg = "cyan" },
+	{ url = "*/", is = "link",  fg = "cyan" },
+
+	# Special files
+	{ url = "*",  is = "fifo",  fg = "yellow" },
+	{ url = "*",  is = "sock",  fg = "magenta" },
+	{ url = "*",  is = "block", fg = "yellow" },
+	{ url = "*",  is = "char",  fg = "yellow" },
+	{ url = "*",  is = "exec",  fg = "green" },
+
+	# Sticky directories (yazi "gray" is ANSI 37; "white" is 97)
+	{ url = "*/", is = "sticky", fg = "gray", bg = "blue" },
+
+	# Directories
+	{ url = "*/", fg = "blue" },
+
+	# Regular files fall back to the terminal default
+	{ url = "*" },
+]
