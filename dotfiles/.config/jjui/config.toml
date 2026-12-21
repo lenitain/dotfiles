@@ -31,6 +31,8 @@ background_blend = 0.0
 "conflict" = { fg = "#E67E80", bold = true }
 
 [preview]
+# 启动时直接展开 preview 面板，无需先按 p
+show_at_start = true
 # 全局 ui.diff-formatter = hunk 时，jj 会把 diff 交给外部工具；它的 stdout 是管道，
 # hunk 脚本里的 git diff --color=auto 会关掉颜色。preview 单独用内置 formatter 输出带 ANSI 的 diff。
 revision_command = ["--config", "ui.diff-formatter=:git", "show", "--color", "always", "-r", "$change_id"]
