@@ -30,12 +30,21 @@ return {
       true,
       bg = "-1",
       gutter = "-1",
-      -- 选中行反色（与 shell 的 fzf 同一观感）：fg+ / hl+ 带 reverse 属性，
-      -- bg+ 取 Normal 的 bg（bg0）。fzf-lua 生成 --color 时只抽高亮组的十六进制
-      -- 色值，纯 reverse 的高亮组取不到颜色，所以在这里显式加 reverse 属性。
-      ["fg+"] = { "fg", "Normal", "reverse" },
-      ["bg+"] = { "bg", "Normal" },
-      ["hl+"] = { "fg", "FzfLuaFzfMatch", "reverse" },
+      -- 选中行按 everforest palette.md 的 Selection and Hover 规则（20% accent 叠 80% bg0）：
+      -- green accent 与 bg0 合成 #455149，与 shell 的 fzf、yazi 的 hover_bg.green 一致；
+      -- fg+ 用 Normal 的 fg，hl+ 用 Aqua。
+      ["fg+"] = { "fg", "Normal" },
+      ["bg+"] = "#455149",
+      ["hl+"] = { "fg", "Aqua" },
+      -- 其余角色对齐 everforest 的 g:fzf_colors，避免 fzf-lua 默认映射落到 yellow/NonText；
+      -- info 用 Grey(grey1)、prompt 用 Purple、pointer 用 Green（上游分别为 Aqua、Orange、Blue）
+      hl = { "fg", "Green" },
+      info = { "fg", "Grey" },
+      prompt = { "fg", "Purple" },
+      pointer = { "fg", "Green" },
+      marker = { "fg", "Yellow" },
+      spinner = { "fg", "Yellow" },
+      header = { "fg", "Grey" },
     },
     -- UI options
     winopts = {

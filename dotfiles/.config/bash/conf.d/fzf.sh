@@ -11,14 +11,16 @@
 # 命令行优先级高于 FZF_DEFAULT_OPTS，两边不一致时以调用点为准，反而会跑偏。
 # 主题的十六进制值取自 theme/everforest_dark_medium.sh，改色只改那一处。
 # 配色角色映射沿用上游 colors/everforest.vim 的 g:fzf_colors：
-#   hl=Green、hl+/info=Aqua、border/header=Grey(grey1)、prompt=Orange、
-#   pointer=Blue、marker/spinner=Yellow；上游未定义的 gutter/query/scrollbar/
-#   separator 取 bg / fg / Grey(grey1)（fzf-lua 的 scrollbar/separator 也继承
-#   FzfLuaBorder → Grey，保证两边一致）。
+#   hl=Green、hl+=Aqua、info=Grey(grey1)（上游为 Aqua）、border/header=Grey(grey1)、
+#   prompt=Purple（上游为 Orange）、
+#   pointer=Green（上游为 Blue，这里改用与匹配高亮同色）、marker/spinner=Yellow；
+#   上游未定义的 gutter/query/scrollbar/separator 取 bg / fg / Grey(grey1)
+#   （fzf-lua 的 scrollbar/separator 也继承 FzfLuaBorder → Grey，保证两边一致）。
 #
-# 选中行反色：fg+、hl+ 带 reverse 属性，bg+ 取终端背景色 bg0；
-# 显示为 fg 色浅底 + bg0 深字，匹配字符反色成 Aqua 底，与 yazi 的
-# indicator.reversed 同一观感。
+# 选中行按 everforest palette.md 的 Selection and Hover 规则（20% accent 叠 80% bg0）：
+# 取 green accent（palette.md 中 statusline1 = Menu Selection Background），
+# 0.2 * #a7c080 + 0.8 * #2d353b = #455149，与 yazi 的 hover_bg.green 同一值；
+# fg+ 保持 fg、hl+ 保持 Aqua，不带属性。
 #
 # FZF_DEFAULT_OPTS 由 fzf 自己继承：从 shell 启动的每个 fzf 都拿到这一份设置
 # （bash 集成的 Ctrl+T / Alt+C、functions/zmx-select.sh，以及 yazi、nvim 里
@@ -30,19 +32,19 @@ __bash_fzf_opts() {
         '--info=inline-right' \
         '--ansi' \
         '--border=none' \
-        "--color=bg+:#$EVERFOREST_BG" \
+        "--color=bg+:#455149" \
         "--color=bg:#$EVERFOREST_BG" \
         "--color=border:#$EVERFOREST_COMMENT" \
         "--color=fg:#$EVERFOREST_FG" \
-        "--color=fg+:#$EVERFOREST_FG:reverse" \
+        "--color=fg+:#$EVERFOREST_FG" \
         "--color=gutter:#$EVERFOREST_BG" \
         "--color=header:#$EVERFOREST_COMMENT" \
-        "--color=hl+:#$EVERFOREST_AQUA:reverse" \
+        "--color=hl+:#$EVERFOREST_AQUA" \
         "--color=hl:#$EVERFOREST_GREEN" \
-        "--color=info:#$EVERFOREST_AQUA" \
+        "--color=info:#$EVERFOREST_COMMENT" \
         "--color=marker:#$EVERFOREST_YELLOW" \
-        "--color=pointer:#$EVERFOREST_BLUE" \
-        "--color=prompt:#$EVERFOREST_ORANGE" \
+        "--color=pointer:#$EVERFOREST_GREEN" \
+        "--color=prompt:#$EVERFOREST_PURPLE" \
         "--color=query:#$EVERFOREST_FG:regular" \
         "--color=scrollbar:#$EVERFOREST_COMMENT" \
         "--color=separator:#$EVERFOREST_COMMENT" \
