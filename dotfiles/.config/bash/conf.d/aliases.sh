@@ -51,6 +51,7 @@ function a { aria2c -c "$@"; }
 
 # ─── App Shortcuts ───
 function n { nvim "$@"; }
+function lg { lazygit "$@"; }
 function j { jjui "$@"; }
 function mc { cd ~/.config/mise "$@"; }
 function mr { __bash_mise_refresh "$@"; }
