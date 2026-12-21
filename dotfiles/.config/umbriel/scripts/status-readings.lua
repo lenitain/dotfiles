@@ -337,10 +337,15 @@ for _, output in ipairs(outputs) do
         if bus then
             -- 跳过 ddcutil 的开场检查和能力缓存：总线号是我们自己给的，
             -- 显示器在不在、支不支持这些它查了也没用。
+            --
+            -- 固定协议等待倍率并关掉动态 sleep：动态算法按重试历史会把
+            -- 倍数推到 2.0（两次 50ms 等待变成 200ms）。这台 AOC 实测
+            -- 0.10 每次只试一次、约 26ms；再低的倍率会偶发连续重试。
+            -- 面板同步等结果，不套 timeout。
             probes[#probes + 1] = probe("brightness:" .. output.name, {
-                "timeout", "1",
                 "ddcutil", "getvcp", "10", "--bus", tostring(bus),
                 "--skip-ddc-checks", "--disable-capabilities-cache",
+                "--disable-dynamic-sleep", "--sleep-multiplier", "0.10",
             })
         end
     end
