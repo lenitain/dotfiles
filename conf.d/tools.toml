@@ -32,7 +32,6 @@ zmx = "latest"                  # github:neurosnap/zmx
 "github:qu8n/mddog" = "latest"
 "github:lenitain/polkit-agentd" = "latest"
 "github:programmersd21/lazyframe" = "latest"
-"github:aduverger/lumiere" = "latest"
 
 # ── ③ 语言生态工具：跟包管理器走 ─────────────────────────────────
 "npm:typescript" = "latest"
