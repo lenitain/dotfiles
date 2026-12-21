@@ -2,7 +2,7 @@
 #
 # 模式里的刷新率带小数（60.049 / 74.968）一样认。
 # 输出名 / 模式 / 缩放 / 位置随机器而变，值在 local/machine.toml。
-# vrr / tearing / bit_depth 对所有输出统一开启，硬件不支持时由 umbriel 自行回退。
+# tearing / bit_depth 对所有输出统一开启，硬件不支持时由 umbriel 自行回退。
 # 标了 internal 的那台是内屏：合盖时从桌面布局里摘掉（物理面板随之熄灭），
 # 开盖时放回并恢复这里写的模式 / 缩放 / 位置。台式机没有内屏，整段不写。
 
@@ -18,7 +18,6 @@
 mode = "{{ out.mode }}"
 scale = {{ out.scale }}
 position = [{{ out.position[0] }}, {{ out.position[1] }}]
-vrr = "always"
 tearing = true
 bit_depth = 10
 {% endfor -%}
