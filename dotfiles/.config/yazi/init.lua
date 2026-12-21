@@ -1,3 +1,27 @@
+-- 悬停行：前景色保持文件类型色，底色改为该前景色以 20% 叠在 #2d353b 上的
+-- 混合色（用 color-blend <前景> #2d353b 预先算好），取代原来的反色高亮。
+local hover_bg = {
+	cyan    = "#3e514c", -- #83c092
+	yellow  = "#505049", -- #dbbc7f
+	magenta = "#4f4954", -- #d699b6
+	green   = "#455149", -- #a7c080
+	gray    = "#4e5251", -- #d3c6aa
+	blue    = "#3d5053", -- #7fbbb3
+	reset   = "#4e5251", -- 终端默认前景 #d3c6aa
+}
+
+local entity_style = Entity.style
+function Entity:style()
+	local s = entity_style(self)
+	if not self._file.is_hovered then
+		return s
+	end
+
+	local fg = s:raw().fg
+	local bg = hover_bg[type(fg) == "string" and fg:lower() or "reset"]
+	return bg and s:bg(bg) or s
+end
+
 -- 状态栏右侧去掉百分比：默认 RIGHT 侧 id=5 的 percent 组件
 Status:children_remove(5, Status.RIGHT)
 
