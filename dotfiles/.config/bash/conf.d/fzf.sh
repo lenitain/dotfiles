@@ -11,7 +11,7 @@
 # 命令行优先级高于 FZF_DEFAULT_OPTS，两边不一致时以调用点为准，反而会跑偏。
 # 主题的十六进制值取自 theme/everforest_dark_medium.sh，改色只改那一处。
 # 配色角色映射沿用上游 colors/everforest.vim 的 g:fzf_colors：
-#   hl=Green、hl+=Aqua、info=Grey(grey1)（上游为 Aqua）、border/header=Grey(grey1)、
+#   hl/hl+=Green、info=Grey(grey1)（上游为 Aqua）、border/header=Grey(grey1)、
 #   prompt=Purple（上游为 Orange）、
 #   pointer=Green（上游为 Blue，这里改用与匹配高亮同色）、marker/spinner=Yellow；
 #   上游未定义的 gutter/query/scrollbar/separator 取 bg / fg / Grey(grey1)
@@ -20,7 +20,7 @@
 # 选中行按 everforest palette.md 的 Selection and Hover 规则（20% accent 叠 80% bg0）：
 # 取 green accent（palette.md 中 statusline1 = Menu Selection Background），
 # 0.2 * #a7c080 + 0.8 * #2d353b = #455149，与 yazi 的 hover_bg.green 同一值；
-# fg+ 保持 fg、hl+ 保持 Aqua，不带属性。
+# fg+ 保持 fg、hl+ 与 hl 同为 Green，不带属性。
 #
 # FZF_DEFAULT_OPTS 由 fzf 自己继承：从 shell 启动的每个 fzf 都拿到这一份设置
 # （bash 集成的 Ctrl+T / Alt+C、functions/zmx-select.sh，以及 yazi、nvim 里
@@ -39,7 +39,7 @@ __bash_fzf_opts() {
         "--color=fg+:#$EVERFOREST_FG" \
         "--color=gutter:#$EVERFOREST_BG" \
         "--color=header:#$EVERFOREST_COMMENT" \
-        "--color=hl+:#$EVERFOREST_AQUA" \
+        "--color=hl+:#$EVERFOREST_GREEN" \
         "--color=hl:#$EVERFOREST_GREEN" \
         "--color=info:#$EVERFOREST_COMMENT" \
         "--color=marker:#$EVERFOREST_YELLOW" \
