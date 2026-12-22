@@ -107,6 +107,14 @@ return {
           -- BlinkCmpDocCursorLine 是文档弹窗（NormalFloat，底色 bg2）里的当前行，
           -- 与 PmenuSel 同一合成色。
           hl.BlinkCmpDocCursorLine = { bg = "#526057" }
+          -- ===== D. diff 行内改动（hunk.nvim）=====
+          -- hunk.nvim 用 Neovim 原生 diffthis 渲染（lua/hunk/ui/file.lua:20），行内改动块走
+          -- DiffText；diffopt 带 inline:char 时新增文字走 DiffTextAdd（默认 link 到 DiffText）。
+          -- 上游 DiffText = bg0 字 on blue 底：深色字挖在 #7fbbb3 亮青块里，是反色块。
+          -- 改为与 Selection/Hover 同样的 alpha 叠加，但不透明度更高（20% → 35%）：
+          -- blue #7fbbb3 35% 叠在 DiffChange 行底色 bg_blue #3a515d 上 = #52767b，
+          -- 不设 fg，保留语法前景色。
+          hl.DiffText = { bg = "#52767b" }
         end,
       }
       -- 终端 16 色：上游 colors/everforest.vim:537-568 在 dark 下把 0–7 与 8–15
