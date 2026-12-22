@@ -14,7 +14,7 @@ flyline set-style \
     inline-suggestion="#$EVERFOREST_COMMENT" \
     env-var="#$EVERFOREST_PURPLE" \
     bash-reserved="#$EVERFOREST_PURPLE" \
-    selected-text="reverse" \
+    selected-text="on #$EVERFOREST_SELECTION" \
     matching-char="bold underline #$EVERFOREST_GREEN" \
     opening-and-closing-pair="bold underline #$EVERFOREST_GREEN" \
     secondary-text="#$EVERFOREST_COMMENT"

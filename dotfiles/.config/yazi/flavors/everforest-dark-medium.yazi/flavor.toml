@@ -38,8 +38,9 @@ padding = { open = "▐", close = "▌" }
 # : Tabs {{{
 
 [tabs]
-active   = { fg = "#2d353b", bg = "#7fbbb3", bold = true }
-inactive = { fg = "#7fbbb3", bg = "#343f44" }
+# 活动 tab：green #a7c080 20% 叠 tab 底色 bg1 #343f44 = #4b5950，文字统一 fg
+active   = { fg = "#d3c6aa", bg = "#4b5950", bold = true }
+inactive = { fg = "#d3c6aa", bg = "#343f44" }
 
 # : }}}
 
@@ -87,7 +88,8 @@ progress_error  = { fg = "#dbbc7f", bg = "#e67e80" }
 
 [pick]
 border   = { fg = "#7fbbb3" }
-active   = { fg = "#d699b6", bold = true }
+# 悬停/选中行按 palette.md 的 Selection and Hover：green 20% 叠 bg0 #2d353b = #455149，前景保持原色
+active   = { bg = "#455149", bold = true }
 inactive = {}
 
 # : }}}
@@ -99,7 +101,8 @@ inactive = {}
 border   = { fg = "#7fbbb3" }
 title    = {}
 value    = {}
-selected = { reversed = true }
+# 文本选区：green 20% 叠 bg0 = #455149，前景保持原色（不再反色）
+selected = { bg = "#455149" }
 
 # : }}}
 
@@ -108,6 +111,8 @@ selected = { reversed = true }
 
 [cmp]
 border = { fg = "#7fbbb3" }
+# 当前补全项：green 20% 叠 bg0 = #455149，前景保持原色（不再反色）
+active = { bg = "#455149" }
 
 # : }}}
 
@@ -117,7 +122,8 @@ border = { fg = "#7fbbb3" }
 [tasks]
 border  = { fg = "#7fbbb3" }
 title   = {}
-hovered = { fg = "#d699b6", bold = true }
+# 悬停行：green 20% 叠 bg0 = #455149，前景保持原色
+hovered = { bg = "#455149", bold = true }
 
 # : }}}
 
@@ -140,7 +146,8 @@ separator_style = { fg = "#4f585e" }
 [help]
 on      = { fg = "#83c092" }
 run     = { fg = "#d699b6" }
-hovered = { reversed = true, bold = true }
+# 悬停行：green 20% 叠 bg0 = #455149，前景保持原色（不再反色）
+hovered = { bg = "#455149", bold = true }
 footer  = { fg = "#343f44", bg = "#d3c6aa" }
 
 # : }}}
@@ -152,7 +159,19 @@ footer  = { fg = "#343f44", bg = "#d3c6aa" }
 border   = { fg = "#7fbbb3" }
 title    = { fg = "#7fbbb3" }
 tbl_col  = { fg = "#7fbbb3" }
-tbl_cell = { fg = "#2d353b", bg = "#dbbc7f" }
+# 选中单元格：yellow #dbbc7f 20% 叠 bg0 #2d353b = #505049，前景保持单元格原色
+tbl_cell = { bg = "#505049" }
+
+# : }}}
+
+
+# : Confirm {{{
+
+[confirm]
+border  = { fg = "#7fbbb3" }
+title   = { fg = "#7fbbb3" }
+# 当前选中按钮：green 20% 叠 bg0 = #455149，前景保持原色（不再反色）
+btn_yes = { bg = "#455149" }
 
 # : }}}
 

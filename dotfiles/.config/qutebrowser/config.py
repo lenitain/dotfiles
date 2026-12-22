@@ -238,6 +238,10 @@ statusline1 = "#A7C080"
 statusline2 = "#D3C6AA"
 statusline3 = "#E67E80"
 
+# Selection and Hover（upstream palette.md）：green #A7C080 20% 叠在所在底色上，前景保持原色。
+# 标签与补全列表的底色都是 bg1 #343F44：green 20% 叠 bg1 = #4B5950
+selection_bg = "#4B5950"
+
 # 状态栏
 c.colors.statusbar.normal.bg = bg0
 c.colors.statusbar.normal.fg = fg
@@ -262,17 +266,17 @@ c.colors.tabs.odd.bg = bg1
 c.colors.tabs.odd.fg = fg
 c.colors.tabs.even.bg = bg1
 c.colors.tabs.even.fg = fg
-c.colors.tabs.selected.odd.bg = bg2
+c.colors.tabs.selected.odd.bg = selection_bg
 c.colors.tabs.selected.odd.fg = fg
-c.colors.tabs.selected.even.bg = bg2
+c.colors.tabs.selected.even.bg = selection_bg
 c.colors.tabs.selected.even.fg = fg
 c.colors.tabs.pinned.odd.bg = bg1
 c.colors.tabs.pinned.odd.fg = fg
 c.colors.tabs.pinned.even.bg = bg1
 c.colors.tabs.pinned.even.fg = fg
-c.colors.tabs.pinned.selected.odd.bg = bg2
+c.colors.tabs.pinned.selected.odd.bg = selection_bg
 c.colors.tabs.pinned.selected.odd.fg = fg
-c.colors.tabs.pinned.selected.even.bg = bg2
+c.colors.tabs.pinned.selected.even.bg = selection_bg
 c.colors.tabs.pinned.selected.even.fg = fg
 
 # 下载栏
@@ -305,10 +309,11 @@ c.colors.completion.category.bg = bg0
 c.colors.completion.category.fg = fg
 c.colors.completion.category.border.top = bg0
 c.colors.completion.category.border.bottom = bg0
-c.colors.completion.item.selected.bg = bg2
+# 选中补全项：green 20% 叠补全列表底色 bg1 = #4B5950，前景保持 fg
+c.colors.completion.item.selected.bg = selection_bg
 c.colors.completion.item.selected.fg = fg
-c.colors.completion.item.selected.border.top = bg2
-c.colors.completion.item.selected.border.bottom = bg2
+c.colors.completion.item.selected.border.top = selection_bg
+c.colors.completion.item.selected.border.bottom = selection_bg
 # 匹配字符在选中项与未选中项都用 green，避免落回 qutebrowser 默认红色 #ff4444
 c.colors.completion.item.selected.match.fg = green
 c.colors.completion.match.fg = green

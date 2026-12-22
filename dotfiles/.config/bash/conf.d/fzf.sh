@@ -32,7 +32,7 @@ __bash_fzf_opts() {
         '--info=inline-right' \
         '--ansi' \
         '--border=none' \
-        "--color=bg+:#455149" \
+        "--color=bg+:#$EVERFOREST_SELECTION" \
         "--color=bg:#$EVERFOREST_BG" \
         "--color=border:#$EVERFOREST_COMMENT" \
         "--color=fg:#$EVERFOREST_FG" \

@@ -22,12 +22,14 @@
 # jj 自身的 VCS 颜色（diff * / bookmark / change_id / commit_id / conflict）会在主题
 # 之后叠加，统一在 config.toml 的 [ui.colors] 用上游 hex 钉死，避免依赖终端 ANSI
 # 调色板；details 与 annotation 用到的 added、deleted 等别名由 jjui 从 "diff *"
-# 自动派生，本文件只补它们的选中态。
+# 自动派生，不另设前景色，选中行只在原色上叠 20% accent 底色。
 #
-# 选中样式：
-#   - 列表 / 菜单 / 弹窗沿用本机 fzf、fuzzel、yazi 的约定：反色（fg 作底、bg2 作字）
-#   - revisions / oplog / evolog 当前行保留 jj 的彩色着色段，用 bg2 作底保持对比度
-#   - annotation 选区用上游 Visual 的 bg_visual
+# 选中 / 悬停样式按上游 palette.md 的 Selection and Hover 规则：
+#   20% accent 叠在所在底色上，前景保持各角色原色（不再反色）。
+#   - 底色 bg0 的区域（revisions / oplog / evolog / annotation / details）：
+#     green #A7C080 20% 叠 bg0 #2D353B = #455149
+#   - 底色 bg2 的弹窗（confirmation / choose / picker / revset completion / git / bookmarks / status overlay）：
+#     green #A7C080 20% 叠 bg2 #3D484D = #526057
 #   - 弹窗背景统一 bg2（Pmenu / Float），边框 grey1，说明文字 grey2（PmenuExtra）
 
 [colors]
@@ -40,22 +42,9 @@
 "matched" = { fg = "#A7C080", bold = true }
 "success" = { fg = "#A7C080" }
 "error" = { fg = "#E67E80" }
-":selected" = { fg = "#3D484D", bg = "#D3C6AA" }
-
-# 反色选中行上的各角色
-"text:selected" = { fg = "#3D484D" }
-"dimmed:selected" = { fg = "#475258" }
-"title:selected" = { fg = "#232A2E", bold = true }
-"shortcut:selected" = { fg = "#343F44", bold = true }
-"matched:selected" = { fg = "#2D353B", bg = "#A7C080", bold = true }
-"success:selected" = { fg = "#2D353B", bg = "#A7C080", bold = true }
-"error:selected" = { fg = "#2D353B", bg = "#E67E80", bold = true }
-"conflict:selected" = { fg = "#2D353B", bg = "#E67E80", bold = true }
-"added:selected" = { fg = "#3D484D" }
-"deleted:selected" = { fg = "#3D484D" }
-"modified:selected" = { fg = "#3D484D" }
-"renamed:selected" = { fg = "#3D484D" }
-"copied:selected" = { fg = "#3D484D" }
+# 兜底选中底色（bg2 弹窗 / status overlay）：green 20% 叠 bg2 #3D484D = #526057。
+# 只设 bg，不设 fg，选中行各角色沿用原本前景色。
+":selected" = { bg = "#526057" }
 
 # ── 操作标记 ────────────────────────────────────────────────────────
 "source_marker" = { fg = "#2D353B", bg = "#83C092", bold = true }
@@ -87,20 +76,19 @@
 # ── 主列表（revisions / oplog / evolog）─────────────────────────────
 # revisions 不设基底背景：未选中行沿用终端背景 bg0（foot 同为 everforest），
 # 避免 revisions text/dimmed 的 bg 渗入书签输入等行内操作，在选中行上盖出色块。
-"revisions:selected" = { fg = "#D3C6AA", bg = "#3D484D" }
-"revisions matched" = { reverse = true, underline = false }
-"revisions details:selected" = { fg = "#3D484D", bg = "#D3C6AA" }
-"revisions details matched" = { fg = "#A7C080", bold = true, reverse = false }
+# 选中行：green 20% 叠 bg0 #2D353B = #455149，前景保持各角色原色（matched 同为 green）
+"revisions:selected" = { bg = "#455149" }
+"revisions details:selected" = { bg = "#455149" }
 
 "oplog" = { bg = "#2D353B" }
-"oplog:selected" = { fg = "#D3C6AA", bg = "#3D484D" }
-"oplog matched" = { reverse = true, underline = false }
+"oplog:selected" = { bg = "#455149" }
 
-"evolog:selected" = { fg = "#D3C6AA", bg = "#3D484D" }
+"evolog:selected" = { bg = "#455149" }
 
 # ── Annotation（行内审阅 / 评论）────────────────────────────────────
 "annotation" = { bg = "#2D353B" }
-"annotation:selected" = { fg = "#D3C6AA", bg = "#543A48" }
+# 选中行：green 20% 叠 bg0 = #455149，前景保持原色
+"annotation:selected" = { bg = "#455149" }
 
 # ── Preview / Diff ─────────────────────────────────────────────────
 "preview" = { bg = "#2D353B" }
@@ -113,20 +101,21 @@
 
 "confirmation" = { bg = "#3D484D" }
 "confirmation text" = { fg = "#DBBC7F", bold = true }
-"confirmation:selected" = { fg = "#3D484D", bg = "#D3C6AA", bold = true }
+# 确认框选中项：green 20% 叠弹窗底色 bg2 #3D484D = #526057，前景保持原色
+"confirmation:selected" = { bg = "#526057", bold = true }
 "confirmation dimmed" = { fg = "#9DA9A0" }
 # details / describe 的确认框以 revisions 为 scope，annotation 退出确认框以
 # annotation 为 scope；不覆盖的话会继承主界面的 bg2/bg0，且选中项会被
 # revisions:selected、annotation:selected 抢先覆盖。
 "revisions confirmation" = { bg = "#3D484D" }
-"revisions confirmation:selected" = { fg = "#3D484D", bg = "#D3C6AA", bold = true }
+"revisions confirmation:selected" = { bg = "#526057", bold = true }
 "annotation confirmation" = { bg = "#3D484D" }
-"annotation confirmation:selected" = { fg = "#3D484D", bg = "#D3C6AA", bold = true }
+"annotation confirmation:selected" = { bg = "#526057", bold = true }
 
 "undo" = { bg = "#3D484D" }
-"undo confirmation:selected" = { fg = "#3D484D", bg = "#D3C6AA", bold = true }
+"undo confirmation:selected" = { bg = "#526057", bold = true }
 "redo" = { bg = "#3D484D" }
-"redo confirmation:selected" = { fg = "#3D484D", bg = "#D3C6AA", bold = true }
+"redo confirmation:selected" = { bg = "#526057", bold = true }
 
 "choose" = { bg = "#3D484D" }
 "choose input" = { fg = "#D3C6AA" }
@@ -142,7 +131,6 @@
 
 "bookmarks" = { bg = "#3D484D" }
 "bookmarks dimmed" = { fg = "#9DA9A0" }
-"bookmarks bookmark:selected" = { fg = "#2D353B", bg = "#D699B6", bold = true }
-"bookmarks deleted:selected" = { fg = "#2D353B", bg = "#E67E80", bold = true }
+# 选中行不单独覆盖：沿用 :selected 的 bg（green 20% 叠 bg2）与 bookmark/deleted 原前景色
 
 "flash" = { bg = "#3D484D" }

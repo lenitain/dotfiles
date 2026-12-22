@@ -16,10 +16,11 @@ theme[title]="#d3c6aa"
 theme[hi_fg]="#e67e80"
 
 # Background color of selected items
-theme[selected_bg]="#3d484d"
+# 选中项按 everforest palette.md 的 Selection and Hover：green #a7c080 20% 叠 main_bg #2d353b = #455149
+theme[selected_bg]="#455149"
 
-# Foreground color of selected items
-theme[selected_fg]="#dbbc7f"
+# Foreground color of selected items（前景保持 main_fg，不做反色）
+theme[selected_fg]="#d3c6aa"
 
 # Color of inactive/disabled text
 theme[inactive_fg]="#859289"

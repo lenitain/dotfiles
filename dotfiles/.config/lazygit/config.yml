@@ -18,15 +18,15 @@ gui:
     optionsTextColor:
       - "#7fbbb3"
 
-    # 选中行：整行抬亮一档 + 加粗，不改前景色。
-    # 面板底色是 bg0，聚焦选中行用 bg2（#3d484d），失焦时退到 bg1（#343f44）。
+    # 选中行按 everforest palette.md 的 Selection and Hover：green #a7c080 20% 叠 bg0 #2d353b = #455149。
+    # 前景保持原色、只加粗，不做反色；失焦面板里的选中行同样不改变底色。
     selectedLineFgColor:
       - "bold"
     selectedLineBgColor:
-      - "#3d484d"
-    # 失焦面板里的选中行：再弱一档，用 bg1
+      - "#455149"
+    # 失焦时选中行不再叠高亮，保持面板底色 bg0
     inactiveViewSelectedLineBgColor:
-      - "#343f44"
+      - "#2d353b"
 
     # 已 cherry-pick 的提交
     cherryPickedCommitFgColor:

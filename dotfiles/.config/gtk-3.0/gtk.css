@@ -62,10 +62,15 @@
 @define-color success_bg_color #425047;
 @define-color success_fg_color #d3c6aa;
 
+/* Selection：palette.md 的 Selection and Hover —— green 20% 叠 bg0 #2d353b = #455149，
+ * 前景保持 window_fg_color；accent_* 仍给按钮/开关等强调色，不参与选中 */
+@define-color theme_selected_bg_color #455149;
+@define-color theme_selected_fg_color #d3c6aa;
+
 /* Backdrop/unfocused states */
 @define-color theme_unfocused_fg_color @window_fg_color;
 @define-color theme_unfocused_text_color @view_fg_color;
 @define-color theme_unfocused_bg_color @window_bg_color;
 @define-color theme_unfocused_base_color @window_bg_color;
-@define-color theme_unfocused_selected_bg_color @accent_bg_color;
-@define-color theme_unfocused_selected_fg_color @accent_fg_color;
+@define-color theme_unfocused_selected_bg_color #455149;
+@define-color theme_unfocused_selected_fg_color #d3c6aa;

@@ -2,7 +2,7 @@
 dark = "everforest-dark-medium"
 
 [indicator]
-# 悬停底色由 init.lua 按文件前景色取 color-blend 混合值，这里只保留加粗
+# 悬停底色由 init.lua 统一设为 green 20% 叠 bg0（#455149），这里只保留加粗
 parent  = { bold = true }
 current = { bold = true }
 preview = { bold = true }
