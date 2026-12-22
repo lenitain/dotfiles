@@ -1,5 +1,52 @@
-[flavor]
-dark = "everforest-dark-medium"
+# vim:fileencoding=utf-8:foldmethod=marker
+#
+# Everforest Dark Medium —— yazi 主题（全部颜色都在本文件，不再使用 flavor）
+#
+# 配色取自上游 sainnhe/everforest（dark + medium）：
+#   bg_dim #232A2E  bg0 #2D353B  bg1 #343F44  bg2 #3D484D  bg3 #475258  bg4 #4F585E
+#   bg5 #56635F    bg_visual #543A48  bg_red #514045  bg_yellow #4D4C43
+#   bg_green #425047  bg_blue #3A515D  bg_purple #4A444E
+#   fg #D3C6AA  grey0 #7A8478  grey1 #859289  grey2 #9DA9A0
+#   red #E67E80  orange #E69875  yellow #DBBC7F  green #A7C080
+#   aqua #83C092  blue #7FBBB3  purple #D699B6
+#
+# 选中 / 悬停底色按上游 palette.md 的 Selection and Hover 规则：
+#   20% green accent #A7C080 叠在所在底色上，前景保持原色。
+#   bg0 #2D353B → #455149；bg1 #343F44 → #4B5950。
+#   管理器条目的悬停底色由 init.lua 的 Entity:style() 统一画 #455149，
+#   这里 [indicator] 只负责加粗。
+#
+# 文件颜色沿用 GNU ls 的分类（ANSI 色名跟随终端调色板），不加粗；
+# 加粗留给光标所在条目。
+
+# : Manager {{{
+
+[mgr]
+cwd = { fg = "#83c092" }
+
+# Find
+find_keyword  = { fg = "#dbbc7f", bold = true, italic = true, underline = true }
+find_position = { fg = "#d699b6", bg = "reset", bold = true, italic = true }
+
+# Marker
+marker_copied   = { fg = "#a7c080", bg = "#a7c080" }
+marker_cut      = { fg = "#e67e80", bg = "#e67e80" }
+marker_marked   = { fg = "#83c092", bg = "#83c092" }
+marker_selected = { fg = "#dbbc7f", bg = "#dbbc7f" }
+
+# Count
+count_copied   = { fg = "#2d353b", bg = "#a7c080" }
+count_cut      = { fg = "#2d353b", bg = "#e67e80" }
+count_selected = { fg = "#2d353b", bg = "#dbbc7f" }
+
+# Border
+border_symbol = "│"
+border_style  = { fg = "#4f585e" }
+
+# : }}}
+
+
+# : Indicator {{{
 
 [indicator]
 # 悬停底色由 init.lua 统一设为 green 20% 叠 bg0（#455149），这里只保留加粗
@@ -7,6 +54,162 @@ parent  = { bold = true }
 current = { bold = true }
 preview = { bold = true }
 padding = { open = "", close = "" }
+
+# : }}}
+
+
+# : Tabs {{{
+
+[tabs]
+# 活动 tab：green #a7c080 20% 叠 tab 底色 bg1 #343f44 = #4b5950，文字统一 fg
+active   = { fg = "#d3c6aa", bg = "#4b5950", bold = true }
+inactive = { fg = "#d3c6aa", bg = "#343f44" }
+
+# : }}}
+
+
+# : Mode {{{
+
+[mode]
+
+normal_main = { fg = "#2d353b", bg = "#7fbbb3", bold = true }
+normal_alt  = { fg = "#7fbbb3", bg = "#343f44" }
+
+# Select mode
+select_main = { fg = "#2d353b", bg = "#e67e80", bold = true }
+select_alt  = { fg = "#e67e80", bg = "#343f44" }
+
+# Unset mode
+unset_main = { fg = "#2d353b", bg = "#e67e80", bold = true }
+unset_alt  = { fg = "#e67e80", bg = "#343f44" }
+
+# : }}}
+
+
+# : Status bar {{{
+
+[status]
+# Separators
+sep_left  = { open = "█", close = "" }
+sep_right = { open = "", close = "█" }
+# Permissions
+perm_sep   = { fg = "#4f585e" }
+perm_type  = { fg = "#a7c080" }
+perm_read  = { fg = "#dbbc7f" }
+perm_write = { fg = "#e67e80" }
+perm_exec  = { fg = "#83c092" }
+
+# Progress
+progress_label  = { fg = "#d3c6aa", bold = true }
+progress_normal = { fg = "#a7c080", bg = "#4f585e" }
+progress_error  = { fg = "#dbbc7f", bg = "#e67e80" }
+
+# : }}}
+
+
+# : Pick {{{
+
+[pick]
+border   = { fg = "#7fbbb3" }
+# 悬停/选中行按 palette.md 的 Selection and Hover：green 20% 叠 bg0 #2d353b = #455149，前景保持原色
+active   = { bg = "#455149", bold = true }
+inactive = {}
+
+# : }}}
+
+
+# : Input {{{
+
+[input]
+border   = { fg = "#7fbbb3" }
+title    = {}
+value    = {}
+# 文本选区：green 20% 叠 bg0 = #455149，前景保持原色（不再反色）
+selected = { bg = "#455149" }
+
+# : }}}
+
+
+# : Completion {{{
+
+[cmp]
+border = { fg = "#7fbbb3" }
+# 当前补全项：green 20% 叠 bg0 = #455149，前景保持原色（不再反色）
+active = { bg = "#455149" }
+
+# : }}}
+
+
+# : Tasks {{{
+
+[tasks]
+border  = { fg = "#7fbbb3" }
+title   = {}
+# 悬停行：green 20% 叠 bg0 = #455149，前景保持原色
+hovered = { bg = "#455149", bold = true }
+
+# : }}}
+
+
+# : Which {{{
+
+[which]
+mask            = { bg = "#343f44" }
+cand            = { fg = "#83c092" }
+rest            = { fg = "#859289" }
+desc            = { fg = "#d699b6" }
+separator       = "  "
+separator_style = { fg = "#4f585e" }
+
+# : }}}
+
+
+# : Help {{{
+
+[help]
+on      = { fg = "#83c092" }
+run     = { fg = "#d699b6" }
+# 悬停行：green 20% 叠 bg0 = #455149，前景保持原色（不再反色）
+hovered = { bg = "#455149", bold = true }
+footer  = { fg = "#343f44", bg = "#d3c6aa" }
+
+# : }}}
+
+
+# : Spotter {{{
+
+[spot]
+border   = { fg = "#7fbbb3" }
+title    = { fg = "#7fbbb3" }
+tbl_col  = { fg = "#7fbbb3" }
+# 选中单元格：green #a7c080 20% 叠 bg0 #2d353b = #455149，前景保持单元格原色
+tbl_cell = { bg = "#455149" }
+
+# : }}}
+
+
+# : Confirm {{{
+
+[confirm]
+border  = { fg = "#7fbbb3" }
+title   = { fg = "#7fbbb3" }
+# 当前选中按钮：green 20% 叠 bg0 = #455149，前景保持原色（不再反色）
+btn_yes = { bg = "#455149" }
+
+# : }}}
+
+
+# : Notification {{{
+
+[notify]
+title_info  = { fg = "#a7c080" }
+title_warn  = { fg = "#dbbc7f" }
+title_error = { fg = "#e67e80" }
+
+# : }}}
+
+
+# : File-specific styles {{{
 
 # File colors follow GNU ls's categories, without bold; bold is reserved
 # for the entry under the cursor. First matching rule wins.
@@ -31,4 +234,42 @@ rules = [
 
 	# Regular files fall back to the terminal default
 	{ url = "*" },
+]
+
+# : }}}
+
+
+[icon]
+
+dirs = [
+	{ name = ".config", text = "", fg = "#d699b6" },
+	{ name = ".git", text = "", fg = "#7fbbb3" },
+	{ name = ".github", text = "", fg = "#7fbbb3" },
+	{ name = ".npm", text = "", fg = "#7fbbb3" },
+	{ name = "Desktop", text = "", fg = "#7fbbb3" },
+	{ name = "Development", text = "", fg = "#7fbbb3" },
+	{ name = "Documents", text = "", fg = "#7fbbb3" },
+	{ name = "Downloads", text = "", fg = "#7fbbb3" },
+	{ name = "Library", text = "", fg = "#7fbbb3" },
+	{ name = "Movies", text = "", fg = "#7fbbb3" },
+	{ name = "Music", text = "", fg = "#7fbbb3" },
+	{ name = "Pictures", text = "", fg = "#7fbbb3" },
+	{ name = "Public", text = "", fg = "#7fbbb3" },
+	{ name = "Videos", text = "", fg = "#7fbbb3" },
+]
+conds = [
+	# Special files
+	{ if = "orphan", text = "", fg = "#d3c6aa" },
+	{ if = "link", text = "", fg = "#4f585e" },
+	{ if = "block", text = "", fg = "#dbbc7f" },
+	{ if = "char", text = "", fg = "#dbbc7f" },
+	{ if = "fifo", text = "", fg = "#dbbc7f" },
+	{ if = "sock", text = "", fg = "#dbbc7f" },
+	{ if = "sticky", text = "", fg = "#dbbc7f" },
+	{ if = "dummy", text = "", fg = "#e67e80" },
+
+	# Fallback
+	{ if = "dir", text = "", fg = "#7fbbb3" },
+	{ if = "exec", text = "", fg = "#a7c080" },
+	{ if = "!dir", text = "", fg = "#d3c6aa" },
 ]
