@@ -122,7 +122,7 @@ mise bootstrap plan          # 并排「当前 vs 期望」
 ```bash
 sudo pacman -Syu git mise
 git clone <repo> ~/.config/mise && cd ~/.config/mise
-cp local/machine.example.toml local/machine.toml   # 按本机改：内屏、显示器、GPU、模型服务
+cp local/machine.example.toml local/machine.toml   # 按本机改：内屏、显示器、GPU、ASR 设备
 mise trust
 mise bootstrap --yes
 ```
