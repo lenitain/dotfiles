@@ -238,9 +238,9 @@ statusline1 = "#A7C080"
 statusline2 = "#D3C6AA"
 statusline3 = "#E67E80"
 
-# Selection and Hover（upstream palette.md）：green #A7C080 20% 叠在所在底色上，前景保持原色。
-# 标签与补全列表的底色都是 bg1 #343F44：green 20% 叠 bg1 = #4B5950
-selection_bg = "#4B5950"
+# Selection and Hover（upstream palette.md）：green #A7C080 17% 叠在所在底色上，前景保持原色。
+# 标签与补全列表的底色都是 bg1 #343F44：green 17% 叠 bg1 = #48554E
+selection_bg = "#48554E"
 
 # 状态栏
 c.colors.statusbar.normal.bg = bg0
@@ -309,7 +309,7 @@ c.colors.completion.category.bg = bg0
 c.colors.completion.category.fg = fg
 c.colors.completion.category.border.top = bg0
 c.colors.completion.category.border.bottom = bg0
-# 选中补全项：green 20% 叠补全列表底色 bg1 = #4B5950，前景保持 fg
+# 选中补全项：green 17% 叠补全列表底色 bg1 = #48554E，前景保持 fg
 c.colors.completion.item.selected.bg = selection_bg
 c.colors.completion.item.selected.fg = fg
 c.colors.completion.item.selected.border.top = selection_bg

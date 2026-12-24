@@ -33,16 +33,16 @@ set highlight-active-color "#DBBC7F"
 # Completion dropdown
 set completion-bg "#3D484D"
 set completion-fg "#D3C6AA"
-# 选中项按 everforest palette.md 的 Selection and Hover：green 20% 叠 completion-bg #3D484D = #526057，
+# 选中项按 everforest palette.md 的 Selection and Hover：green 17% 叠 completion-bg #3D484D = #4F5C56，
 # 前景保持 completion-fg，不做反色
-set completion-highlight-bg "#526057"
+set completion-highlight-bg "#4F5C56"
 set completion-highlight-fg "#D3C6AA"
 
 # Index / TOC
 set index-bg "#2D353B"
 set index-fg "#D3C6AA"
-# 选中项同用 Selection and Hover：green 20% 叠 index-bg #2D353B = #455149，前景保持 #D3C6AA
-set index-active-bg "#455149"
+# 选中项同用 Selection and Hover：green 17% 叠 index-bg #2D353B = #424D47，前景保持 #D3C6AA
+set index-active-bg "#424D47"
 set index-active-fg "#D3C6AA"
 
 # Loading indicator

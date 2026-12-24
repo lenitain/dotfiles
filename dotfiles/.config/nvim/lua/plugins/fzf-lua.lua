@@ -30,11 +30,11 @@ return {
       true,
       bg = "-1",
       gutter = "-1",
-      -- 选中行按 everforest palette.md 的 Selection and Hover 规则（20% accent 叠 80% bg0）：
-      -- green accent 与 bg0 合成 #455149，与 shell 的 fzf、yazi 的 hover_bg.green 一致；
+      -- 选中行按 everforest palette.md 的 Selection and Hover 规则（17% accent 叠 83% bg0）：
+      -- green accent 与 bg0 合成 #424d47，与 shell 的 fzf、yazi 的 hover_bg.green 一致；
       -- fg+ 用 Normal 的 fg，hl+ 与 hl 同为 Green（选中不改变匹配高亮色）。
       ["fg+"] = { "fg", "Normal" },
-      ["bg+"] = "#455149",
+      ["bg+"] = "#424d47",
       ["hl+"] = { "fg", "Green" },
       -- 其余角色对齐 everforest 的 g:fzf_colors，避免 fzf-lua 默认映射落到 yellow/NonText；
       -- info 用 Grey(grey1)、prompt 用 Purple、pointer 用 Green（上游分别为 Aqua、Orange、Blue）

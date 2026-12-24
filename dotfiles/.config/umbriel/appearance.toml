@@ -75,11 +75,11 @@ outer = "#A7C080FF"
 [colors.tab_bar]
 # 取 everforest dark medium（上游 sainnhe/everforest）。
 # 未激活及各非聚焦状态共用 bg0 #2D353B，比桌面 backdrop 略亮；
-# 聚焦列的活动 tab 用 green #A7C080 20% 叠 bg0 = #455149。
+# 聚焦列的活动 tab 用 green #A7C080 17% 叠 bg0 = #424D47。
 # 无论激活与否，标题统一用 fg #D3C6AA。
 background = "#2D353BFF"
 text = "#D3C6AAFF"
-active = "#455149FF"
+active = "#424D47FF"
 active_text = "#D3C6AAFF"
 active_unfocused = "#2D353BFF"
 active_unfocused_text = "#D3C6AAFF"

@@ -1,6 +1,6 @@
--- 悬停行：前景色保持文件类型色，底色统一为 green #a7c080 20% 叠 bg0 #2d353b
--- = #455149，与 fzf、fuzzel、jjui 的选中行保持一致（不再按条目颜色分别混合）。
-local hover_bg = "#455149"
+-- 悬停行：前景色保持文件类型色，底色统一为 green #a7c080 17% 叠 bg0 #2d353b
+-- = #424d47，与 fzf、fuzzel、jjui 的选中行保持一致（不再按条目颜色分别混合）。
+local hover_bg = "#424d47"
 
 local entity_style = Entity.style
 function Entity:style()

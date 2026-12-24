@@ -11,9 +11,9 @@
 #   aqua #83C092  blue #7FBBB3  purple #D699B6
 #
 # 选中 / 悬停底色按上游 palette.md 的 Selection and Hover 规则：
-#   20% green accent #A7C080 叠在所在底色上，前景保持原色。
-#   bg0 #2D353B → #455149；bg1 #343F44 → #4B5950。
-#   管理器条目的悬停底色由 init.lua 的 Entity:style() 统一画 #455149，
+#   17% green accent #A7C080 叠在所在底色上，前景保持原色。
+#   bg0 #2D353B → #424D47；bg1 #343F44 → #48554E。
+#   管理器条目的悬停底色由 init.lua 的 Entity:style() 统一画 #424D47，
 #   这里 [indicator] 只负责加粗。
 #
 # 文件颜色沿用 GNU ls 的分类（ANSI 色名跟随终端调色板），不加粗；
@@ -49,7 +49,7 @@ border_style  = { fg = "#4f585e" }
 # : Indicator {{{
 
 [indicator]
-# 悬停底色由 init.lua 统一设为 green 20% 叠 bg0（#455149），这里只保留加粗
+# 悬停底色由 init.lua 统一设为 green 17% 叠 bg0（#424d47），这里只保留加粗
 parent  = { bold = true }
 current = { bold = true }
 preview = { bold = true }
@@ -61,8 +61,8 @@ padding = { open = "", close = "" }
 # : Tabs {{{
 
 [tabs]
-# 活动 tab：green #a7c080 20% 叠 tab 底色 bg1 #343f44 = #4b5950，文字统一 fg
-active   = { fg = "#d3c6aa", bg = "#4b5950", bold = true }
+# 活动 tab：green #a7c080 17% 叠 tab 底色 bg1 #343f44 = #48554e，文字统一 fg
+active   = { fg = "#d3c6aa", bg = "#48554e", bold = true }
 inactive = { fg = "#d3c6aa", bg = "#343f44" }
 
 # : }}}
@@ -111,8 +111,8 @@ progress_error  = { fg = "#dbbc7f", bg = "#e67e80" }
 
 [pick]
 border   = { fg = "#7fbbb3" }
-# 悬停/选中行按 palette.md 的 Selection and Hover：green 20% 叠 bg0 #2d353b = #455149，前景保持原色
-active   = { bg = "#455149", bold = true }
+# 悬停/选中行按 palette.md 的 Selection and Hover：green 17% 叠 bg0 #2d353b = #424d47，前景保持原色
+active   = { bg = "#424d47", bold = true }
 inactive = {}
 
 # : }}}
@@ -124,8 +124,8 @@ inactive = {}
 border   = { fg = "#7fbbb3" }
 title    = {}
 value    = {}
-# 文本选区：green 20% 叠 bg0 = #455149，前景保持原色（不再反色）
-selected = { bg = "#455149" }
+# 文本选区：green 17% 叠 bg0 = #424d47，前景保持原色（不再反色）
+selected = { bg = "#424d47" }
 
 # : }}}
 
@@ -134,8 +134,8 @@ selected = { bg = "#455149" }
 
 [cmp]
 border = { fg = "#7fbbb3" }
-# 当前补全项：green 20% 叠 bg0 = #455149，前景保持原色（不再反色）
-active = { bg = "#455149" }
+# 当前补全项：green 17% 叠 bg0 = #424d47，前景保持原色（不再反色）
+active = { bg = "#424d47" }
 
 # : }}}
 
@@ -145,8 +145,8 @@ active = { bg = "#455149" }
 [tasks]
 border  = { fg = "#7fbbb3" }
 title   = {}
-# 悬停行：green 20% 叠 bg0 = #455149，前景保持原色
-hovered = { bg = "#455149", bold = true }
+# 悬停行：green 17% 叠 bg0 = #424d47，前景保持原色
+hovered = { bg = "#424d47", bold = true }
 
 # : }}}
 
@@ -169,8 +169,8 @@ separator_style = { fg = "#4f585e" }
 [help]
 on      = { fg = "#83c092" }
 run     = { fg = "#d699b6" }
-# 悬停行：green 20% 叠 bg0 = #455149，前景保持原色（不再反色）
-hovered = { bg = "#455149", bold = true }
+# 悬停行：green 17% 叠 bg0 = #424d47，前景保持原色（不再反色）
+hovered = { bg = "#424d47", bold = true }
 footer  = { fg = "#343f44", bg = "#d3c6aa" }
 
 # : }}}
@@ -182,8 +182,8 @@ footer  = { fg = "#343f44", bg = "#d3c6aa" }
 border   = { fg = "#7fbbb3" }
 title    = { fg = "#7fbbb3" }
 tbl_col  = { fg = "#7fbbb3" }
-# 选中单元格：green #a7c080 20% 叠 bg0 #2d353b = #455149，前景保持单元格原色
-tbl_cell = { bg = "#455149" }
+# 选中单元格：green #a7c080 17% 叠 bg0 #2d353b = #424d47，前景保持单元格原色
+tbl_cell = { bg = "#424d47" }
 
 # : }}}
 
@@ -193,8 +193,8 @@ tbl_cell = { bg = "#455149" }
 [confirm]
 border  = { fg = "#7fbbb3" }
 title   = { fg = "#7fbbb3" }
-# 当前选中按钮：green 20% 叠 bg0 = #455149，前景保持原色（不再反色）
-btn_yes = { bg = "#455149" }
+# 当前选中按钮：green 17% 叠 bg0 = #424d47，前景保持原色（不再反色）
+btn_yes = { bg = "#424d47" }
 
 # : }}}
 

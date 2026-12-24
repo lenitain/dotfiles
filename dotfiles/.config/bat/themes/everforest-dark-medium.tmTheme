@@ -21,9 +21,9 @@
           <string>#7a8478</string>
           <key>lineHighlight</key>
           <string>#343f4490</string>
-          <!-- 选中文本：palette.md Selection and Hover，green 20% 叠 bg0 = #455149，前景保留语法色 -->
+          <!-- 选中文本：palette.md Selection and Hover，green 17% 叠 bg0 = #424d47，前景保留语法色 -->
           <key>selection</key>
-          <string>#455149</string>
+          <string>#424d47</string>
           <key>activeGuide</key>
           <string>#9da9a020</string>
           <key>findHighlight</key>

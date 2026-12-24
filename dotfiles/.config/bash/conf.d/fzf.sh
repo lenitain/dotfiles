@@ -17,9 +17,9 @@
 #   上游未定义的 gutter/query/scrollbar/separator 取 bg / fg / Grey(grey1)
 #   （fzf-lua 的 scrollbar/separator 也继承 FzfLuaBorder → Grey，保证两边一致）。
 #
-# 选中行按 everforest palette.md 的 Selection and Hover 规则（20% accent 叠 80% bg0）：
+# 选中行按 everforest palette.md 的 Selection and Hover 规则（17% accent 叠 83% bg0）：
 # 取 green accent（palette.md 中 statusline1 = Menu Selection Background），
-# 0.2 * #a7c080 + 0.8 * #2d353b = #455149，与 yazi 的 hover_bg.green 同一值；
+# 0.17 * #a7c080 + 0.83 * #2d353b = #424d47，与 yazi 的 hover_bg.green 同一值；
 # fg+ 保持 fg、hl+ 与 hl 同为 Green，不带属性。
 #
 # FZF_DEFAULT_OPTS 由 fzf 自己继承：从 shell 启动的每个 fzf 都拿到这一份设置

@@ -94,27 +94,27 @@ return {
           -- 4) @variable.member.yaml：上游只映射旧名 @field.yaml，新名渲染成蓝；这里
           --    由主题给绿。yaml 查询两个名字都不发（键走 @property），实际不渲染。
           -- ===== C. 选中 / 悬停 =====
-          -- 按 upstream palette.md 的 Selection and Hover 规则：20% accent 叠在所在底色上，
+          -- 按 upstream palette.md 的 Selection and Hover 规则：17% accent 叠在所在底色上，
           -- 前景保持原色。只设 bg，不设 fg 和属性，也不再使用 reverse。
           -- PmenuSel 同时驱动 blink.cmp 菜单（BlinkCmpMenuSelection 链接到它）与 WildMenu；
-          -- Pmenu 底色是 bg2，green #a7c080 20% 叠 bg2 #3d484d = #526057。
-          hl.PmenuSel = { bg = "#526057" }
-          -- 文本选区（HighlightedyankRegion 等 Visual 的链接组一起生效）：叠在 bg0 上 = #455149。
-          hl.Visual = { bg = "#455149" }
-          hl.VisualNOS = { bg = "#455149" }
-          -- 活动标签页：green #a7c080 20% 叠 tabline 底色 bg1 #343f44 = #4b5950，文字沿用 Normal fg。
-          hl.TabLineSel = { bg = "#4b5950" }
+          -- Pmenu 底色是 bg2，green #a7c080 17% 叠 bg2 #3d484d = #4f5c56。
+          hl.PmenuSel = { bg = "#4f5c56" }
+          -- 文本选区（HighlightedyankRegion 等 Visual 的链接组一起生效）：叠在 bg0 上 = #424d47。
+          hl.Visual = { bg = "#424d47" }
+          hl.VisualNOS = { bg = "#424d47" }
+          -- 活动标签页：green #a7c080 17% 叠 tabline 底色 bg1 #343f44 = #48554e，文字沿用 Normal fg。
+          hl.TabLineSel = { bg = "#48554e" }
           -- BlinkCmpDocCursorLine 是文档弹窗（NormalFloat，底色 bg2）里的当前行，
           -- 与 PmenuSel 同一合成色。
-          hl.BlinkCmpDocCursorLine = { bg = "#526057" }
+          hl.BlinkCmpDocCursorLine = { bg = "#4f5c56" }
           -- ===== D. diff 行内改动（hunk.nvim）=====
           -- hunk.nvim 用 Neovim 原生 diffthis 渲染（lua/hunk/ui/file.lua:20），行内改动块走
           -- DiffText；diffopt 带 inline:char 时新增文字走 DiffTextAdd（默认 link 到 DiffText）。
           -- 上游 DiffText = bg0 字 on blue 底：深色字挖在 #7fbbb3 亮青块里，是反色块。
-          -- 改为与 Selection/Hover 同样的 alpha 叠加，但不透明度更高（20% → 35%）：
-          -- blue #7fbbb3 35% 叠在 DiffChange 行底色 bg_blue #3a515d 上 = #52767b，
+          -- 改为与 Selection/Hover 同样的 alpha 叠加，但不透明度更高（17% → 30%）：
+          -- blue #7fbbb3 30% 叠在 DiffChange 行底色 bg_blue #3a515d 上 = #4f7177，
           -- 不设 fg，保留语法前景色。
-          hl.DiffText = { bg = "#52767b" }
+          hl.DiffText = { bg = "#4f7177" }
         end,
       }
       -- 终端 16 色：上游 colors/everforest.vim:537-568 在 dark 下把 0–7 与 8–15
