@@ -40,6 +40,7 @@
 "~/.config/psd" = { mode = "symlink-each", manifest = "git" }
 "~/.config/qutebrowser" = { mode = "symlink-each", manifest = "git" }
 "~/.config/swaylock" = {}
+"~/.config/swayosd" = {}
 "~/.config/systemd/user" = { mode = "symlink-each", manifest = "git" }
 "~/.config/umbriel" = { mode = "symlink-each", manifest = "git", exclude = ["outputs.toml"] }
 "~/.config/umbriel/outputs.toml" = { source = "../templates/umbriel/outputs.toml.tera", mode = "template" }

@@ -111,6 +111,7 @@
 "pacman:ttf-meslo-nerd" = "latest"
 "pacman:aubio" = "latest"
 "pacman:sox" = "latest"
+"pacman:swayosd" = "latest"
 
 "flatpak-user:com.tencent.WeChat" = "latest"
 "flatpak-user:com.qq.QQ" = "latest"

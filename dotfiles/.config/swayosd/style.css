@@ -1,0 +1,66 @@
+/* SwayOSD 音量 OSD：everforest 配色，640×约 44 逻辑像素、顶部居中，
+ * 圆角胶囊形，显示喇叭图标 + 进度条 + 百分比数字。
+ *
+ * GTK CSS 没有变量；下面色值取自 appearance.toml 的 everforest 取值：
+ *   bg0 #232A2E  bg3 #3D484D  fg #D3C6AA  green #A7C080  red #E67E80
+ */
+
+window#osd {
+  min-width: 640px;
+  border-radius: 999px;
+  border: 2px solid #A7C080;
+  background: #232A2E;
+}
+
+window#osd #container {
+  margin: 4px 20px;
+}
+
+window#osd image,
+window#osd label {
+  color: #D3C6AA;
+}
+
+/* 字体沿用 gtk-4.0/gtk.css（@import gtk-3.0/gtk.css）的全局 Sarasa UI SC。 */
+window#osd label {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+window#osd progressbar {
+  min-height: 8px;
+  border-radius: 999px;
+  background: transparent;
+  border: none;
+}
+
+window#osd trough {
+  min-height: inherit;
+  border-radius: inherit;
+  border: none;
+  background: #3D484D;
+}
+
+window#osd progress {
+  min-height: inherit;
+  border-radius: inherit;
+  border: none;
+  background: #A7C080;
+}
+
+/* 静音时 swayosd 会把 progressbar 设为 insensitive：整条 trough 染红，
+ * 已填充部分用亮红区分，音量为 0 时也能明显看到静音状态。
+ * adw-gtk3 主题还会给 progressbar:disabled 加 filter: Opacity(50%)，
+ * 这里一并去掉，避免红色被压暗。 */
+window#osd progressbar:disabled {
+  opacity: 1;
+  filter: none;
+}
+
+window#osd progressbar:disabled trough {
+  background: rgba(230, 126, 128, 0.55);
+}
+
+window#osd progressbar:disabled progress {
+  background: #E67E80;
+}
