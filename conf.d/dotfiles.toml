@@ -7,8 +7,8 @@
 # manifest 限定只部署 git 索引里的文件, 索引外的产物留在真实目录, 不被软链回源树。
 #
 # template: 内容随机器而变、且程序不写回的文件。源在 templates/, 值取自
-# local/machine.toml (不入库); 渲染成真实文件, 所以同一目录的 symlink-each
-# 条目要 exclude 掉它, 否则两边都声明同一个目标会冲突。
+# local/machine.toml (不入库, machine-detect 生成); 渲染成真实文件, 所以同一目录的
+# symlink-each 条目要 exclude 掉它, 否则两边都声明同一个目标会冲突。
 "~/.agents" = {}
 "~/.bash_profile" = {}
 "~/.bashrc" = {}

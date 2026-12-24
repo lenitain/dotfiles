@@ -16,8 +16,8 @@ __pycache__/
 xray/node.yml
 xray/inventory.yml
 
-# 本机描述: dotfiles 的模板从这里读机器相关的值。每台机器一份, 由示例复制:
-#   cp local/machine.example.toml local/machine.toml
+# 本机描述: dotfiles 的模板从这里读机器相关的值。每台机器一份, 由任务探测生成:
+#   mise run machine-detect
 local/machine.toml
 
 # fx: 运行时产物与凭据一律不入库, 只放行需要版本管理的配置
