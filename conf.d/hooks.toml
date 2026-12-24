@@ -1,5 +1,15 @@
 # hooks：声明式段覆盖不到的命令。
 
+# machine.toml 缺失时模板只渲染静态部分；这里报错但不中断，其余条目照常应用。
+[bootstrap.hooks.pre-dotfiles]
+run = '''
+config={{ mise_config_dir | quote }}
+if [ ! -f "$config/local/machine.toml" ]; then
+  . "$config/lib/log.sh"
+  err "缺少 $config/local/machine.toml：显示布局与 mpv 后端未生效（按 local/machine.example.toml 创建后重跑 mise dot apply）"
+fi
+'''
+
 [bootstrap.hooks.post-dotfiles]
 run = "command -v bat >/dev/null 2>&1 && bat cache --build || true"
 

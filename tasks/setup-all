@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="全量 sync+升级 (pacman -Syu 哲学, 单一命令追最新)"
-# 前 3 步是本机描述探测 + bootstrap(含系统升级) + 工具, 之后是 setup-* 同步任务与收尾。
+# 前 2 步是 bootstrap(含系统升级) + 工具, 之后是 setup-* 同步任务与收尾。
 
 # 单一入口: 声明式收敛 + 全量升级, 不分 setup/update。
 # 哲学 = pacman -Syu: 每次执行都先全量升级再收敛。
@@ -15,10 +15,9 @@
 #   表达, 在对应步骤的 warn 里可见。
 #
 # 顺序规则: 本机/镜像类先收敛, 需要网络/上游的内容随后; 组内无相互依赖。
-#   machine-detect 排最前: bootstrap 渲染 dotfiles 模板要读 local/machine.toml,
-#   缺失时先按本机硬件/显示器探测生成; 已有文件由探测逻辑保留布局与注释。
+#   dotfiles 模板渲染读 local/machine.toml (每台机器手写具体值), 不经任务生成。
 #   GitHub Release 类内容 (万象拼音、Zrythm) 都是 tools.toml 里的
-#   工具, 随 mise install/upgrade 在第 3 步处理, 不再有单独的 GitHub 任务。
+#   工具, 随 mise install/upgrade 在第 2 步处理, 不再有单独的 GitHub 任务。
 #   setup-build (编译本地产物) 排在倒数第二 —— 它只依赖 dotfiles 已就位的源码,
 #   前面的步骤失败不该挡住编译, 而编译产物本身就是收尾产物。
 #   setup-secrets 和 setup-zrythm 排最后: 前者是唯一往 $HOME 写密钥明文的步骤,
@@ -29,18 +28,12 @@ set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/log.sh"
 
-# 1) 本机描述: bootstrap 渲染模板前必须有 local/machine.toml, 缺失时先探测生成。
-info "[1] 本机描述 (machine-detect) ..."
-if ! mise run machine-detect; then
-  warn "machine-detect 失败，继续；缺 local/machine.toml 时 bootstrap 模板渲染会报错"
-fi
-
-# 2) 声明式收敛 + 系统全量升级。顺序安全由 hook 保证 (见 conf.d/hooks.toml):
+# 1) 声明式收敛 + 系统全量升级。顺序安全由 hook 保证 (见 conf.d/hooks.toml):
 # `-Syu` 就在 packages 阶段前, 失败会中止 bootstrap, 不会出现「库已刷新而系统
 # 未升级」时还发 `pacman -S` —— 所以这里不再自己调 pacman, 避免同一次运行跑两遍。
 # 失败分支补跑 --skip packages: 跳过 packages 同时跳过 hook, 全程不碰 pacman,
 # 尽量把账号/文件/服务/dotfiles 收敛完 (符合"更新类失败不中断收敛"规范)。
-info "[2] 声明式收敛+系统升级 (mise bootstrap → hook: sudo pacman -Syu --noconfirm) ..."
+info "[1] 声明式收敛+系统升级 (mise bootstrap → hook: sudo pacman -Syu --noconfirm) ..."
 if ! mise bootstrap; then
   warn "mise bootstrap 失败 (hook 里的 -Syu 失败会在此中止)，改跑 --skip packages 继续收敛其余部分"
   if ! mise bootstrap --skip packages; then
@@ -48,8 +41,8 @@ if ! mise bootstrap; then
   fi
 fi
 
-# 3) [tools] 安装缺失 + 升级到最新
-info "[3] 工具安装+升级 (mise install → mise upgrade) ..."
+# 2) [tools] 安装缺失 + 升级到最新
+info "[2] 工具安装+升级 (mise install → mise upgrade) ..."
 if ! mise install; then
   warn "mise install 失败，跳过"
 fi
@@ -57,10 +50,10 @@ if ! mise upgrade; then
   warn "mise upgrade 失败，跳过"
 fi
 
-# 3) 起各 sync 任务 (已含"已最新则跳过"/"有新提交则重建"语义)
+# 起各 sync 任务 (已含"已最新则跳过"/"有新提交则重建"语义)
 # 统一守卫: 任一步失败只 warn 并继续, 不拖死剩余步骤
 # 序号自增, 不写死总数 —— 加/删任务时不用同步改别处
-STEP=3
+STEP=2
 run_step() {  # run_step <任务名> <说明>
   local task="$1" desc="$2"
   STEP=$((STEP + 1))

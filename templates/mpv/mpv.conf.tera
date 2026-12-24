@@ -1,8 +1,12 @@
 # 视频后端 & 硬解
-{% set m = read_toml(path=mise_config_dir ~ "/local/machine.toml") -%}
+{% set machine_path = mise_config_dir ~ "/local/machine.toml" -%}
+{% if machine_path is file -%}
+{% set m = read_toml(path=machine_path) -%}
 gpu-api={{ m.mpv.gpu_api }}
 hwdec={{ m.mpv.hwdec }}
-
+{% else -%}
+# [err] local/machine.toml 不存在：gpu-api / hwdec 未设置
+{% endif %}
 # UI font (OSD / progress bar / notifications)
 osd-font=Sarasa UI SC
 osd-font-size=13

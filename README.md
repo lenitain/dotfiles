@@ -21,7 +21,7 @@ VPS 端 xray 部署与本地生成 sing-box 客户端配置，`post-install/` �
 │   └── hooks.toml        #   [bootstrap.hooks]     声明式段覆盖不到的命令
 ├── dotfiles/             # 家目录源树（相对 HOME），symlink / symlink-each 部署
 ├── templates/            # 随机器而变的配置的模板源，mode = "template" 渲染
-├── local/                # 本机描述：machine.toml（不入库，由 machine-detect 探测生成）
+├── local/                # 本机描述：machine.toml（不入库，按本机手写；示例入库）
 ├── lib/                  # 共用脚本库（日志等，tasks 与域脚本共用）
 ├── post-install/         # 工具落地脚本：mise postinstall 钩子调用，按工具分子目录
 │   ├── intel-one-mono/   #   字体：Intel One Mono 装到用户字体目录
@@ -44,7 +44,7 @@ mise tasks             # 任务列表
 mise ls                # 已装工具
 ```
 
-`setup-all` 依次跑：`machine-detect` → `mise bootstrap` → `mise install` + `mise upgrade` →
+`setup-all` 依次跑：`mise bootstrap` → `mise install` + `mise upgrade` →
 `setup-tuning` → `setup-desktop` → `setup-build` → `setup-secrets` → `setup-zrythm`。
 更新类步骤软失败：挂了只 warn，不中断后面的收敛。
 
@@ -76,9 +76,10 @@ mise ls                # 已装工具
   目录，只把入库的文件逐个软链过去，产物落在真实目录、不再进源树。清单见
   `conf.d/dotfiles.toml`。
 - 内容随机器而变的条目用 `mode = "template"`：源在 `templates/`，值在 `local/machine.toml`
-  （每台机器一份，不入库，由 `mise run machine-detect` 从本机硬件与 umbriel 运行状态探测
-  生成）。apply 把它渲染成真实文件，所以同一目录的 `symlink-each` 条目要 `exclude` 掉那个
-  目标。改值后 `mise dot apply`。
+  （每台机器一份，不入库，按本机直接写具体值；示例见 `local/machine.example.toml`）。
+  apply 把它渲染成真实文件，所以同一目录的 `symlink-each` 条目要 `exclude` 掉那个
+  目标。改值后 `mise dot apply`。缺 `local/machine.toml` 时模板只渲染静态部分并写
+  `[err]` 注释，`pre-dotfiles` hook 报错，其余 dotfiles 条目照常应用。
 - `mise use -g`、`packages use` 把新条目写进全局 `config.toml`，要保持分层就直接编辑
   `conf.d/tools.toml`、`conf.d/packages.toml`。
 - `~/.fx`（fx coding agent）不软链，而是让 `FX_HOME` 指向 `dotfiles/.fx` 这个真实目录：
@@ -93,8 +94,7 @@ mise ls                # 已装工具
 
 | 任务               | 作用                                                                                                | 权限     |
 | ------------------ | --------------------------------------------------------------------------------------------------- | -------- |
-| `setup-all`        | 聚合入口（先 `machine-detect` 再 converge）                                                          | sudo     |
-| `machine-detect`   | 探测本机硬件与 umbriel 状态，生成 `local/machine.toml`                                                | 用户     |
+| `setup-all`        | 聚合入口                                                                                            | sudo     |
 | `setup-tuning`     | 桌面调优（Wi-Fi / 电源档位 / NVMe / THP / journald），立即应用 + 体检                               | sudo     |
 | `boot-setup`       | systemd-boot / sdboot-manage；带守卫，手动跑，不入 setup-all                                        | sudo     |
 | `setup-desktop`    | dconf 桌面设置 + 按 user-dirs.dirs 建 XDG 目录                                                      | 用户     |
@@ -122,10 +122,10 @@ mise bootstrap plan          # 并排「当前 vs 期望」
 新机器：
 
 ```bash
-sudo pacman -Syu git mise python
+sudo pacman -Syu git mise
 git clone <repo> ~/.config/mise && cd ~/.config/mise
+cp local/machine.example.toml local/machine.toml   # 按本机改：显示器、mpv 后端
 mise trust
-mise run machine-detect      # 探测显示器 / GPU，生成 local/machine.toml
 mise bootstrap --yes
 ```
 
@@ -264,7 +264,7 @@ ssh-keygen -R <host> -f ~/.config/mise/dotfiles/.ssh/known_hosts
 | `dotfiles/.config/bash/conf.d/*KEY.sh`    | 密钥明文兜底；密文源码 `*.age` 入库，私钥在 `~/.config/age/keys.txt`    |
 | `dotfiles/.config/go/env`                 | `go env -w` 写的运行时文件；镜像由 mise `[env]` 注入                    |
 | `dotfiles/.config/qutebrowser/qsettings/` | 浏览器运行时状态（兜底）                                                |
-| `local/machine.toml`                      | 本机描述（`mise run machine-detect` 生成），模板从这里读机器相关的值   |
+| `local/machine.toml`                      | 本机描述（按本机手写，示例 `local/machine.example.toml`），模板从这里读机器相关的值 |
 | `xray/node.yml`                           | REALITY 私钥 / uuid + 服务端参数（模板是 `node.template.yml`）          |
 | `xray/inventory.yml`                      | 真实 VPS 地址（模板是 `inventory.template.yml`）                        |
 | `.ruff_cache/`                            | ruff 缓存                                                               |
@@ -360,16 +360,12 @@ ACTION=="add", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", ATTR{charge_typ
 ### umbriel 显示布局
 
 `~/.config/umbriel/outputs.toml` 由 `templates/umbriel/outputs.toml.tera` 渲染，输出名 /
-模式 / 缩放 / 位置写在 `local/machine.toml` 的 `[[output]]`。这份文件由
-`mise run machine-detect` 生成：运行中的 umbriel 状态（`umbriel outputs --json`）给出
-mode / scale / position；无 compositor 时按 DRM connector + EDID 首选模式推断（scale=1.0、
-内屏在原点、其余横向排列）。已有输出的 comment 与未连接输出会保留。umbriel 自己的
+模式 / 缩放 / 位置写在 `local/machine.toml` 的 `[[output]]`，按本机手写具体值。umbriel 自己的
 `~/.config/umbriel/config.toml` 用 `[include.optional]` 引入 outputs.toml。
 
 布局要改就改 `local/machine.toml`：`position` 用逻辑像素（按各屏 scale 缩放后算），主屏要显式
 固定在原点。本机（联想 81YN）是内屏 eDP-1 固定在 (0, 0)、外屏 HDMI-A-1 放在 (-32, -900)，
-外屏在主屏正上方且水平居中。改完 `mise dot apply`；生效后重跑 `machine-detect` 会按 umbriel
-当前状态保持同样的值。
+外屏在主屏正上方且水平居中。改完 `mise dot apply`。
 
 合盖钩子也在 outputs.toml 里：`[[output]]` 中标 `internal = true` 的那台是内屏，模板据此写
 `[events]` 的 lid_close / lid_open。台式机没有内屏，就不给任何一项写 `internal`，整段不生成。
