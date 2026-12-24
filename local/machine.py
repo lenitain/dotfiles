@@ -4,11 +4,9 @@
 # 调用方：tasks/machine-detect。值来源：
 #   显示器      umbriel outputs --json（运行中）；无 compositor 回退 DRM connector + EDID
 #   mpv         GPU 厂商 + Vulkan ICD → gpu_api / hwdec
-#   video_note  NVIDIA + CUDA → asr_device
 #
 # 已有 machine.toml 的输出注释与未连接的输出会保留；内容没变不重写，输出 unchanged。
 
-import ctypes.util
 import json
 import os
 import re
@@ -39,7 +37,6 @@ HEADER = """\
 #
 #   templates/umbriel/outputs.toml.tera        显示器布局 + 合盖钩子
 #   templates/mpv/mpv.conf.tera                视频后端与硬解
-#   templates/video-note/config.toml.tera      ASR 设备
 """
 
 
@@ -104,12 +101,6 @@ def mpv_hwdec(vendors):
     if any(vendor in ("amd", "intel") for vendor in vendors):
         return "vaapi"
     return "no"
-
-
-def asr_device(vendors):
-    if "nvidia" not in vendors or not has_nvidia_driver():
-        return "cpu"
-    return "cuda" if ctypes.util.find_library("cuda") else "cpu"
 
 
 def format_refresh(refresh_mhz):
@@ -348,10 +339,10 @@ def toml_str(value):
     return json.dumps(value, ensure_ascii=False)
 
 
-def render(mpv_api, hwdec, asr, outputs):
+def render(mpv_api, hwdec, outputs):
     lines = [HEADER.rstrip("\n"), ""]
     if not outputs:
-        # 顶层声明；写在 [video_note] 之后会被 TOML 归进该表。
+        # 顶层声明；写在 [mpv] 之后会被 TOML 归进该表。
         lines.extend(["output = []", ""])
     lines.extend(
         [
@@ -359,10 +350,6 @@ def render(mpv_api, hwdec, asr, outputs):
             "# 视频后端：vulkan / opengl / auto；硬解：auto-safe / no / vaapi / nvdec",
             f"gpu_api = {toml_str(mpv_api)}",
             f"hwdec = {toml_str(hwdec)}",
-            "",
-            "[video_note]",
-            "# ASR 设备：cpu / cuda（装了 CUDA 的 N 卡才填 cuda）",
-            f"asr_device = {toml_str(asr)}",
             "",
             '# 显示器：顺序就是布局顺序。每项是一个 [output."<name>"] 表的内容。',
             "# internal = true 的那台是内屏：合盖时从桌面摘掉，开盖时放回。",
@@ -451,7 +438,6 @@ def main():
     content = render(
         mpv_gpu_api(vendors),
         mpv_hwdec(vendors),
-        asr_device(vendors),
         outputs,
     )
     write(path, content)

@@ -2,7 +2,7 @@
 #MISE description="探测本机硬件与 umbriel 状态，生成 local/machine.toml"
 #
 # 显示器来自 umbriel outputs --json（运行中）；无 compositor 时回退 DRM/EDID。
-# mpv 后端与 ASR 设备按 GPU 厂商、Vulkan ICD、CUDA 驱动推断。
+# mpv 后端按 GPU 厂商与 Vulkan ICD 推断。
 # 已有 machine.toml 的显示器 comment 与未连接输出会保留；内容没变不重写。
 
 set -euo pipefail

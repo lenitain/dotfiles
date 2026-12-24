@@ -1,11 +1,9 @@
 # video-note config. The installed copy lives at ~/.config/video-note/config.toml.
 # Environment variables override this file; CLI flags override both.
 #
-# 模板源：只有 ASR 设备随机器走，值在 local/machine.toml 的 [video_note]；
-# 模型 provider 与 Key 所在的环境变量跨机器相同，直接写死。
+# 源文件：dotfiles/.config/video-note/config.toml（~/.config 下的副本是软链）。
+# ASR 固定用 CPU；模型 provider 与 Key 所在的环境变量跨机器相同，直接写死。
 
-{% set machine = read_toml(path=mise_config_dir ~ "/local/machine.toml") -%}
-{% set m = machine.video_note -%}
 [llm]
 # deepseek / openai / openai_gpt4 / openai_gpt35 / qwen / glm / moonshot /
 # minimax (MiniMax 境外站) / minimax_cn (MiniMax 国内站) / custom
@@ -30,8 +28,8 @@ token_plan_key_env = "MINIMAX_CN_API_KEY"
 # faster-whisper: tiny / base / small / medium / large-v3 / turbo / belle-turbo-zh
 # 中文更推荐 paraformer-zh（CPU 快）或 small / belle-turbo-zh（更准）
 model = "base"
-# cpu / cuda
-device = "{{ m.asr_device }}"
+# 固定用 CPU
+device = "cpu"
 
 [bilibili]
 # Needed for Bilibili AI subtitles. Public subtitles work without these.

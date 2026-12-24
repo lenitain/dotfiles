@@ -47,7 +47,7 @@
 "~/.config/user-dirs.conf" = {}
 "~/.config/user-dirs.dirs" = {}
 "~/.config/uv" = {}
-"~/.config/video-note/config.toml" = { source = "../templates/video-note/config.toml.tera", mode = "template" }
+"~/.config/video-note/config.toml" = {}
 "~/.config/xdg-desktop-portal" = {}
 "~/.config/xdg-desktop-portal-umbriel" = {}
 "~/.config/yazi" = {}

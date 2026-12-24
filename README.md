@@ -125,7 +125,7 @@ mise bootstrap plan          # 并排「当前 vs 期望」
 sudo pacman -Syu git mise python
 git clone <repo> ~/.config/mise && cd ~/.config/mise
 mise trust
-mise run machine-detect      # 探测显示器 / GPU / ASR，生成 local/machine.toml
+mise run machine-detect      # 探测显示器 / GPU，生成 local/machine.toml
 mise bootstrap --yes
 ```
 
