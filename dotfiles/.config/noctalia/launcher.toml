@@ -1,0 +1,6 @@
+# 应用启动器：替代 fuzzel launcher（Mod+Space）。
+# simple 最接近旧 fuzzel 的单列结果；Terminal=true 的桌面项经 $TERMINAL=footclient -e 启动。
+[shell.launcher]
+layout = "simple"
+show_app_actions = false
+sort_by_usage = true

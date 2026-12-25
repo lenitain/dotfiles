@@ -1,0 +1,9 @@
+# 音频 / 亮度服务。
+[audio]
+enable_overdrive = false
+# 静音全部外壳提示音：旧配置没有声音反馈。
+enable_sounds = false
+
+[brightness]
+# 外屏 AOC 亮度通过 DDC/CI 控制。
+enable_ddcutil = true

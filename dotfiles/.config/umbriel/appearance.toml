@@ -161,6 +161,13 @@ match.app_id = "^polkit[\\w-]*$"
 default_floating = true
 default_maximize_to_edges = false
 
+# Noctalia 设置窗口：按自身尺寸浮动，不参与贴边铺满
+[[window_rule]]
+match.app_id = "^dev[.]noctalia[.]Noctalia$"
+default_floating = true
+default_maximize_to_edges = false
+default_floating_size_px = { width = 1020, height = 900 }
+
 # zrythm 的工程窗口是主窗口的子窗口，天生被判成悬浮，于是按上面的规则不铺满。
 # 它是正经应用窗口：铺满，就进布局——铺满和不悬浮是同一件事的两面，这里写在一起。
 # 放在最后，它比前面所有规则都具体，zrythm 的窗口一律按这条走。

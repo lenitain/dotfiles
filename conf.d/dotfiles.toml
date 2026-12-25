@@ -17,13 +17,11 @@
 "~/.config/bash" = { mode = "symlink-each", manifest = "git" }
 "~/.config/bat" = {}
 "~/.config/btop" = {}
-"~/.config/cliphist" = {}
 "~/.config/environment.d" = {}
 "~/.config/fcitx5/conf/classicui.conf" = {}
 "~/.config/fcitx5/profile" = {}
 "~/.config/fontconfig" = {}
 "~/.config/foot" = {}
-"~/.config/fuzzel" = {}
 "~/.config/gh/config.yml" = {}
 "~/.config/git" = {}
 "~/.config/gtk-3.0" = {}
@@ -31,16 +29,13 @@
 "~/.config/jj" = { mode = "symlink-each", manifest = "git" }
 "~/.config/jjui" = {}
 "~/.config/lazygit" = {}
-"~/.config/mako" = {}
 "~/.config/mimeapps.list" = {}
 "~/.config/mpv" = { mode = "symlink-each", manifest = "git", exclude = ["mpv.conf"] }
 "~/.config/mpv/mpv.conf" = { source = "../templates/mpv/mpv.conf.tera", mode = "template" }
-"~/.config/polkit-agentd" = {}
+"~/.config/noctalia" = {}
 "~/.config/nvim" = { mode = "symlink-each", manifest = "git" }
 "~/.config/psd" = { mode = "symlink-each", manifest = "git" }
 "~/.config/qutebrowser" = { mode = "symlink-each", manifest = "git" }
-"~/.config/swaylock" = {}
-"~/.config/swayosd" = {}
 "~/.config/systemd/user" = { mode = "symlink-each", manifest = "git" }
 "~/.config/umbriel" = { mode = "symlink-each", manifest = "git", exclude = ["outputs.toml"] }
 "~/.config/umbriel/outputs.toml" = { source = "../templates/umbriel/outputs.toml.tera", mode = "template" }

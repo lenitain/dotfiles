@@ -1,5 +1,5 @@
 #!/usr/bin/luajit
--- record 的 state 快速路径；供 record 脚本和 status 共用。
+-- record 的 state 快速路径；供 record 脚本使用。
 local dir = arg[0]:match("^(.*)/") or "."
 package.path = dir .. "/?.lua;" .. package.path
 local lib = require("lib")

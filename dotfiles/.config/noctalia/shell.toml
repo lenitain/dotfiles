@@ -1,0 +1,9 @@
+# 全局外壳设置：字体与 polkit 认证代理。
+[shell]
+font_family = "Sarasa UI SC"
+# 接管 org.freedesktop.PolicyKit1 的认证弹窗；polkit-agentd 已移除。
+polkit_agent = true
+
+[accessibility]
+# 旧 UI（fuzzel / mako）正文 16–17 号；Noctalia 正文基准 14px，放大到约 16px。
+font_scale = 1.14

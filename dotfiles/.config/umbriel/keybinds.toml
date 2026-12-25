@@ -8,35 +8,32 @@
 # 逐列切换 tab group / tab bar（普通列出现 tab bar，tab group 恢复堆叠），
 # 最后把焦点还回去。
 #
-# 面板类脚本（启动器 / 剪贴板 / 状态面板 / 电源菜单 / 截图 / OCR）都在 umbriel/scripts/ 下，
-# 状态面板的读数层走 Umbriel 的 IPC。
-# 所有 fuzzel 面板：原快捷键再按一次是关闭，按另一个面板快捷键直接替换。
+# 启动器 / 剪贴板 / 电源菜单由 Noctalia 的 IPC 打开（panel-toggle）：同一个键再按
+# 一次是关闭，按另一个面板快捷键直接替换。截图 / 取色走 Noctalia 的 IPC，
+# OCR 脚本仍在 umbriel/scripts/ 下。
+# 状态与开关都在 Noctalia bar 上，原来的 fuzzel 状态面板（Mod+R）已退役。
 
 [keybinds]
-# 状态面板：fuzzel 快照（录制 / 熄屏抑制 / 输入法 / 电量 / 亮度 / 音量 / 工作区 / 时钟）。
-# 录制一行在面板最上面：回车即开始/停止录制。
-# 再按一次是关闭；换别的面板快捷键直接替换。
-# repeat=false：按住不放只会反复开关 fuzzel，没有第二个意思。
-"Mod+R" = { action = "spawn ~/.config/umbriel/scripts/status", repeat = false }
-
 # ---------------------------------------------------------------- Applications
-# 应用启动器：fuzzel。
-"Mod+Space" = { action = "spawn ~/.config/umbriel/scripts/fuzzel-wrapper launcher", repeat = false }
+# 应用启动器：Noctalia launcher。
+"Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
 "Mod+Return" = { action = "spawn footclient", repeat = false }
 "Mod+B" = { action = "spawn ~/.local/bin/scripts/qb-open", repeat = false }
 "Mod+E" = { action = "spawn footclient -e yazi", repeat = false }
 "Mod+N" = { action = "spawn footclient -e nvim", repeat = false }
 
 # ---------------------------------------------------------------- Audio
-# 音量键走 swayosd-client：改默认输出音量并显示屏幕顶部 OSD（配置在 ~/.config/swayosd）。
-# +4 / -4 是每次 ±4%；swayosd-server 由 graphical-session.target 拉起，封顶 100% 在 config.toml。
-"XF86AudioRaiseVolume" = { action = "spawn swayosd-client --output-volume +4", allow_when_locked = true }
-"XF86AudioLowerVolume" = { action = "spawn swayosd-client --output-volume -4", allow_when_locked = true }
-"XF86AudioMute" = { action = "spawn swayosd-client --output-volume mute-toggle", allow_when_locked = true }
-"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true }
-"XF86AudioNext" = { action = "spawn playerctl next", allow_when_locked = true }
-"XF86AudioPause" = { action = "spawn playerctl play-pause", allow_when_locked = true }
-"XF86AudioPrev" = { action = "spawn playerctl previous", allow_when_locked = true }
+# 音量 / 亮度 OSD 和 MPRIS 媒体键都走 Noctalia IPC（配置在 ~/.config/noctalia/osd.toml）。
+# +4 / -4 是每次 ±4%；Noctalia 的 [audio] enable_overdrive=false 封顶 100%。
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up 4", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down 4", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true }
+"XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
+"XF86AudioPause" = { action = "spawn noctalia msg media toggle", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
 
 # ---------------------------------------------------------------- Window ops
 "Mod+Q" = { action = "window-close" }
@@ -148,22 +145,22 @@
 "Mod+Alt+0" = "zoom-reset"
 
 # ---------------------------------------------------------------- Clipboard / OCR / Screenshot
-"Mod+V" = { action = "spawn ~/.config/umbriel/scripts/cliphist-fuzzel" }
+# 剪贴板历史：Noctalia clipboard（配置在 ~/.config/noctalia/clipboard.toml）。
+"Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
 "Mod+G" = { action = "spawn ~/.config/umbriel/scripts/ocr-select" }
-# 取色：hyprpicker 选像素，颜色进剪贴板 + mako 通知
-# （Umbriel 没有取色动作，用脚本调 hyprpicker）
-"Mod+Shift+G" = { action = "spawn ~/.config/umbriel/scripts/pick-color", repeat = false }
-# 截图：I 对应 Image
-"Mod+I" = { action = "spawn ~/.config/umbriel/scripts/screenshot" }
+# 取色：Noctalia color-pick，复制 #RRGGBB 到剪贴板并弹通知。
+"Mod+Shift+G" = { action = "spawn noctalia msg color-pick", repeat = false }
+# 截图：Noctalia 框选 + 标注编辑器，保存到 ~/pictures/Screenshots（I 对应 Image）。
+"Mod+I" = { action = "spawn noctalia msg screenshot-region --annotate", repeat = false }
 
 # ---------------------------------------------------------------- Emergency escape
 # allow_when_inhibited：即便应用抢占了快捷键，这个键仍然可用
 "Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
 # ---------------------------------------------------------------- Exit / Power
-# 电源菜单：fuzzel 列出熄屏 / 退出会话 / 挂起 / 重启 / 关机，回车执行，Esc 取消。
-# 挂起前由 swayidle 的 before-sleep 自动锁屏（见 session.toml）。
-"Mod+P" = { action = "spawn ~/.config/umbriel/scripts/power", repeat = false }
+# 电源菜单：Noctalia session 面板（锁屏并熄屏 / 退出 / 锁屏挂起 / 重启 / 关机）。
+# 挂起前的锁屏由 Noctalia lockscreen 的 lock_before_suspend 负责。
+"Mod+P" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
 "Ctrl+Alt+Delete" = { action = "session-quit skip-confirmation", repeat = false }
 "Mod+O" = { action = "overview-toggle", repeat = false }
 # 窗口摊开概览：把所有工作区 / 输出的窗口铺成一张网格

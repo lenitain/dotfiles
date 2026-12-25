@@ -1,0 +1,24 @@
+# 会话（电源）菜单：替代 fuzzel power（Mod+P）。
+#
+# 写了任意 [[shell.session.actions]] 就是整套替换默认条目，所以把要保留的动作
+# 都列全。logout 在 umbriel 上走 session-quit skip-confirmation，和旧脚本一致。
+[shell.session]
+grid = false
+
+# 第一项对应旧菜单的「锁屏并熄屏」：先锁屏，dpms-off 等锁屏安全帧出现后再熄屏。
+[[shell.session.actions]]
+action = "command"
+label = "锁屏并熄屏"
+command = "noctalia msg session lock && noctalia msg dpms-off"
+
+[[shell.session.actions]]
+action = "logout"
+
+[[shell.session.actions]]
+action = "lock_and_suspend"
+
+[[shell.session.actions]]
+action = "reboot"
+
+[[shell.session.actions]]
+action = "shutdown"

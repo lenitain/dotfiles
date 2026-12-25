@@ -1,0 +1,6 @@
+# 配色：Everforest Dark Medium。palette 在 palettes/Everforest.json，
+# 色值取自 sainnhe/everforest，与 foot / gtk / umbriel 的配色同源。
+[theme]
+mode = "dark"
+source = "custom"
+custom_palette = "Everforest"

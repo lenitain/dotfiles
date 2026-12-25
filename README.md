@@ -338,7 +338,7 @@ mise run setup-tuning
 | ---------- | ------------------------------------------------------------------ |
 | 触发规则   | `/etc/udev/rules.d/90-usb-automount.rules`（`conf.d/system.toml`） |
 | 一次性单元 | `~/.config/systemd/user/removable-mount@.service`                  |
-| 挂载脚本   | `~/.local/bin/scripts/usb-mount`（`udisksctl mount` + mako 通知）  |
+| 挂载脚本   | `~/.local/bin/scripts/usb-mount`（`udisksctl mount` + 桌面通知）  |
 
 设备挂到 `/run/media/<用户>/<卷标>`，yazi 里 `g u` 跳到 `/run/media`。同一设备多个 uevent
 由脚本里的 `findmnt` 预检去重；拔盘不卸载也由 udisks2 清理（已验证无残留）。
@@ -373,11 +373,32 @@ ACTION=="add", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", ATTR{charge_typ
 `session.toml` 只剩 `[general]`，不含随机器而变的内容，所以跟其它配置文件一样是软链到源树的
 普通纳管文件，不用单独渲染。
 
+### 桌面外壳（Noctalia）
+
+通知、顶栏、启动器、剪贴板、电源菜单、锁屏、壁纸和 polkit 认证都由 Noctalia 提供，配置在
+`dotfiles/.config/noctalia/`（按领域拆成 `theme` / `bar` / `notifications` / ...）。umbriel 的
+autostart 只保留 `foot --server` 和 `env TERMINAL=footclient noctalia`；启动器 / 剪贴板 / 电源
+菜单经 `noctalia msg panel-toggle` 打开，媒体键 / 亮度键 / 截图 / 取色走 `noctalia msg`。
+
+Noctalia 会把 GUI 和部分 IPC 的改动写进 `~/.local/state/noctalia/settings.toml`，它的优先级
+高于 `~/.config/noctalia/*.toml`。手写配置是真源：在 GUI 里调完参数后把值搬回
+`dotfiles/.config/noctalia/`，并删掉 `settings.toml` 里的对应条目。
+
+剪贴板历史与通知历史只在本机保存（`~/.local/state/noctalia`），不进 dotfiles、不跨机器
+同步；加密用的 master key 也只在本机 `~/.local/share/noctalia/storage-key`（0600），不进
+`secrets/` 清单。
+
+`xdg-desktop-portal-umbriel` 的截图 / 取色仍指向 `umbriel/scripts/screenshot` / `pick-color`
+（门户契约要求 stdout 输出保存路径 / `r g b`），OCR 也用 `ocr-select` + `slurp-wrapper`；
+这几个脚本和 `grim` / `slurp` / `satty` / `hyprpicker` 保留。
+
 ### 壁纸
 
 `dotfiles/.local/share/wallpapers/` 放构建脚本：`build_all.py` 生成 SVG，`derive.sh` 用
 resvg + oxipng 导出 3840×2160 PNG。产物落在部署目录 `~/.local/share/wallpapers/`，不入库。
 `mise run setup-build` 只看成品在不在：在就不重跑，不在才生成 SVG 并导出 PNG。
+桌面壁纸与锁屏由 Noctalia 渲染，指向 `~/.local/share/wallpapers/starry-night-sky.png`
+（`dotfiles/.config/noctalia/wallpaper.toml`）。
 
 ```bash
 cd ~/.local/share/wallpapers && python3 build_all.py && ./derive.sh

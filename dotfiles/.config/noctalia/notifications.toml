@@ -1,0 +1,20 @@
+# 通知：替代 mako。Noctalia 自己持有 org.freedesktop.Notifications。
+# 尺寸与位置对齐旧 mako：500 宽、右上角、最多 5 条、按应用分组。
+[notification]
+enable_daemon = true
+position = "top_right"
+layer = "overlay"
+width = 500
+max_visible = 5
+group_by_app = true
+offset_x = 12
+offset_y = 12
+border = true
+border_width = 2
+filter_order = ["default-timeout"]
+
+# 旧 mako 的 default-timeout=5s；顺带把 Fcitx 那条自带 60s 超时的诊断通知压回 5s。
+[notification.filter.default-timeout]
+enabled = true
+match_content = ".*"
+override_duration = 5000

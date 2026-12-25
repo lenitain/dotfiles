@@ -1,5 +1,5 @@
 -- 单实例包装器的共享实现：结束同名的旧进程，再 exec 新进程。
--- slurp-wrapper 用这个实现；fuzzel 面板的切换在 fuzzel-wrapper 里。
+-- slurp-wrapper 用这个实现。
 local lib = require("lib")
 
 local M = {}

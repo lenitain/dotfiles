@@ -1,10 +1,6 @@
 # 声明式：判缺才装，不升级。别用 `packages upgrade` / `apply --update`（partial upgrade）。
 
 [bootstrap.packages]
-"pacman:fuzzel" = "latest"
-"pacman:swaylock" = "latest"
-"pacman:swayidle" = "latest"
-"pacman:mako" = "latest"
 "pacman:grim" = "latest"
 "pacman:slurp" = "latest"
 "pacman:satty" = "latest"
@@ -72,10 +68,8 @@
 "pacman:fcitx5-rime" = "latest"
 "pacman:fcitx5-gtk" = "latest"
 "pacman:fcitx5-qt" = "latest"
-"pacman:cliphist" = "latest"
 "pacman:zip" = "latest"
 "pacman:btop" = "latest"
-"pacman:swaybg" = "latest"
 "pacman:onefetch" = "latest"
 "pacman:fastfetch" = "latest"
 "pacman:sing-box" = "latest"
@@ -93,6 +87,7 @@
 "pacman:prek" = "latest"
 "pacman:libnotify" = "latest"
 "pacman:umbriel" = "latest"
+"pacman:noctalia" = "latest"
 "pacman:hyprpicker" = "latest"
 "pacman:gvfs-mtp" = "latest"
 "pacman:udisks2" = "latest"
@@ -111,7 +106,6 @@
 "pacman:ttf-meslo-nerd" = "latest"
 "pacman:aubio" = "latest"
 "pacman:sox" = "latest"
-"pacman:swayosd" = "latest"
 
 "flatpak-user:com.tencent.WeChat" = "latest"
 "flatpak-user:com.qq.QQ" = "latest"

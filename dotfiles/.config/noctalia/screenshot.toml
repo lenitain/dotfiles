@@ -1,0 +1,11 @@
+# 截图输出策略：Mod+I 调用 Noctalia 的框选 + 标注编辑器。
+# 保存位置与旧脚本一致：~/pictures/Screenshots/Screenshot_YYYYMMDD_HHMMSS.png。
+[shell.screenshot]
+save_to_file = true
+directory = "~/pictures/Screenshots"
+filename_pattern = "Screenshot_%Y%m%d_%H%M%S"
+append_mode_suffix = false
+format = "png"
+copy_to_clipboard = true
+delete_clears_clipboard = true
+annotate = true

@@ -1,0 +1,59 @@
+# 顶栏：替代旧的 fuzzel 状态面板（Mod+R）。状态读数改成常驻 widget。
+[bar]
+order = ["main"]
+
+[bar.main]
+position = "top"
+thickness = 34
+margin_edge = 8
+margin_ends = 100
+padding = 14
+widget_spacing = 6
+radius = 12
+background_opacity = 1.0
+shadow = true
+reserve_space = true
+start = ["launcher", "workspaces"]
+center = ["clock"]
+end = [
+  "media",
+  "tray",
+  "notifications",
+  "clipboard",
+  "record",
+  "ime",
+  "volume",
+  "brightness",
+  "battery",
+  "network",
+  "control-center",
+  "session",
+]
+
+# 时钟：保留旧状态面板的「月-日 周几 时:分」格式。
+[widget.clock]
+format = "{:%m-%d %a %H:%M}"
+
+# 工作区：编号文字 + 胶囊。
+[widget.workspaces]
+style = "regular"
+show_labels = true
+label_source = "id"
+
+# 录屏开关：对应旧状态面板第一行的回车动作。核心 widget 没有实时 REC 状态。
+[widget.record]
+type = "custom_button"
+glyph = "player-record"
+tooltip = "开始 / 停止录屏"
+
+[widget.record.actions]
+left = "exec ~/.config/umbriel/scripts/record toggle"
+
+# fcitx5 中英切换：对应旧状态面板的 IME 行（keyboard-layout 只看 compositor 布局）。
+[widget.ime]
+type = "custom_button"
+glyph = "language"
+tooltip = "切换 fcitx5 输入法状态"
+
+[widget.ime.actions]
+left = "exec fcitx5-remote -t"

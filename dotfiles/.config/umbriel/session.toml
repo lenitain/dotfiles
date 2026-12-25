@@ -5,13 +5,14 @@
 #
 # 这里只放跟机器无关的部分，所以本文件是普通纳管文件（软链到源树）。
 # 合盖钩子跟内屏输出名有关，随机器而变，渲染在 outputs.toml。
+# 通知、锁屏、壁纸、polkit 认证都由 Noctalia 负责（配置在 ~/.config/noctalia）。
 
 [general]
 mod_key = "Super"
 show_cheatsheet = false
 autostart = [
-  "polkit-agentd",
-  "swayidle before-sleep 'swaylock -f'",
   "foot --server",
-  'swaybg -i "$HOME/.local/share/wallpapers/starry-night-sky.png"',
+  # Terminal=true 的桌面项由 Noctalia 用 $TERMINAL -e 启动；显式给 footclient，
+  # 复用上面的 foot --server（bash 的 env.sh 里 TERMINAL=foot 会覆盖 environment.toml）。
+  "env TERMINAL=footclient noctalia",
 ]

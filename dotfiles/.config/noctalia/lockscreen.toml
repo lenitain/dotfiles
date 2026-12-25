@@ -1,0 +1,7 @@
+# 锁屏：替代 swaylock + swayidle before-sleep。
+# 壁纸留空时跟随桌面壁纸（wallpaper.toml）。
+[lockscreen]
+enabled = true
+lock_before_suspend = true
+blurred_desktop = false
+transition = []
