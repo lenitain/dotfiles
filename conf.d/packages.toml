@@ -91,7 +91,6 @@
 "pacman:ruff" = "latest"
 "pacman:typos" = "latest"
 "pacman:pnpm" = "latest"
-"pacman:pavucontrol" = "latest"
 "pacman:just" = "latest"
 "pacman:lsof" = "latest"
 "pacman:hyperfine" = "latest"
