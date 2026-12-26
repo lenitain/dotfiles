@@ -380,6 +380,9 @@ ACTION=="add", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", ATTR{charge_typ
 autostart 只保留 `foot --server` 和 `env TERMINAL=footclient noctalia`；启动器 / 剪贴板 / 电源
 菜单经 `noctalia msg panel-toggle` 打开，媒体键 / 亮度键 / 截图 / 取色走 `noctalia msg`。
 
+「保持唤醒」（Caffeine）默认开启：`hooks.toml` 的 `[hooks].started` 在 Noctalia IPC 就绪后
+执行 `noctalia msg caffeine-enable`；在控制中心手动关闭只对当前会话有效。
+
 Noctalia 会把 GUI 和部分 IPC 的改动写进 `~/.local/state/noctalia/settings.toml`，它的优先级
 高于 `~/.config/noctalia/*.toml`。手写配置是真源：在 GUI 里调完参数后把值搬回
 `dotfiles/.config/noctalia/`，并删掉 `settings.toml` 里的对应条目。

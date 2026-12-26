@@ -24,4 +24,5 @@ files = [
   "services.toml",
   "wallpaper.toml",
   "lockscreen.toml",
+  "hooks.toml",
 ]
