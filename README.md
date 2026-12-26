@@ -97,7 +97,7 @@ mise ls                # 已装工具
 | `setup-all`        | 聚合入口                                                                                            | sudo     |
 | `setup-tuning`     | 桌面调优（Wi-Fi / 电源档位 / NVMe / THP / journald），立即应用 + 体检                               | sudo     |
 | `boot-setup`       | systemd-boot / sdboot-manage；带守卫，手动跑，不入 setup-all                                        | sudo     |
-| `setup-desktop`    | dconf 桌面设置 + 按 user-dirs.dirs 建 XDG 目录                                                      | 用户     |
+| `setup-desktop`    | GTK/GSettings 设置 + 按 user-dirs.dirs 建 XDG 目录                                                  | 用户     |
 | `setup-secrets`    | 密钥密文 → 本机明文（读工作副本的 secrets/ 解密，不碰 git）                                         | 用户     |
 | `setup-zrythm`     | Zrythm 桌面项 + MCP 设置；`-- desktop` 或 `-- mcp` 可单独跑（详见 `post-install/zrythm/README.md`） | 用户     |
 | `xray-gen-singbox` | 从 xray 密钥生成 sing-box 客户端配置并校验（本地；手动，不入 setup-all）                            | 用户     |

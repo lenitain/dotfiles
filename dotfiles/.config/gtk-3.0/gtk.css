@@ -6,12 +6,6 @@
 * there because GTK3 aborts parsing on the :root pseudo-class.
 */
 
-* {
-  font-family:
-    "Sarasa UI SC", "Sarasa UI TC", "Sarasa UI J",
-    "Sarasa UI K", "Sarasa UI HC", sans-serif;
-}
-
 @define-color accent_color #a7c080;
 @define-color accent_bg_color #a7c080;
 @define-color accent_fg_color #2d353b;

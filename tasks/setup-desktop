@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="用户层: dconf 桌面设置 + 按 user-dirs.dirs 建 XDG 目录 (无 root)"
+#MISE description="用户层: GTK/GSettings 设置 + 按 user-dirs.dirs 建 XDG 目录 (无 root)"
 
 set -euo pipefail
 
@@ -15,34 +15,25 @@ if [ "$HOME" = "/root" ]; then
   exit 1
 fi
 
-# ── 1. dconf 桌面设置 (GVariant 文本格式, 幂等) ──
+# ── 1. GTK/GSettings 界面设置 (GVariant 文本格式, 幂等) ──
+# 这些键由 GTK3/GTK4(经 Settings portal) 与 Qt gtk3 平台主题读取,
+# 跟 GNOME Shell 无关。Wayland 下 GTK 把 GSettings 的值(含 schema 默认值)
+# 当作 XSETTING, 优先级高于 gtk-*/settings.ini; 所以界面语义只在这里定义,
+# gtk.css 只负责调色板。
 # 格式: "路径|GVariant值"
-dconf_settings=(
+gtk_settings=(
   "/org/gnome/desktop/interface/color-scheme|'prefer-dark'"
   "/org/gnome/desktop/interface/gtk-theme|'adw-gtk3-dark'"
-  "/org/gnome/desktop/interface/icon-theme|'Adwaita'"
   "/org/gnome/desktop/interface/font-name|'Sarasa UI SC 13'"
-  "/org/gnome/desktop/interface/monospace-font-name|'Intel One Mono 13'"
-  "/org/gnome/desktop/interface/cursor-theme|'breeze-dark'"
-  "/org/gnome/desktop/interface/cursor-size|24"
   "/org/gnome/desktop/interface/font-antialiasing|'rgba'"
-  "/org/gnome/desktop/interface/font-hinting|'slight'"
   "/org/gnome/desktop/interface/enable-animations|false"
-  "/org/gnome/desktop/default-applications/terminal/exec|'foot'"
-  "/org/gnome/desktop/default-applications/terminal/exec-arg|'-e'"
-  "/org/gnome/desktop/peripherals/touchpad/tap-to-click|true"
-  "/org/gnome/desktop/peripherals/touchpad/two-finger-scrolling-enabled|true"
-  "/org/gnome/desktop/peripherals/touchpad/natural-scroll|true"
-  "/org/gnome/desktop/peripherals/mouse/natural-scroll|false"
-  "/org/gtk/gtk4/settings/file-chooser/show-hidden|true"
-  "/org/gtk/gtk4/settings/file-chooser/sort-directories-first|true"
 )
 if command -v dconf >/dev/null 2>&1; then
-  for pair in "${dconf_settings[@]}"; do
+  for pair in "${gtk_settings[@]}"; do
     key="${pair%%|*}"; val="${pair#*|}"
     dconf write "$key" "$val"
   done
-  info "dconf 桌面设置已应用 (${#dconf_settings[@]} 项)"
+  info "GTK/GSettings 界面设置已应用 (${#gtk_settings[@]} 项)"
 else
   info "跳过 dconf: 未安装 dconf 命令"
 fi

@@ -4,7 +4,7 @@ order = ["main"]
 
 [bar.main]
 position = "top"
-thickness = 34
+thickness = 30
 margin_edge = 8
 margin_ends = 100
 padding = 14

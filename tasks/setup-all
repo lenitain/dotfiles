@@ -65,7 +65,7 @@ run_step() {  # run_step <任务名> <说明>
 
 # ── 同步任务: 本机设置 / 桌面 ──
 run_step setup-tuning         "调优 (Wi-Fi/电源档位) + 系统默认值"
-run_step setup-desktop        "dconf/XDG"
+run_step setup-desktop        "GTK/XDG"
 
 # ── 收尾: 本地产物编译 (无网络依赖; 成品已是最新则跳过) ──
 run_step setup-build          "qb-open 编译 + 壁纸导出"
