@@ -9,6 +9,6 @@ polkit_agent = true
 speed = 2.5
 
 [accessibility]
-# 旧 UI（fuzzel / mako）正文 16–17 号；Noctalia 正文基准 14px，放大到约 16px。
-font_scale = 1.14
-
+# Noctalia 正文基准 14px（源码写死），没有直接设 px 字号的配置项。
+# 16 / 14 ≈ 1.142857，让正文正好 16px；删掉本段会回到 14px。
+font_scale = 1.25
