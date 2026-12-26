@@ -8,27 +8,41 @@ thickness = 34
 margin_edge = 8
 margin_ends = 100
 padding = 14
-widget_spacing = 6
+widget_spacing = 8
 radius = 12
 background_opacity = 1.0
 shadow = true
 reserve_space = true
-start = ["launcher", "workspaces"]
+start = ["workspaces"]
 center = ["clock"]
 end = [
-  "media",
   "tray",
-  "notifications",
-  "clipboard",
-  "record",
-  "ime",
-  "volume",
-  "brightness",
-  "battery",
-  "network",
+  "group:quick",
+  "group:status",
   "control-center",
-  "session",
 ]
+
+# 右侧分组：快捷开关（录屏 / 输入法）与系统状态（音量 / 亮度 / 电池 / 网络）。
+# 使用 surface_container 柔和胶囊，组间留 8px 间距，组内用更紧的间距保持整体感。
+[[bar.main.capsule_group]]
+id = "quick"
+members = ["record", "keyboard_layout"]
+fill = "surface_container"
+opacity = 0.92
+padding = 6.0
+border = "outline_variant"
+border_width = 1.0
+widget_spacing = 6
+
+[[bar.main.capsule_group]]
+id = "status"
+members = ["volume", "brightness", "battery", "network"]
+fill = "surface_container"
+opacity = 0.92
+padding = 6.0
+border = "outline_variant"
+border_width = 1.0
+widget_spacing = 8
 
 # 时钟：保留旧状态面板的「月-日 周几 时:分」格式。
 [widget.clock]
@@ -40,20 +54,30 @@ style = "regular"
 show_labels = true
 label_source = "id"
 
-# 录屏开关：对应旧状态面板第一行的回车动作。核心 widget 没有实时 REC 状态。
+# 录屏开关：本地插件 widget 实时镜像 record 脚本状态（IDLE / BUSY / REC）。
 [widget.record]
-type = "custom_button"
-glyph = "player-record"
-tooltip = "开始 / 停止录屏"
+type = "lenitain/record_button:record"
 
-[widget.record.actions]
-left = "exec ~/.config/umbriel/scripts/record toggle"
+# 托盘：fcitx5 的 SNI 图标只用于给 keyboard_layout 提供输入法状态，不在 bar 上重复显示。
+[widget.tray]
+hidden = ["fcitx"]
 
-# fcitx5 中英切换：对应旧状态面板的 IME 行（keyboard-layout 只看 compositor 布局）。
-[widget.ime]
-type = "custom_button"
-glyph = "language"
-tooltip = "切换 fcitx5 输入法状态"
+# 输入法：fcitx5 托盘项存在时 keyboard_layout 显示当前输入法；左键切换 fcitx5，右键打开配置。
+[widget.keyboard_layout]
+glyph = "keyboard"
+show_glyph = true
+show_label = true
+display = "short"
 
-[widget.ime.actions]
+[widget.keyboard_layout.actions]
 left = "exec fcitx5-remote -t"
+right = "exec fcitx5-configtool"
+
+# 控制中心：与右侧胶囊组同色的独立按钮，作为右端的视觉终点。
+[widget.control-center]
+capsule = true
+capsule_fill = "surface_container"
+capsule_opacity = 0.92
+capsule_padding = 6.0
+capsule_border = "outline_variant"
+capsule_border_width = 1.0

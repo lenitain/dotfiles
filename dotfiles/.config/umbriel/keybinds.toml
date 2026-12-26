@@ -158,7 +158,7 @@
 "Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
 # ---------------------------------------------------------------- Exit / Power
-# 电源菜单：Noctalia session 面板（锁屏并熄屏 / 退出 / 锁屏挂起 / 重启 / 关机）。
+# 电源菜单：Noctalia session 面板（熄屏 / 挂起 / 注销 / 重启 / 关机）。
 # 挂起前的锁屏由 Noctalia lockscreen 的 lock_before_suspend 负责。
 "Mod+P" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
 "Ctrl+Alt+Delete" = { action = "session-quit skip-confirmation", repeat = false }

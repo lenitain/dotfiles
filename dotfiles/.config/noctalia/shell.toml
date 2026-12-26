@@ -1,9 +1,19 @@
-# 全局外壳设置：字体与 polkit 认证代理。
+# 全局外壳设置：字体、动画与 polkit 认证代理。
 [shell]
 font_family = "Sarasa UI SC"
 # 接管 org.freedesktop.PolicyKit1 的认证弹窗；polkit-agentd 已移除。
 polkit_agent = true
 
+[shell.animation]
+# 全局 2.5 倍速：动画时长 = 原时长 / speed（默认 1.0）。
+speed = 2.5
+
 [accessibility]
 # 旧 UI（fuzzel / mako）正文 16–17 号；Noctalia 正文基准 14px，放大到约 16px。
 font_scale = 1.14
+
+[shell.keyboard_layout.custom_labels]
+# fcitx5 SNI ToolTip title 的精确匹配，bar widget / OSD / 锁屏 / 控制中心共用。
+# 两个标签都用单字全角字符，切换时宽度不变，避免 bar 右侧控件左右移动。
+"键盘 - 英语（美国）" = "英"
+"中州韵" = "中"

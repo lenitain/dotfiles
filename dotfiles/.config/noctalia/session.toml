@@ -5,20 +5,27 @@
 [shell.session]
 grid = false
 
-# 第一项对应旧菜单的「锁屏并熄屏」：先锁屏，dpms-off 等锁屏安全帧出现后再熄屏。
+# 第一项：先锁屏，dpms-off 等锁屏安全帧出现后再熄屏；菜单显示文字为「熄屏」。
 [[shell.session.actions]]
 action = "command"
-label = "锁屏并熄屏"
+label = "熄屏"
 command = "noctalia msg session lock && noctalia msg dpms-off"
+shortcut = "l"
+
+# 内置 lock_and_suspend 仍会先锁屏再挂起，label 只覆盖菜单显示的「锁定并挂起」。
+[[shell.session.actions]]
+action = "lock_and_suspend"
+label = "挂起"
+shortcut = "s"
 
 [[shell.session.actions]]
 action = "logout"
-
-[[shell.session.actions]]
-action = "lock_and_suspend"
+shortcut = "e"
 
 [[shell.session.actions]]
 action = "reboot"
+shortcut = "r"
 
 [[shell.session.actions]]
 action = "shutdown"
+shortcut = "p"

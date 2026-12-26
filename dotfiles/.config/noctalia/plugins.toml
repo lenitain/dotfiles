@@ -1,0 +1,22 @@
+# 插件：启用本地录屏按钮；官方 / 社区源保持和默认一致（显式列出是因为
+# 自定义 [[plugins.source]] 会替换内置默认源列表）。
+[plugins]
+enabled = ["lenitain/record_button"]
+
+[[plugins.source]]
+name = "official"
+kind = "git"
+location = "https://github.com/noctalia-dev/official-plugins"
+enabled = true
+
+[[plugins.source]]
+name = "community"
+kind = "git"
+location = "https://github.com/noctalia-dev/community-plugins"
+enabled = true
+
+[[plugins.source]]
+name = "local-plugins"
+kind = "path"
+location = "~/.config/noctalia/local-plugins"
+enabled = true

@@ -4,3 +4,4 @@
 layout = "simple"
 show_app_actions = false
 sort_by_usage = true
+categories = false

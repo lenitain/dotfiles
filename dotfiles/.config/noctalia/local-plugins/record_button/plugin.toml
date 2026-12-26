@@ -1,0 +1,13 @@
+# 录屏按钮：只呈现 ~/.config/umbriel/scripts/record 的状态，点击仍走该脚本。
+id = "lenitain/record_button"
+name = "Record Button"
+version = "1.0.0"
+plugin_api = 3
+author = "lenitain"
+license = "MIT"
+icon = "video"
+description = "Bar button mirroring the Umbriel record script state."
+
+[[widget]]
+id = "record"
+entry = "record.luau"

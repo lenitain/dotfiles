@@ -1,5 +1,8 @@
 # 配色：Everforest Dark Medium。palette 在 palettes/Everforest.json，
 # 色值取自 sainnhe/everforest，与 foot / gtk / umbriel 的配色同源。
+# primary / secondary 都取 green：noctalia 把 secondary 用作焦点色（输入框聚焦边框、
+# launcher 高亮行），桌面其余部分（umbriel focused 边框、GTK accent、foot 选区等）
+# 也都用 green 表示焦点/选中，blue 只作装饰强调（umbriel accent_primary 等）。
 [theme]
 mode = "dark"
 source = "custom"
