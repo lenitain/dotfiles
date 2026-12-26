@@ -1,5 +1,5 @@
 -- 录屏按钮：镜像 ~/.config/umbriel/scripts/record state 的输出。
--- 状态：IDLE / BUSY / REC；BUSY 包括启动（框选、等待录制器）和停止收尾。
+-- 状态：IDLE / REC。
 
 local script = noctalia.expandPath("~/.config/umbriel/scripts/record")
 local stateCommand = script .. " state"
@@ -9,15 +9,7 @@ local currentState = nil
 local checkPending = false
 
 -- 不显示文字：各状态只用图标和颜色区分，宽度不变，避免 bar 内左右位移。
--- BUSY 是过渡态（框选、启动、停止收尾），沿用当前显示，不引入第三种颜色。
 local function applyState(state)
-    if state == "BUSY" then
-        if currentState == "REC" then
-            state = "REC"
-        else
-            state = "IDLE"
-        end
-    end
     if state == currentState then
         return
     end
@@ -45,7 +37,7 @@ local function refresh()
         local state = "IDLE"
         if result.exitCode == 0 then
             local out = (result.stdout or ""):match("^%s*(.-)%s*$")
-            if out == "REC" or out == "BUSY" then
+            if out == "REC" then
                 state = out
             end
         end

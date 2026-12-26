@@ -5,8 +5,7 @@
 #   record start           区域选择并开始录制
 #   record start --portal  门户选源并开始录制（弹 umbriel 选择器，可选屏幕或窗口）
 #   record stop            停止当前录制（向录制进程发 SIGINT，等待其正常收尾）
-#   record state           只打印当前状态：REC / BUSY / IDLE（status 通过 lib.lua 共用判定）
-#                  BUSY = 单例锁被占着（stop 正在收尾，或 start 正在启动）
+#   record state           只打印当前状态：REC / IDLE（状态通过 lib.lua 共用判定）
 #   record toggle          在录就停、没录就开（状态面板那一行的回车动作）
 #
 # 两种录制源的差别只在「选哪块」这一步：
@@ -20,8 +19,8 @@
 #
 # 单例语义:
 #   全局同一时刻只允许一个录制。锁空闲时仍有录制进程，`record start` 不做任何事，
-#   只提示"已在录制中"（绝不误停正在进行的录制）。锁被占用时，start 会等锁释放
-#   再复查；正在收尾的旧进程退出后即可开新录，不要求用户手动重试。
+#   只提示"已在录制中"（绝不误停正在进行的录制）。锁被占用时（stop 正在收尾，
+#   或另一个 start 正在启动），`record start` 提示"收尾中，稍后再试"并退出。
 #
 #   实现上不保存 PID：`stop` 每次现场扫描 /proc，按 exe inode 认定录制进程
 #   （升级/卸载后用 comm + "<path> (deleted)" 回退），输出路径也从该进程的
@@ -88,8 +87,6 @@ SLURP_FMT="%wx%h+%x+%y"
 # 录制源：0 = 区域（slurp 框选），1 = 门户（gsr 走 xdg-desktop-portal 选源）
 PORTAL_SOURCE=0
 STOP_TIMEOUT_SEC=20                       # 等待录制进程收尾的最长秒数
-# start 等 stop 收尾释放锁的上限：stop 自身最多等 STOP_TIMEOUT_SEC，再留 3 秒收尾
-START_LOCK_TIMEOUT_SEC=$((STOP_TIMEOUT_SEC + 3))
 
 # notify / copy_path / copy_stream 在 lib.sh 里，子进程都带 `9>&-`。
 # 单例锁占用 fd 9，gsr / notify-send / wl-copy 等后台子进程一旦继承并攥住它，
@@ -150,12 +147,17 @@ find_recorder() {
     return 1
 }
 
-# 单例锁是否被占用。start 的临界区约 1 秒；stop 的临界区覆盖整个收尾等待。
-# 找到 gsr 且锁被占，多半是 stop 正在收尾它；也可能是另一个 start 刚拉起、
-# 还在 1 秒临界区内的录制。两种都先继续，框选后加锁复查时再区分。
-recording_busy() {
-    command -v flock >/dev/null 2>&1 || return 1
+# 单例锁是否被另一处 start/stop 持有。start 的临界区约 1 秒；
+# stop 的临界区覆盖整个收尾等待，最长到 STOP_TIMEOUT_SEC。
+lock_held() {
     ! flock -n "$LOCKFILE" true 2>/dev/null
+}
+
+# 锁被占用时的统一出口：提示稍后再试，不替用户排队。
+exit_busy() {
+    notify "录屏提示" "收尾中，稍后再试"
+    echo "收尾中，稍后再试" >&2
+    exit 0
 }
 
 # 从进程的 cmdline 取 -o 的输出路径（录制器启动后命令行就固定了）
@@ -166,11 +168,14 @@ recorder_output_path() {
 do_start() {
     require_recorder
 
+    # 锁被另一处 start/stop 持有（stop 收尾时会持锁到录制进程退出）。
+    if lock_held; then
+        exit_busy
+    fi
+
     # 锁空闲时仍有录制进程 = 正在录，拒绝，绝不误停。
-    # 锁被占用时继续往下走：可能是 stop 在等它退出，也可能是另一个 start
-    # 刚拉起它；两种情况都在框选后加锁复查时决定。
     local existing
-    if existing="$(find_recorder)" && ! recording_busy; then
+    if existing="$(find_recorder)"; then
         notify "录屏提示" "已在录制中（PID ${existing}）；如需重录请先 record stop"
         exit 0
     fi
@@ -189,13 +194,10 @@ do_start() {
     fi
 
     # 单例闸门：flock 独占锁。即使两个 start 并发也只有一个能进入临界区。
-    # 等待时间要覆盖 stop 等录制器退出的上限：上一段还在收尾时按 start，
-    # 会在这里等到旧进程退出、stop 释放锁，然后继续。
+    # 框选期间可能已有别的 start 抢先，也可能 stop 刚开始收尾；取不到锁就提示稍后再试。
     exec 9>"$LOCKFILE"
-    if ! flock -w "$START_LOCK_TIMEOUT_SEC" 9; then
-        notify "录屏提示" "上一段录制仍在收尾，本次忽略"
-        echo "上一段录制仍在收尾，本次忽略" >&2
-        exit 0
+    if ! flock -n 9; then
+        exit_busy
     fi
 
     # 框选期间可能已有别的 start 抢先，进锁后复查一次
@@ -258,9 +260,7 @@ do_stop() {
     # 所以这里短暂等待即可，避免"恰好撞上 start 就静默不干活"。
     exec 9>"$LOCKFILE"
     if ! flock -w 3 9; then
-        notify "录屏提示" "另一处录制操作未结束，本次忽略"
-        echo "另一处录制操作未结束，本次忽略" >&2
-        exit 0
+        exit_busy
     fi
 
     # 现场查进程：不依赖任何状态文件，因此没有陈旧状态/PID 复用问题。
@@ -305,10 +305,10 @@ do_stop() {
     notify "录屏已保存" "$REC_FILE"
 }
 
-# 正在录 → "REC"，收尾中 → "BUSY"，没在录 → "IDLE"。
+# 正在录 → "REC"，没在录 → "IDLE"。
 # 时长不报：面板要的是当前状态，不是录了多久。
 # 录制器没装且没有进行中的录制时什么都不输出：面板上那一行不出现。
-# 判定逻辑放在 lib.lua，和 status 共用同一份实现。
+# 判定逻辑放在 lib.lua，和状态面板共用同一份实现。
 do_state() {
     [[ -n $RECORDER_BIN ]] || exit 0
     local state
@@ -316,11 +316,10 @@ do_state() {
     printf '%s\n' "$state"
 }
 
-# 状态面板那一行的回车动作：锁空闲且找到录制进程 = 正在录，回车就停；
-# 锁被占用或没有进程 = 没在录（或正在收尾），回车就选区开录。
-# 判定与 start/stop 共用 find_recorder / recording_busy。
+# 状态面板那一行的回车动作：找到录制进程就停，没有就选区开录。
+# 判定与 start/stop 共用 find_recorder。
 do_toggle() {
-    if find_recorder >/dev/null && ! recording_busy; then
+    if find_recorder >/dev/null; then
         do_stop
     else
         do_start

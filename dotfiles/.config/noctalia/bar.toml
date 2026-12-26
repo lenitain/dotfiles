@@ -65,7 +65,7 @@ font_family = "Sarasa UI SC"   # 留空/省略则继承 bar.font_family，再回
 font_weight = 700              # 省略则继承 bar.font_weight（当前是 500）
 font_scale = 1.3              # 只放大文字，和 bar.font_scale 相乘，范围 0.2–2.5
 
-# 录屏开关：本地插件 widget 实时镜像 record 脚本状态（IDLE / BUSY / REC）。
+# 录屏开关：本地插件 widget 实时镜像 record 脚本状态（IDLE / REC）。
 [widget.record]
 type = "lenitain/record_button:record"
 
