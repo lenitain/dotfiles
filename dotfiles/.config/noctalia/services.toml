@@ -7,3 +7,7 @@ enable_sounds = false
 [brightness]
 # 外屏 AOC 亮度通过 DDC/CI 控制。
 enable_ddcutil = true
+
+[weather]
+# 关闭天气服务：控制中心的天气标签页与快捷入口随之隐藏，也不再请求天气接口。
+enabled = false
