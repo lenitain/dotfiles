@@ -1,9 +1,11 @@
 # 锁屏：替代 swaylock + swayidle before-sleep。
-# 壁纸留空时跟随桌面壁纸（wallpaper.toml）。
+# 壁纸留空时跟随桌面壁纸（wallpaper.toml）；关闭模糊和着色，直接显示桌面壁纸本身。
 [lockscreen]
 enabled = true
 lock_before_suspend = true
 blurred_desktop = false
+blur_intensity = 0.0
+tint_intensity = 0.0
 transition = []
 
 # 锁屏布局：登录框按显示器保存位置和尺寸。
