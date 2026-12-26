@@ -9,7 +9,7 @@ order = ["main"]
 
 [bar.main]
 position = "top"
-thickness = 40
+thickness = 30
 # 贴边：靠屏幕上沿、左右不留白，四角直角。
 margin_edge = 0
 margin_ends = 0
@@ -22,26 +22,37 @@ shadow = false
 radius = 0
 concave_edge_corners = false
 reserve_space = true
-# 只放大 bar 的文字（不影响图标、间距）；单 widget 想再调可用 [widget.<name>] font_scale。
-# 想让图标/间距也一起放大，用 bar 级 scale（会同时放大文字）。
-font_scale = 1.25
+# 图标 = 16 × scale；正文 = 14 × scale × font_scale × accessibility.font_scale。
+# scale 同时放大图标、文字和间距；font_scale 只改文字（单 widget 可用 [widget.<name>] font_scale）。
+# 当前 accessibility.font_scale 为 1.0；scale 1.25 下图标 20px，font_scale 取 16/14 ≈ 1.142857，
+# 正文 14 × 1.25 × 1.142857 = 20px，与图标同高。
+scale = 1.25
+font_scale = 1.1428571
 font_weight = 500
 
 start = ["workspaces"]
-center = ["date", "time"]
-# 右端顺序：托盘 / 录屏 / 主页 / 系统状态。
-end = ["tray", "record", "control-center", "volume", "brightness", "battery", "network"]
+center = ["clock"]
+# 右端顺序：托盘 / 录屏 / 主页 / 系统状态。模块之间插 spacer 拉开距离（macOS 菜单栏
+# 那样留白）：spacer 会排除两侧的 widget_spacing，模块间距就是 gap.length 本身。
+end = [
+  "tray",
+  "gap",
+  "record",
+  "gap",
+  "control-center",
+  "gap",
+  "volume",
+  "gap",
+  "brightness",
+  "gap",
+  "battery",
+  "gap",
+  "network",
+]
 
-# 时钟保留旧状态面板的「月-日 周几 时:分」格式，拆成日期 + 时间两个 widget。
-[widget.date]
-type = "clock"
-format = "{:%m-%d %a}"
-color = "on_surface_variant"
-
-[widget.time]
-type = "clock"
-format = "{:%H:%M}"
-font_weight = 700
+# 时钟：单个 clock widget 合并显示「月-日 周几 时:分」，使用默认配色与字重。
+[widget.clock]
+format = "{:%m-%d %a %H:%M}"
 
 # 工作区：编号文字 + 胶囊。三级配色：空工作区中性灰、有窗口但未聚焦用柔和的
 # 绿容器色（表面色混 30% 主色）、聚焦用主色亮绿。
@@ -59,3 +70,9 @@ type = "lenitain/record_button:record"
 # 托盘：图标直接展开显示。
 [widget.tray]
 icon_type = "symbolic"
+
+# 右端模块间隔：纯布局占位，不可点击。模块间距就是这里的 length（不叠加两侧的
+# widget_spacing）；想再调间距只改这一处。
+[widget.gap]
+type = "spacer"
+length = 16
