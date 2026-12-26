@@ -7,7 +7,7 @@ blurred_desktop = false
 transition = []
 
 # 锁屏布局：登录框按显示器保存位置和尺寸。
-# 登录框的媒体信息与播放控件关闭，只保留天气。
+# 登录框的媒体信息、播放控件与天气全部关闭。
 [lockscreen_widgets]
 enabled = false
 schema_version = 2
@@ -45,7 +45,7 @@ show_media_controls = false
 show_password_reveal = true
 show_session_buttons = true
 show_unlock_hint = true
-show_weather = true
+show_weather = false
 
 [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
 box_height = 196.0
@@ -74,4 +74,4 @@ show_media_controls = false
 show_password_reveal = true
 show_session_buttons = true
 show_unlock_hint = true
-show_weather = true
+show_weather = false
