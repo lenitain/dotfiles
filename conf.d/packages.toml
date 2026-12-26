@@ -87,7 +87,6 @@
 "pacman:libnotify" = "latest"
 "pacman:umbriel" = "latest"
 "pacman:noctalia" = "latest"
-"pacman:hyprpicker" = "latest"
 "pacman:gvfs-mtp" = "latest"
 "pacman:udisks2" = "latest"
 "pacman:ruff" = "latest"

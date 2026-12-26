@@ -1,68 +1,61 @@
-# 顶栏：替代旧的 fuzzel 状态面板（Mod+R）。状态读数改成常驻 widget。
+# 顶栏：贴边的全宽 bar——左 工作区 / 中 时钟 / 右 托盘、快捷操作、系统状态。
+#
+# 不使用 widget 胶囊：widget 直接排列在 bar 背景上。bar 背景保持不透明
+# （background_opacity = 1.0）：Noctalia 的贴附面板（控制中心、壁纸、会话）会
+# 继承宿主 bar 的 background_opacity，bar 设为透明时这些下拉面板的底色也会
+# 跟着变透明。
 [bar]
 order = ["main"]
 
 [bar.main]
 position = "top"
-thickness = 30
-margin_edge = 8
-margin_ends = 100
+thickness = 40
+# 贴边：靠屏幕上沿、左右不留白，四角直角。
+margin_edge = 0
+margin_ends = 0
 padding = 14
 widget_spacing = 8
-radius = 12
 background_opacity = 1.0
-shadow = true
+# 背景不透明，用不到 compositor_blur。
+compositor_blur = false
+shadow = false
+radius = 0
+concave_edge_corners = false
 reserve_space = true
+# 只放大 bar 的文字（不影响图标、间距）；单 widget 想再调可用 [widget.<name>] font_scale。
+# 想让图标/间距也一起放大，用 bar 级 scale（会同时放大文字）。
+font_scale = 1.25
+font_weight = 500
+
 start = ["workspaces"]
-center = ["clock"]
-end = [
-  "tray",
-  "group:quick",
-  "group:status",
-  "control-center",
-]
+center = ["date", "time"]
+# 右端顺序：托盘 / 录屏 / 主页 / 系统状态。
+end = ["tray", "record", "control-center", "volume", "brightness", "battery", "network"]
 
-# 右侧分组：快捷开关（录屏）与系统状态（音量 / 亮度 / 电池 / 网络）。
-# 使用 surface_container 柔和胶囊，组间留 8px 间距，组内用更紧的间距保持整体感。
-[[bar.main.capsule_group]]
-id = "quick"
-members = ["record"]
-fill = "surface_container"
-opacity = 0.92
-padding = 6.0
-border = "outline_variant"
-border_width = 1.0
-widget_spacing = 6
+# 时钟保留旧状态面板的「月-日 周几 时:分」格式，拆成日期 + 时间两个 widget。
+[widget.date]
+type = "clock"
+format = "{:%m-%d %a}"
+color = "on_surface_variant"
 
-[[bar.main.capsule_group]]
-id = "status"
-members = ["volume", "brightness", "battery", "network"]
-fill = "surface_container"
-opacity = 0.92
-padding = 6.0
-border = "outline_variant"
-border_width = 1.0
-widget_spacing = 8
+[widget.time]
+type = "clock"
+format = "{:%H:%M}"
+font_weight = 700
 
-# 时钟：保留旧状态面板的「月-日 周几 时:分」格式。
-[widget.clock]
-format = "{:%m-%d %a %H:%M}"
-
-# 工作区：编号文字 + 胶囊。
+# 工作区：编号文字 + 胶囊。三级配色：空工作区中性灰、有窗口但未聚焦用柔和的
+# 绿容器色（表面色混 30% 主色）、聚焦用主色亮绿。
 [widget.workspaces]
 style = "regular"
 show_labels = true
 label_source = "id"
+empty_color = "outline_variant"
+occupied_color = "secondary_container"
 
 # 录屏开关：本地插件 widget 实时镜像 record 脚本状态（IDLE / BUSY / REC）。
 [widget.record]
 type = "lenitain/record_button:record"
 
-# 控制中心：与右侧胶囊组同色的独立按钮，作为右端的视觉终点。
-[widget.control-center]
-capsule = true
-capsule_fill = "surface_container"
-capsule_opacity = 0.92
-capsule_padding = 6.0
-capsule_border = "outline_variant"
-capsule_border_width = 1.0
+# 托盘：图标直接展开显示。
+[widget.tray]
+icon_type = "symbolic"
