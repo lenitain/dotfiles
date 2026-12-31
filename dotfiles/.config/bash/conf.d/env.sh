@@ -14,8 +14,8 @@ export ORT_DISABLE_TELEMETRY=1
 export QT_QPA_PLATFORMTHEME=gtk3
 
 # ─── PATH ───
-# 只补手工加的三处；~/.cargo/bin 与 go install 的产物都由 mise 负责。
-for _bash_path_dir in "$HOME/.local/bin" "$HOME/.local/bin/scripts" "$HOME/.moon/bin"; do
+# 只补手工加的两处；~/.cargo/bin 与 go install 的产物都由 mise 负责。
+for _bash_path_dir in "$HOME/.local/bin" "$HOME/.local/bin/scripts"; do
     [ -d "$_bash_path_dir" ] || continue
     case ":$PATH:" in
         *":$_bash_path_dir:"*) ;;
