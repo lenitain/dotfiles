@@ -1,0 +1,40 @@
+# jjui 配置 —— Gruvbox Material Dark Medium
+#
+# 完整主题在 themes/gruvbox-material.toml，调色板严格取自
+# sainnhe/gruvbox-material（medium background + material foreground）。
+# 这里只做两件事：选主题，并把 jj 的 VCS 颜色层钉到同一调色板上。
+
+[ui]
+theme = "gruvbox-material"
+# 关闭选中背景与周围底色的混合（jjui 会按比例算出调色板之外的中间色）
+background_blend = 0.0
+
+[ui.colors]
+# jjui 启动时读取 `jj config list --include-defaults`，其中的 colors.*（diff *、
+# bookmark、change_id、commit_id、conflict）会在主题之后叠加。jj 默认值只是 ANSI
+# 色名，这里用上游 gruvbox-material 对应的 hex 钉死，保证不依赖终端 ANSI 调色板。
+# 映射：jj 默认色相 → gruvbox-material 16 色（foot/nvim 的 ANSI 映射同源）
+#   green #A9B665  red #EA6962  yellow #D8A657  blue #7DAEA3
+#   purple #D3869B  aqua #89B482
+# "diff modified" 取上游 Changed = Blue（与 DiffChange 背景 bg_diff_blue 同语义）；
+# "diff renamed" 沿用 jj 默认 cyan → Aqua；"diff copied" / "diff added" → Green。
+# 这些键同时会被 jjui 派生为 details 与 annotation 的 added / deleted / modified /
+# renamed / copied 角色。
+"diff added" = { fg = "#A9B665" }
+"diff removed" = { fg = "#EA6962" }
+"diff modified" = { fg = "#7DAEA3" }
+"diff renamed" = { fg = "#89B482" }
+"diff copied" = { fg = "#A9B665" }
+"bookmark" = { fg = "#D3869B" }
+"change_id" = { fg = "#D3869B" }
+"commit_id" = { fg = "#7DAEA3" }
+"conflict" = { fg = "#EA6962", bold = true }
+
+[preview]
+# 启动时直接展开 preview 面板，无需先按 p
+show_at_start = true
+# 全局 ui.diff-formatter = hunk 时，jj 会把 diff 交给外部工具；它的 stdout 是管道，
+# hunk 脚本里的 git diff --color=auto 会关掉颜色。preview 单独用内置 formatter 输出带 ANSI 的 diff。
+revision_command = ["--config", "ui.diff-formatter=:git", "show", "--color", "always", "-r", "$change_id"]
+file_command = ["--config", "ui.diff-formatter=:git", "diff", "--color", "always", "-r", "$change_id", "$file"]
+evolog_command = ["--config", "ui.diff-formatter=:git", "evolog", "--color", "always", "-r", "$commit_id", "-p", "-n", "1"]

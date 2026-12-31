@@ -1,0 +1,8 @@
+# 音量 / 亮度等屏幕 OSD：替代 swayosd。
+[osd]
+position = "top_center"
+orientation = "horizontal"
+# 对齐旧 swayosd duration = 1000。
+hide_delay_ms = 1000
+# 旧 swayosd 用屏高 10% 作顶边距；这里用绝对像素，按实际观感微调。
+offset_y = 80

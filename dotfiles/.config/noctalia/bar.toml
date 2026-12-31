@@ -1,0 +1,86 @@
+# 顶栏：贴屏幕上沿、左右各留 100px 的 bar——左 工作区 / 中 时钟 / 右 托盘、快捷操作、系统状态。
+#
+# 圆角沿用 Noctalia 默认形态：radius = 12 + concave_edge_corners = true，配合
+# margin_ends = 100，贴着屏幕上沿的左右两角是内凹圆角（向外翻入两侧留白），
+# 下侧两角是普通 12px 圆角。
+#
+# 不使用 widget 胶囊：widget 直接排列在 bar 背景上。bar 背景保持不透明
+# （background_opacity = 1.0）：Noctalia 的贴附面板（控制中心、壁纸、会话）会
+# 继承宿主 bar 的 background_opacity，bar 设为透明时这些下拉面板的底色也会
+# 跟着变透明。
+[bar]
+order = ["main"]
+
+[bar.main]
+position = "top"
+thickness = 36
+# Noctalia 默认圆角形态：上沿贴边，左右各留 100px；radius 12，贴屏幕边缘的
+# 两个角由 concave_edge_corners 转为内凹圆角。
+margin_edge = 0
+margin_ends = 100
+padding = 14
+widget_spacing = 8
+background_opacity = 1.0
+# 背景不透明，用不到 compositor_blur。
+compositor_blur = false
+# 默认外阴影：继承全局 [shell.shadow]（direction = "down"、alpha = 0.55、12px 模糊）。
+shadow = true
+radius = 12
+concave_edge_corners = true
+reserve_space = true
+# 图标 = 16 × scale；正文 = 14 × scale × font_scale × accessibility.font_scale。
+# scale 同时放大图标、文字和间距；font_scale 只改文字（单 widget 可用 [widget.<name>] font_scale）。
+# 当前 accessibility.font_scale 为 1.0；scale 1.25 下图标 20px，font_scale 取 16/14 ≈ 1.142857，
+# 正文 14 × 1.25 × 1.142857 = 20px，与图标同高。
+scale = 1.25
+font_weight = 500
+
+start = ["workspaces"]
+center = ["clock"]
+# 右端顺序：托盘 / 录屏 / 系统状态。模块之间插 spacer 拉开距离（macOS 菜单栏
+# 那样留白）：spacer 会排除两侧的 widget_spacing，模块间距就是 gap.length 本身。
+end = [
+  "tray",
+  "gap",
+  "record",
+  "gap",
+  "volume",
+  "gap",
+  "brightness",
+  "gap",
+  "battery",
+  "gap",
+  "network",
+]
+
+# 时钟：单个 clock widget 合并显示「月日 周几 时:分」，使用默认配色与字重。
+# zh_CN 下 %a 是单个汉字（一…日），前面的「周」拼出「周一」…「周日」；
+# %-m/%-d 去掉前导零（1月5日 而不是 01月05日）。
+[widget.clock]
+format = "{:%-m月%-d日 周%a %H:%M}"
+
+[widget.workspaces]
+style = "regular"
+show_labels = true
+label_source = "id"
+empty_color = "surface_container"
+occupied_color = "surface_container"
+focused_color = "hover"
+scale = 1.3
+font_family = "Sarasa UI SC"   # 留空/省略则继承 bar.font_family，再回退到 shell.font_family
+font_weight = 700              # 省略则继承 bar.font_weight（当前是 500）
+font_scale = 1.2            # 只放大文字，和 bar.font_scale 相乘，范围 0.2–2.5
+
+# 录屏开关：本地插件 widget 实时镜像 record 脚本状态（IDLE / REC）。
+[widget.record]
+type = "lenitain/record_button:record"
+
+# 托盘：图标直接展开显示。
+[widget.tray]
+icon_type = "symbolic"
+
+# 右端模块间隔：纯布局占位，不可点击。模块间距就是这里的 length（不叠加两侧的
+# widget_spacing）；想再调间距只改这一处。
+[widget.gap]
+type = "spacer"
+length = 14

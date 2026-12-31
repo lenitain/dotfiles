@@ -1,0 +1,3 @@
+# 控制中心（顶栏下拉面板）：隐藏 Media 标签页；Home 页的媒体卡片保持不变。
+[control_center]
+hidden_tabs = ["media"]

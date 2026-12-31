@@ -1,0 +1,25 @@
+---
+# node.yml 的模板（入库）。真实 node.yml 已 gitignore，密文 secrets/xray-node.yml.age。
+#
+# 本仓库只描述一个节点；多节点需要把身份拆到 host_vars/<host>.yml。
+#
+# 首次部署一台新 VPS 时不要照抄本文件手填密钥，直接跑：
+#   mise run xray-gen-keys
+# 它会填好四个密钥字段，服务端参数用下面的默认值。
+#
+# 轮换密钥（已有客户端会全部断连）：
+#   mise run xray-gen-keys -- --force
+#   mise run secrets-encrypt
+#   mise run xray-deploy
+#   mise run xray-gen-singbox
+
+xray_port: 8443
+xray_dest: "www.cloudflare.com:443"
+xray_server_names:
+  - "www.cloudflare.com"
+xray_flow: "xtls-rprx-vision"
+
+xray_uuid: ""
+xray_private_key: ""
+xray_public_key: ""
+xray_short_id: ""

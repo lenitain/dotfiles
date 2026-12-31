@@ -1,0 +1,135 @@
+# Gruvbox Material Dark Medium —— jjui 主题
+#
+# 配色严格取自上游 sainnhe/gruvbox-material（dark + medium background + material foreground）：
+#   bg_dim #1B1B1B  bg0 #282828  bg1 #32302F  bg2 #32302F  bg3 #45403D  bg4 #45403D
+#   bg5 #5A524C    bg_visual_red #4C3432  bg_visual_yellow #4F422E  bg_visual_green #3B4439
+#   bg_visual_blue #374141  bg_visual_purple #443840
+#   fg0 #D4BE98  fg1 #DDC7A1  grey0 #7C6F64  grey1 #928374  grey2 #A89984
+#   red #EA6962  orange #E78A4E  yellow #D8A657  green #A9B665
+#   aqua #89B482  blue #7DAEA3  purple #D3869B
+#
+# 语义对照上游 colors/gruvbox-material.vim 的默认高亮（dark + medium + 默认选项）：
+#   Normal          fg0 on bg0      Float / Pmenu    fg1 on bg3
+#   FloatBorder     grey1           Title            orange bold
+#   SpecialKey      orange          Comment          grey1 italic
+#   Keyword         red             String / Function green
+#   Number          purple          Type / Class     yellow
+#   Constant        aqua            Search           bg0 on bg_green
+#   StatusLine      fg1 on bg_statusline1
+#   CursorLine      bg1             Visual           bg3
+#   DiffAdd/Change/Delete 背景 bg_diff_green / bg_diff_blue / bg_diff_red
+#
+# jj 自身的 VCS 颜色（diff * / bookmark / change_id / commit_id / conflict）会在主题
+# 之后叠加，统一在 config.toml 的 [ui.colors] 用上游 hex 钉死，避免依赖终端 ANSI
+# 调色板；details 与 annotation 用到的 added、deleted 等别名由 jjui 从 "diff *"
+# 自动派生，不另设前景色，选中行只在原色上叠 Visual 底色。
+#
+# 选中 / 悬停样式（前景保持各角色原色，不做反色）：
+#   - 底色 bg0 的区域（revisions / oplog / evolog / annotation / details）：
+#     Visual 的 bg3 #45403D
+#   - 底色 bg3 的弹窗（confirmation / choose / picker / revset completion / git / bookmarks / status overlay）：
+#     高一级的 bg5 #5A524C
+#   - 弹窗背景统一 bg3（Pmenu / Float），边框 grey1，说明文字 grey2（PmenuExtra）
+
+[colors]
+# ── 全局 ────────────────────────────────────────────────────────────
+"text" = { fg = "#D4BE98" }
+"dimmed" = { fg = "#928374" }
+"border" = { fg = "#928374" }
+"title" = { fg = "#E78A4E", bold = true }
+"shortcut" = { fg = "#D8A657" }
+"matched" = { fg = "#A9B665", bold = true }
+"success" = { fg = "#A9B665" }
+"error" = { fg = "#EA6962" }
+# 兜底选中底色（bg3 弹窗 / status overlay）：bg5 #5A524C。
+# 只设 bg，不设 fg，选中行各角色沿用原本前景色。
+":selected" = { bg = "#5A524C" }
+
+# ── 操作标记 ────────────────────────────────────────────────────────
+"source_marker" = { fg = "#282828", bg = "#89B482", bold = true }
+"target_marker" = { fg = "#282828", bg = "#EA6962", bold = true }
+
+# ── 语法高亮（chroma → jjui syntax 角色）────────────────────────────
+"syntax keyword" = { fg = "#EA6962" }
+"syntax string" = { fg = "#A9B665" }
+"syntax number" = { fg = "#D3869B" }
+"syntax comment" = { fg = "#928374", italic = true }
+"syntax function" = { fg = "#A9B665" }
+"syntax type" = { fg = "#D8A657" }
+"syntax class" = { fg = "#D8A657" }
+"syntax text" = { fg = "#D4BE98" }
+
+# ── 底部状态栏 ──────────────────────────────────────────────────────
+"status" = { bg = "#45403D" }
+"status title" = { fg = "#282828", bg = "#A9B665", bold = true }
+"status shortcut" = { fg = "#D8A657" }
+"status dimmed" = { fg = "#928374" }
+
+# ── Revset 输入栏 / 补全 ────────────────────────────────────────────
+"revset text" = { fg = "#D4BE98", bold = true }
+"revset completion" = { bg = "#45403D" }
+"revset completion text" = { fg = "#D4BE98", bold = false }
+"revset completion matched" = { fg = "#A9B665", bold = true }
+"revset completion dimmed" = { fg = "#A89984" }
+
+# ── 主列表（revisions / oplog / evolog）─────────────────────────────
+# revisions 不设基底背景：未选中行沿用终端背景 bg0（foot 同为 gruvbox-material），
+# 避免 revisions text/dimmed 的 bg 渗入书签输入等行内操作，在选中行上盖出色块。
+# 选中行：Visual 的 bg3 #45403D，前景保持各角色原色（matched 同为 green）
+"revisions:selected" = { bg = "#45403D" }
+"revisions details:selected" = { bg = "#45403D" }
+
+"oplog" = { bg = "#282828" }
+"oplog:selected" = { bg = "#45403D" }
+
+"evolog:selected" = { bg = "#45403D" }
+
+# ── Annotation（行内审阅 / 评论）────────────────────────────────────
+"annotation" = { bg = "#282828" }
+# 选中行：Visual 的 bg3 #45403D，前景保持原色
+"annotation:selected" = { bg = "#45403D" }
+
+# ── Preview / Diff ─────────────────────────────────────────────────
+"preview" = { bg = "#282828" }
+"diff" = { bg = "#282828" }
+
+# ── 弹窗（统一 bg3 + grey1 边框）────────────────────────────────────
+"help" = { bg = "#45403D" }
+"help dimmed" = { fg = "#A89984" }
+"help desc" = { fg = "#D4BE98" }
+
+"confirmation" = { bg = "#45403D" }
+"confirmation text" = { fg = "#D8A657", bold = true }
+# 确认框选中项：底色 bg3 #45403D 上用 bg5 #5A524C，前景保持原色
+"confirmation:selected" = { bg = "#5A524C", bold = true }
+"confirmation dimmed" = { fg = "#A89984" }
+# details / describe 的确认框以 revisions 为 scope，annotation 退出确认框以
+# annotation 为 scope；不覆盖的话会继承主界面的 bg3/bg0，且选中项会被
+# revisions:selected、annotation:selected 抢先覆盖。
+"revisions confirmation" = { bg = "#45403D" }
+"revisions confirmation:selected" = { bg = "#5A524C", bold = true }
+"annotation confirmation" = { bg = "#45403D" }
+"annotation confirmation:selected" = { bg = "#5A524C", bold = true }
+
+"undo" = { bg = "#45403D" }
+"undo confirmation:selected" = { bg = "#5A524C", bold = true }
+"redo" = { bg = "#45403D" }
+"redo confirmation:selected" = { bg = "#5A524C", bold = true }
+
+"choose" = { bg = "#45403D" }
+"choose input" = { fg = "#D4BE98" }
+
+"input" = { bg = "#45403D" }
+"password" = { bg = "#45403D" }
+
+"picker" = { bg = "#45403D" }
+"picker dimmed" = { fg = "#A89984" }
+
+"git" = { bg = "#45403D" }
+"git dimmed" = { fg = "#A89984" }
+
+"bookmarks" = { bg = "#45403D" }
+"bookmarks dimmed" = { fg = "#A89984" }
+# 选中行不单独覆盖：沿用 :selected 的 bg（bg3 上的 bg5）与 bookmark/deleted 原前景色
+
+"flash" = { bg = "#45403D" }

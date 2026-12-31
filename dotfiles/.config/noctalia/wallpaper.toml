@@ -1,0 +1,8 @@
+# 壁纸：替代 swaybg autostart。
+[wallpaper]
+enabled = true
+fill_mode = "crop"
+directory = "~/.local/share/wallpapers"
+
+[wallpaper.default]
+path = "~/.local/share/wallpapers/starry-night-sky.png"

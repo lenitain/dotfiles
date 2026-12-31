@@ -1,0 +1,70 @@
+/*
+* GTK Colors - Gruvbox Material Dark Medium
+*
+* GTK3 loads this file directly. GTK4 (gtk-4.0/gtk.css) imports it for the
+* same @define-color definitions; the GTK4-only :root custom properties live
+* there because GTK3 aborts parsing on the :root pseudo-class.
+*/
+
+@define-color accent_color #a9b665;
+@define-color accent_bg_color #a9b665;
+@define-color accent_fg_color #282828;
+
+@define-color destructive_color #ea6962;
+@define-color destructive_bg_color #ea6962;
+@define-color destructive_fg_color #282828;
+
+@define-color error_color #ea6962;
+@define-color error_bg_color #ea6962;
+@define-color error_fg_color #282828;
+
+@define-color window_bg_color #282828;
+@define-color window_fg_color #d4be98;
+
+@define-color view_bg_color #282828;
+@define-color view_fg_color #d4be98;
+
+@define-color headerbar_bg_color #282828;
+@define-color headerbar_fg_color #d4be98;
+@define-color headerbar_backdrop_color @window_bg_color;
+
+@define-color popover_bg_color #45403d;
+@define-color popover_fg_color #d4be98;
+
+@define-color card_bg_color #45403d;
+@define-color card_fg_color #d4be98;
+
+@define-color dialog_bg_color #282828;
+@define-color dialog_fg_color #d4be98;
+
+@define-color overview_bg_color #45403d;
+@define-color overview_fg_color #d4be98;
+
+@define-color sidebar_bg_color #45403d;
+@define-color sidebar_fg_color #d4be98;
+@define-color sidebar_backdrop_color @window_bg_color;
+@define-color sidebar_border_color @window_bg_color;
+
+@define-color secondary_sidebar_bg_color #282828;
+@define-color secondary_sidebar_fg_color #d4be98;
+
+@define-color warning_color #d8a657;
+@define-color warning_bg_color #4f422e;
+@define-color warning_fg_color #d4be98;
+
+@define-color success_color #89b482;
+@define-color success_bg_color #3b4439;
+@define-color success_fg_color #d4be98;
+
+/* Selection：gruvbox-material 的 Visual 默认 grey background → bg3 #45403d，
+ * 前景保持 window_fg_color；accent_* 仍给按钮/开关等强调色，不参与选中 */
+@define-color theme_selected_bg_color #45403d;
+@define-color theme_selected_fg_color #d4be98;
+
+/* Backdrop/unfocused states */
+@define-color theme_unfocused_fg_color @window_fg_color;
+@define-color theme_unfocused_text_color @view_fg_color;
+@define-color theme_unfocused_bg_color @window_bg_color;
+@define-color theme_unfocused_base_color @window_bg_color;
+@define-color theme_unfocused_selected_bg_color #45403d;
+@define-color theme_unfocused_selected_fg_color #d4be98;

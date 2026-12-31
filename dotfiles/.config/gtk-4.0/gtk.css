@@ -1,0 +1,64 @@
+/*
+* GTK4 (libadwaita) colors - Gruvbox Material Dark Medium
+*
+* @define-color comes from the GTK3 file (same palette). The :root custom
+* properties live here because GTK3 aborts parsing on the :root pseudo-class.
+*/
+
+@import url("../gtk-3.0/gtk.css");
+
+:root {
+  --accent-color: #a9b665;
+  --accent-bg-color: #a9b665;
+  --accent-fg-color: #282828;
+
+  --destructive-color: #ea6962;
+  --destructive-bg-color: #ea6962;
+  --destructive-fg-color: #282828;
+
+  --error-color: #ea6962;
+  --error-bg-color: #ea6962;
+  --error-fg-color: #282828;
+
+  --window-bg-color: #282828;
+  --window-fg-color: #d4be98;
+
+  --view-bg-color: #282828;
+  --view-fg-color: #d4be98;
+
+  --headerbar-bg-color: #282828;
+  --headerbar-fg-color: #d4be98;
+  --headerbar-backdrop-color: #282828;
+
+  --popover-bg-color: #45403d;
+  --popover-fg-color: #d4be98;
+
+  --card-bg-color: #45403d;
+  --card-fg-color: #d4be98;
+
+  --dialog-bg-color: #282828;
+  --dialog-fg-color: #d4be98;
+
+  --overview-bg-color: #45403d;
+  --overview-fg-color: #d4be98;
+
+  --sidebar-bg-color: #45403d;
+  --sidebar-fg-color: #d4be98;
+  --sidebar-backdrop-color: #282828;
+  --sidebar-border-color: #282828;
+
+  --secondary-sidebar-bg-color: #282828;
+  --secondary-sidebar-fg-color: #d4be98;
+  --secondary-sidebar-backdrop-color: #282828;
+  --secondary-sidebar-border-color: #282828;
+
+  --warning-color: #d8a657;
+  --warning-bg-color: #4f422e;
+  --warning-fg-color: #d4be98;
+
+  --success-color: #89b482;
+  --success-bg-color: #3b4439;
+  --success-fg-color: #d4be98;
+
+  --shade-color: rgba(0, 0, 0, 0.36);
+}

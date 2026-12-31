@@ -1,0 +1,49 @@
+#!/usr/bin/luajit
+-- 切换当前工作区所有列的 tab group 显示（Mod+W）。
+--
+-- 沿用原 Mod+W 的 column-toggle-tabbed，只是对整个工作区逐列执行：
+-- 普通列变成 tab group（出现 tab bar），tab group 再按则恢复堆叠。
+-- 与 resize-workspace 一样逐列聚焦、逐列切换，最后把焦点还回去。
+
+local dir = arg[0]:match("^(.*)/") or "."
+package.path = dir .. "/?.lua;" .. package.path
+local lib = require("lib")
+local workspace = require("workspace")
+
+local function die(msg)
+    io.stderr:write("toggle-tab-bar: ", msg, "\n")
+    os.exit(1)
+end
+
+local focused_ws, ws_err = workspace.focused_workspace()
+if not focused_ws then die(ws_err) end
+
+local ws_layout = lib.field(focused_ws, "layout")
+if ws_layout ~= "scrolling" then
+    die("工作区 " .. lib.field(focused_ws, "name") .. " 用的是 " .. ws_layout ..
+        " 布局，tab bar 切换只对滚动布局有意义")
+end
+
+local windows, win_err = workspace.tiled_windows(lib.field(focused_ws, "id"))
+if not windows then die(win_err) end
+local columns = workspace.columns(windows)
+
+local restored, restore_err = workspace.with_restored_focus(function()
+    for _, column in ipairs(columns) do
+        local target = workspace.column_target(column.windows)
+        if target then
+            local id = lib.field(target, "id")
+            local ok, err = workspace.focus(id)
+            if ok then
+                ok, err = workspace.action("column-toggle-tabbed")
+            end
+            if not ok then
+                io.stderr:write("toggle-tab-bar: 第 " .. column.index .. " 列失败: " .. tostring(err) .. "\n")
+            end
+        end
+    end
+end)
+
+if not restored then
+    io.stderr:write("toggle-tab-bar: 焦点还回去失败: ", tostring(restore_err), "\n")
+end

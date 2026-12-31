@@ -1,0 +1,40 @@
+{
+  "name": "gruvbox-material",
+  "type": "dark",
+  "colors": {
+    "divider": "#928374",
+    "hint": "#928374",
+    "statusline": "#928374",
+    "tag": { "fg": "#E78A4E", "bold": true },
+    "subtitle": { "fg": "#E78A4E", "bold": true },
+    "system_notice_label": { "fg": "#7DAEA3", "bold": true },
+    "system_notice_text": "#A89984",
+    "dim": "#7C6F64",
+    "warning": "#D8A657",
+    "green": "#A9B665",
+    "red": "#EA6962",
+    "diff_added": "#A9B665",
+    "diff_removed": "#EA6962",
+    "diff_added_marker": "#A9B665",
+    "diff_removed_marker": "#EA6962",
+    "approval_button_inactive": { "bg": "#A9B665", "fg": "#282828", "bold": true },
+    "selected_completion": { "fg": "#A9B665", "bold": true },
+    "permission_auto": "#D8A657",
+    "user_card_marker": "#7C6F64",
+    "user_card_accent": "#A9B665",
+    "inline_code": "#A9B665",
+    "task_completed": "#A9B665",
+    "tool_stdout": "#A89984",
+    "tool_stderr": "#EA6962",
+    "link": "#7DAEA3"
+  },
+  "syntax": {
+    "keyword": "#EA6962",
+    "string": "#A9B665",
+    "number": "#D3869B",
+    "comment": "#928374",
+    "function": "#A9B665",
+    "variable": "#89B482",
+    "operator": "#E78A4E"
+  }
+}

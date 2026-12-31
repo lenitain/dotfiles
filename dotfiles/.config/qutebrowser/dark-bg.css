@@ -1,0 +1,10 @@
+/*
+ * 和 threshold.background 配合：
+ * bg0 (#282828) 亮度低于 threshold 87 → darkmode 不反转它
+ * 所以直接写 bg0 即可，不会被改成纯黑
+ *
+ * 由 config.py 的 content.user_stylesheets 加载
+ */
+html, body {
+    background-color: #282828 !important;
+}

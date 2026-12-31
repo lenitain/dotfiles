@@ -1,0 +1,51 @@
+# 工具来源分四类：
+#   ① 语言运行时        → mise 内建插件（core:*）
+#   ② 成品（独立二进制）→ GitHub Release（aqua:* / github:*，自带 checksum / 签名）
+#   ③ 语言生态工具      → 语言包管理器（npm: / go: / cargo:）
+#   ④ 纯资产            → GitHub Release zip + postinstall（when = "always"）
+# 有 mise 原生 shorthand 的一律写 shorthand，来源由 registry 决定；
+# registry 换后端时用 `mise backends switch -g` 迁移。
+
+[tools]
+# ── ① 运行时 / 工具链 ─────────────────────────────────────────────
+zig = "latest"
+go = "latest"
+koka = "latest"
+node = "latest"
+bun = "latest"
+ghc = "latest" 
+rust = [
+  { version = "stable", profile = "default", components = ["rust-src"], mr_boxington = true },
+  { version = "nightly", profile = "minimal", components = ["miri", "rust-src"], mr_boxington = true },
+]
+"mr-boxington" = "latest"
+
+# ── ② 成品：上游发 GitHub Release ─────────────────────────────────
+cargo-deny = "latest"           # aqua:EmbarkStudios/cargo-deny
+golangci-lint = "latest"        # aqua:golangci/golangci-lint
+jjui = "latest"                 # aqua:idursun/jjui
+"github:vercel-labs/fx" = "latest"
+"github:HalFrgrd/flyline" = "latest"
+"github:qu8n/mddog" = "latest"
+
+# ── ③ 语言生态工具：跟包管理器走 ─────────────────────────────────
+"npm:typescript" = "latest"
+"npm:eslint_d" = "latest"
+
+# ── ④ 纯资产：GitHub Release zip，postinstall 落到用户目录 ─────────
+# mise 负责版本解析/下载/解包；落盘与外部命令由各自的脚本做。
+# when = "always" 让每次 mise install 都能补回被删的目标目录；脚本按 marker 幂等跳过。
+# 落地脚本都在 post-install/<工具>/install.sh, 由 lib/mise-tool.sh 提供目录/版本定位。
+# Intel One Mono 是西文主字体（0.614em 一格）；中文由 pacman 包 ttf-sarasa-gothic 的
+# Sarasa Mono SC 兜底（见 packages.toml 和 dotfiles/.config/fontconfig/fonts.conf）。
+[tools."github:intel/intel-one-mono"]
+version = "latest"
+asset_pattern = "intel-one-mono-ttf.zip"
+postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/post-install/intel-one-mono/install.sh"', when = "always" }
+
+# 万象拼音是数据包，没有可执行文件；postinstall 负责复制到 fcitx5 的 RIME
+# 目录、重建缓存并注册 rime。
+[tools."github:amzxyz/rime-wanxiang"]
+version = "latest"
+asset_pattern = "rime-wanxiang-base.zip"
+postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/post-install/rime-wanxiang/install.sh"', when = "always" }

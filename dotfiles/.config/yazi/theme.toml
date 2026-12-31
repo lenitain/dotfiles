@@ -1,0 +1,273 @@
+# vim:fileencoding=utf-8:foldmethod=marker
+#
+# Gruvbox Material Dark Medium —— yazi 主题（全部颜色都在本文件，不再使用 flavor）
+#
+# 配色取自上游 sainnhe/gruvbox-material（dark + medium background + material foreground）：
+#   bg_dim #1B1B1B  bg0 #282828  bg1 #32302F  bg2 #32302F  bg3 #45403D  bg4 #45403D
+#   bg5 #5A524C    bg_visual_red #4C3432  bg_visual_yellow #4F422E  bg_visual_green #3B4439
+#   bg_visual_blue #374141  bg_visual_purple #443840
+#   fg0 #D4BE98  fg1 #DDC7A1  grey0 #7C6F64  grey1 #928374  grey2 #A89984
+#   red #EA6962  orange #E78A4E  yellow #D8A657  green #A9B665
+#   aqua #89B482  blue #7DAEA3  purple #D3869B
+#
+# 选中 / 悬停底色用上游 Visual 默认的 grey background：bg3 #45403D，前景保持原色。
+# 管理器条目的悬停底色由 init.lua 的 Entity:style() 统一画 #45403D，
+# 这里 [indicator] 只负责加粗。
+#
+# 文件颜色沿用 GNU ls 的分类（ANSI 色名跟随终端调色板），不加粗；
+# 加粗留给光标所在条目。
+
+# : Manager {{{
+
+[mgr]
+cwd = { fg = "#89b482" }
+
+# Find
+find_keyword  = { fg = "#d8a657", bold = true, italic = true, underline = true }
+find_position = { fg = "#d3869b", bg = "reset", bold = true, italic = true }
+
+# Marker
+marker_copied   = { fg = "#a9b665", bg = "#a9b665" }
+marker_cut      = { fg = "#ea6962", bg = "#ea6962" }
+marker_marked   = { fg = "#89b482", bg = "#89b482" }
+marker_selected = { fg = "#d8a657", bg = "#d8a657" }
+
+# Count
+count_copied   = { fg = "#282828", bg = "#a9b665" }
+count_cut      = { fg = "#282828", bg = "#ea6962" }
+count_selected = { fg = "#282828", bg = "#d8a657" }
+
+# Border
+border_symbol = "│"
+border_style  = { fg = "#45403d" }
+
+# : }}}
+
+
+# : Indicator {{{
+
+[indicator]
+# 悬停底色由 init.lua 统一设为 Visual bg3（#45403d），这里只保留加粗
+parent  = { bold = true }
+current = { bold = true }
+preview = { bold = true }
+padding = { open = "", close = "" }
+
+# : }}}
+
+
+# : Tabs {{{
+
+[tabs]
+# 活动 tab：底色 bg3 #45403d，文字统一 fg0
+active   = { fg = "#d4be98", bg = "#45403d", bold = true }
+inactive = { fg = "#d4be98", bg = "#32302f" }
+
+# : }}}
+
+
+# : Mode {{{
+
+[mode]
+
+normal_main = { fg = "#282828", bg = "#7daea3", bold = true }
+normal_alt  = { fg = "#7daea3", bg = "#32302f" }
+
+# Select mode
+select_main = { fg = "#282828", bg = "#ea6962", bold = true }
+select_alt  = { fg = "#ea6962", bg = "#32302f" }
+
+# Unset mode
+unset_main = { fg = "#282828", bg = "#ea6962", bold = true }
+unset_alt  = { fg = "#ea6962", bg = "#32302f" }
+
+# : }}}
+
+
+# : Status bar {{{
+
+[status]
+# Separators
+sep_left  = { open = "█", close = "" }
+sep_right = { open = "", close = "█" }
+# Permissions
+perm_sep   = { fg = "#45403d" }
+perm_type  = { fg = "#a9b665" }
+perm_read  = { fg = "#d8a657" }
+perm_write = { fg = "#ea6962" }
+perm_exec  = { fg = "#89b482" }
+
+# Progress
+progress_label  = { fg = "#d4be98", bold = true }
+progress_normal = { fg = "#a9b665", bg = "#45403d" }
+progress_error  = { fg = "#d8a657", bg = "#ea6962" }
+
+# : }}}
+
+
+# : Pick {{{
+
+[pick]
+border   = { fg = "#7daea3" }
+# 悬停/选中行用上游 Visual 的 bg3 #45403d，前景保持原色
+active   = { bg = "#45403d", bold = true }
+inactive = {}
+
+# : }}}
+
+
+# : Input {{{
+
+[input]
+border   = { fg = "#7daea3" }
+title    = {}
+value    = {}
+# 文本选区：上游 Visual 的 bg3 #45403d，前景保持原色
+selected = { bg = "#45403d" }
+
+# : }}}
+
+
+# : Completion {{{
+
+[cmp]
+border = { fg = "#7daea3" }
+# 当前补全项：上游 Visual 的 bg3 #45403d，前景保持原色
+active = { bg = "#45403d" }
+
+# : }}}
+
+
+# : Tasks {{{
+
+[tasks]
+border  = { fg = "#7daea3" }
+title   = {}
+# 悬停行：上游 Visual 的 bg3 #45403d，前景保持原色
+hovered = { bg = "#45403d", bold = true }
+
+# : }}}
+
+
+# : Which {{{
+
+[which]
+mask            = { bg = "#32302f" }
+cand            = { fg = "#89b482" }
+rest            = { fg = "#928374" }
+desc            = { fg = "#d3869b" }
+separator       = "  "
+separator_style = { fg = "#45403d" }
+
+# : }}}
+
+
+# : Help {{{
+
+[help]
+on      = { fg = "#89b482" }
+run     = { fg = "#d3869b" }
+# 悬停行：上游 Visual 的 bg3 #45403d，前景保持原色
+hovered = { bg = "#45403d", bold = true }
+footer  = { fg = "#32302f", bg = "#d4be98" }
+
+# : }}}
+
+
+# : Spotter {{{
+
+[spot]
+border   = { fg = "#7daea3" }
+title    = { fg = "#7daea3" }
+tbl_col  = { fg = "#7daea3" }
+# 选中单元格：上游 Visual 的 bg3 #45403d，前景保持单元格原色
+tbl_cell = { bg = "#45403d" }
+
+# : }}}
+
+
+# : Confirm {{{
+
+[confirm]
+border  = { fg = "#7daea3" }
+title   = { fg = "#7daea3" }
+# 当前选中按钮：上游 Visual 的 bg3 #45403d，前景保持原色
+btn_yes = { bg = "#45403d" }
+
+# : }}}
+
+
+# : Notification {{{
+
+[notify]
+title_info  = { fg = "#a9b665" }
+title_warn  = { fg = "#d8a657" }
+title_error = { fg = "#ea6962" }
+
+# : }}}
+
+
+# : File-specific styles {{{
+
+# File colors follow GNU ls's categories, without bold; bold is reserved
+# for the entry under the cursor. First matching rule wins.
+[filetype]
+rules = [
+	# Symlinks, including orphans and links to directories
+	{ url = "*",  is = "link",  fg = "cyan" },
+	{ url = "*/", is = "link",  fg = "cyan" },
+
+	# Special files
+	{ url = "*",  is = "fifo",  fg = "yellow" },
+	{ url = "*",  is = "sock",  fg = "magenta" },
+	{ url = "*",  is = "block", fg = "yellow" },
+	{ url = "*",  is = "char",  fg = "yellow" },
+	{ url = "*",  is = "exec",  fg = "green" },
+
+	# Sticky directories (yazi "gray" is ANSI 37; "white" is 97)
+	{ url = "*/", is = "sticky", fg = "gray", bg = "blue" },
+
+	# Directories
+	{ url = "*/", fg = "blue" },
+
+	# Regular files fall back to the terminal default
+	{ url = "*" },
+]
+
+# : }}}
+
+
+[icon]
+
+dirs = [
+	{ name = ".config", text = "", fg = "#d3869b" },
+	{ name = ".git", text = "", fg = "#7daea3" },
+	{ name = ".github", text = "", fg = "#7daea3" },
+	{ name = ".npm", text = "", fg = "#7daea3" },
+	{ name = "Desktop", text = "", fg = "#7daea3" },
+	{ name = "Development", text = "", fg = "#7daea3" },
+	{ name = "Documents", text = "", fg = "#7daea3" },
+	{ name = "Downloads", text = "", fg = "#7daea3" },
+	{ name = "Library", text = "", fg = "#7daea3" },
+	{ name = "Movies", text = "", fg = "#7daea3" },
+	{ name = "Music", text = "", fg = "#7daea3" },
+	{ name = "Pictures", text = "", fg = "#7daea3" },
+	{ name = "Public", text = "", fg = "#7daea3" },
+	{ name = "Videos", text = "", fg = "#7daea3" },
+]
+conds = [
+	# Special files
+	{ if = "orphan", text = "", fg = "#d4be98" },
+	{ if = "link", text = "", fg = "#45403d" },
+	{ if = "block", text = "", fg = "#d8a657" },
+	{ if = "char", text = "", fg = "#d8a657" },
+	{ if = "fifo", text = "", fg = "#d8a657" },
+	{ if = "sock", text = "", fg = "#d8a657" },
+	{ if = "sticky", text = "", fg = "#d8a657" },
+	{ if = "dummy", text = "", fg = "#ea6962" },
+
+	# Fallback
+	{ if = "dir", text = "", fg = "#7daea3" },
+	{ if = "exec", text = "", fg = "#a9b665" },
+	{ if = "!dir", text = "", fg = "#d4be98" },
+]

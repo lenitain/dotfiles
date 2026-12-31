@@ -1,0 +1,43 @@
+# 动画：全局 2.5 倍速，全部临界阻尼（damping = 1，不越界）。
+#
+# Umbriel 没有全局速率开关，只能把速率折进每条曲线：弹簧 k' = k × rate²，
+# 时长型缓动 duration' = duration / rate。弹簧曲线自带时长，duration_ms 对它们无效。
+# Umbriel 的弹簧默认就是 damping=1（临界阻尼）。
+#
+# 本文件的取法：rate = 2.5，所以弹簧 stiffness 一律 ×6.25，时长型一律 ÷2.5。
+# stiffness 上限是 10000，×6.25 之后最大的 windows_out 是 8750，仍在范围内。
+# 要更快（3 倍）的话 windows_out 需要 1400 × 9 = 12600，超过上限，只能改成
+# 时长型曲线。
+
+[animation]
+# 只有时长型曲线用得上：dialogs / dim_unfocused / layers，250 / 2.5 = 100 ms。
+# 弹簧曲线自带时长，这里的值对它们无效。
+duration_ms = 100
+
+[animation.windows_in]
+curve = "spring:1,5625"      # 404 → 162 ms
+
+[animation.windows_out]
+curve = "spring:1,8750"      # 324 → 130 ms
+
+[animation.windows_move]
+curve = "spring:1,5000"      # 428 → 171 ms
+
+[animation.windows_resize]
+curve = "spring:1,5625"      # 404 → 162 ms
+
+[animation.windows_opacity]
+curve = "spring:1,5625"      # 404 → 162 ms
+
+[animation.workspaces]
+curve = "spring:1,5000"      # 428 → 171 ms
+
+[animation.overview]
+curve = "spring:1,5000"      # 428 → 171 ms
+workspace_curve = "spring:1,6250"   # 383 → 153 ms
+
+[animation.scratchpad]
+curve = "spring:1,5000"      # 428 → 171 ms
+
+[animation.border]
+curve = "spring:1,5625"      # 404 → 162 ms

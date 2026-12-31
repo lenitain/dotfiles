@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+#MISE description="从 xray 密钥生成 sing-box 客户端配置并校验（本地，手动）"
+
+set -euo pipefail
+
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/log.sh"
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+xray_dir="$repo_root/xray"
+client_config="$HOME/.config/sing-box/config.json"
+
+command -v ansible-playbook >/dev/null || { err "ansible-playbook 未安装；sudo pacman -S ansible"; exit 1; }
+command -v sing-box >/dev/null || { err "sing-box 未安装（mise bootstrap）"; exit 1; }
+[ -f "$xray_dir/node.yml" ] || { err "缺少 xray/node.yml；先 mise run setup-secrets"; exit 1; }
+[ -f "$xray_dir/inventory.yml" ] || { err "缺少 xray/inventory.yml；先 mise run setup-secrets"; exit 1; }
+
+cd "$xray_dir"
+info "生成 sing-box 客户端配置 ..."
+ansible-playbook gen-singbox.yml
+
+if systemctl --user is-active --quiet sing-box; then
+  info "sing-box 正在运行，重启以加载新配置 ..."
+  if ! systemctl --user restart sing-box; then
+    warn "sing-box 重启失败，详见 journalctl --user -u sing-box"
+  fi
+fi
+
+ok "sing-box 配置已生成并校验: $client_config"

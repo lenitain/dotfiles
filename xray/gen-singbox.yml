@@ -1,0 +1,59 @@
+---
+# 由本机 node.yml 生成 sing-box 客户端配置，全程不连 VPS。
+#
+#   cd ~/.config/mise/xray
+#   ansible-playbook gen-singbox.yml
+#   或 mise run xray-gen-singbox
+#
+# 密钥、端口、SNI、flow 都来自 node.yml；服务器地址来自 inventory.yml。
+# 产物 ~/.config/sing-box/config.json 是派生文件：不进仓库，也不进密文库 ——
+# 它的每个字段在 node.yml / inventory.yml 里都有唯一真源。
+- name: Generate sing-box client config from node.yml
+  hosts: all
+  gather_facts: false
+  vars_files:
+    - node.yml
+
+  vars:
+    client_dir: "{{ lookup('env', 'HOME') }}/.config/sing-box"
+    client_config: "{{ client_dir }}/config.json"
+    # 任务全部 delegate_to: localhost，delegate 会把 ansible_host / inventory_hostname
+    # 换成 localhost，所以这里不能直接用它们 —— 走 hostvars 取真实主机的那份。
+    server_host: "{{ hostvars[ansible_play_hosts_all[0]].ansible_host | default(ansible_play_hosts_all[0]) }}"
+
+  tasks:
+    - name: Ensure only one node is being configured
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+        fail_msg: >-
+          本仓库只描述一个节点。inventory.yml 里只能有一台 VPS；
+          多节点需要先把 node.yml 拆成 host_vars/<host>.yml，再决定配置哪一台。
+        quiet: true
+
+    - name: Ensure the client config directory exists
+      ansible.builtin.file:
+        path: "{{ client_dir }}"
+        state: directory
+        mode: "0700"
+      delegate_to: localhost
+      become: false
+
+    - name: Generate the sing-box client config
+      ansible.builtin.template:
+        src: config.template.json.j2
+        dest: "{{ client_config }}"
+        mode: "0600"
+      delegate_to: localhost
+      become: false
+
+    - name: Validate the generated config
+      ansible.builtin.command:
+        cmd: sing-box check -c {{ client_config }}
+      delegate_to: localhost
+      become: false
+      changed_when: false
+
+    - name: Show result
+      ansible.builtin.debug:
+        msg: "sing-box 客户端配置已生成: {{ client_config }}"

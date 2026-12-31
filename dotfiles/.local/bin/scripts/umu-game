@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+# 启动 Windows 单机游戏：umu-launcher + 系统包 Proton-CachyOS（取代 Faugus Launcher）。
+#
+# 默认用 gamescope 的 Wayland 嵌套模式包一层：游戏跑在 gamescope 自己的
+# Xwayland 沙箱里，输出分辨率/刷新率和游戏内部分辨率默认都取当前 umbriel
+# 显示器的模式；用 --size 降低内部分辨率时由 FSR 放大。需要绕过 gamescope
+# 时传 --no-gamescope。
+#
+# 用法: umu-game [选项] <游戏.exe> [游戏参数...]
+#   -p, --prefix PREFIX   指定 WINEPREFIX；默认 ~/Games/umu/<GAMEID>（umu 自己的默认值）
+#       --no-gamescope    不经过 gamescope，直接运行 umu-run
+#       --size WxH        游戏内部分辨率（默认当前显示器分辨率）
+#       --refresh HZ      游戏刷新率（默认取当前显示器刷新率）
+#       --output NAME     按指定显示器读取模式（默认当前聚焦的已启用显示器）
+#
+# Faugus 拼的也是同一条 umu-run 命令，但它自带会从 GitHub / HuggingFace 下载
+# Proton、BattlEye/EAC、语音包的更新器，本机那些源很慢或不通。依赖归 pacman 管
+# （conf.d/packages.toml）：
+#   pacman:umu-launcher        → /usr/bin/umu-run
+#   pacman:proton-cachyos-slr  → /usr/share/steam/compatibilitytools.d/proton-cachyos-slr
+#   pacman:gamescope           → gamescope（嵌套 Xwayland + FSR）
+#   pacman:jq / pacman:umbriel → 读取 umbriel outputs --json 自动选择输出模式
+# GAMEID 取 exe 文件名（小写，不含扩展名）加 umu- 前缀，protonfixes 按它识别游戏。
+set -euo pipefail
+
+PROTON="${PROTONPATH:-/usr/share/steam/compatibilitytools.d/proton-cachyos-slr}"
+UMU_RUN="/usr/bin/umu-run"
+
+usage() {
+  cat <<'EOF'
+用法: umu-game [选项] <游戏.exe> [游戏参数...]
+  -p, --prefix PREFIX   指定 WINEPREFIX；默认 ~/Games/umu/<GAMEID>（umu 自己的默认值）
+      --no-gamescope    不经过 gamescope，直接运行 umu-run
+      --size WxH        游戏内部分辨率（默认当前显示器分辨率）
+      --refresh HZ      游戏刷新率（默认取当前显示器刷新率）
+      --output NAME     按指定显示器读取模式（默认当前聚焦的已启用显示器）
+  -h, --help            显示此帮助
+EOF
+}
+
+prefix=""
+size=""
+refresh=""
+output=""
+use_gamescope=true
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -p|--prefix)
+      [[ $# -ge 2 ]] || { echo "-p 需要参数" >&2; exit 2; }
+      prefix="$2"
+      shift 2
+      ;;
+    --no-gamescope)
+      use_gamescope=false
+      shift
+      ;;
+    --size)
+      [[ $# -ge 2 ]] || { echo "--size 需要参数" >&2; exit 2; }
+      size="$2"
+      shift 2
+      ;;
+    --refresh)
+      [[ $# -ge 2 ]] || { echo "--refresh 需要参数" >&2; exit 2; }
+      refresh="$2"
+      shift 2
+      ;;
+    --output)
+      [[ $# -ge 2 ]] || { echo "--output 需要参数" >&2; exit 2; }
+      output="$2"
+      shift 2
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -*)
+      echo "未知选项: $1（游戏参数请放在 exe 路径之后）" >&2
+      usage >&2
+      exit 2
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+[[ $# -ge 1 ]] || { usage >&2; exit 2; }
+
+game_w=""
+game_h=""
+if [[ -n $size ]]; then
+  if [[ ! $size =~ ^([1-9][0-9]*)x([1-9][0-9]*)$ ]]; then
+    echo "--size 格式应为 WxH（例如 1920x1080）: $size" >&2
+    exit 2
+  fi
+  game_w="${BASH_REMATCH[1]}"
+  game_h="${BASH_REMATCH[2]}"
+fi
+if [[ -n $refresh && ! $refresh =~ ^[1-9][0-9]*$ ]]; then
+  echo "--refresh 应为正整数: $refresh" >&2
+  exit 2
+fi
+
+exe="$(realpath -- "$1")"
+shift
+[[ -f "$exe" ]] || { echo "找不到游戏: $exe" >&2; exit 1; }
+[[ -x "$UMU_RUN" ]] || { echo "缺少 $UMU_RUN：pacman -S umu-launcher" >&2; exit 1; }
+[[ -x "$PROTON/proton" ]] || { echo "缺少 $PROTON：pacman -S proton-cachyos-slr" >&2; exit 1; }
+
+name="$(basename "$exe")"
+name="${name%.*}"
+gameid="umu-${name,,}"
+
+# PROTONFIXES_DISABLE_UPSCALERS：protonfixes 默认会从 GitHub 下载 FSR4 upscaler，
+# 本机到 GitHub Release 很慢，首次启动会卡在下载；需要时在环境里设 0 覆盖。
+export PROTONFIXES_DISABLE_UPSCALERS="${PROTONFIXES_DISABLE_UPSCALERS:-1}"
+export PROTONPATH="$PROTON"
+export GAMEID="$gameid"
+if [[ -n "$prefix" ]]; then
+  export WINEPREFIX="$(realpath -m -- "$prefix")"
+fi
+
+cd "$(dirname "$exe")"
+
+if [[ $use_gamescope == false ]]; then
+  exec "$UMU_RUN" "$exe" "$@"
+fi
+
+command -v gamescope >/dev/null || { echo "缺少 gamescope：pacman -S gamescope" >&2; exit 1; }
+command -v umbriel >/dev/null || { echo "缺少 umbriel：无法读取显示器的当前模式" >&2; exit 1; }
+command -v jq >/dev/null || { echo "缺少 jq：pacman -S jq" >&2; exit 1; }
+
+if ! outputs_json="$(umbriel outputs --json 2>/dev/null)"; then
+  echo "读取 umbriel 输出信息失败（需要在 umbriel 会话里运行）" >&2
+  exit 1
+fi
+
+# 优先当前聚焦的已启用输出；也可以 --output 指定。输出模式取物理像素和刷新率。
+mode="$(
+  jq -r --arg wanted "$output" '
+    (if $wanted != "" then
+       [.[] | select(.name == $wanted and .enabled)][0]
+     else
+       ([.[] | select(.enabled and .focused)][0] //
+        [.[] | select(.enabled)][0])
+     end) as $o
+    | select($o != null)
+    | ($o.modes | map(select(.current))[0]) as $m
+    | select($m != null)
+    | [$m.width, $m.height, ((($m.refresh_mhz + 500) / 1000) | floor)] | @tsv
+  ' <<<"$outputs_json"
+)"
+if [[ -z "$mode" ]]; then
+  if [[ -n "$output" ]]; then
+    echo "找不到已启用的输出: $output" >&2
+  else
+    echo "没有可用的已启用输出" >&2
+  fi
+  exit 1
+fi
+IFS=$'\t' read -r out_w out_h auto_refresh <<<"$mode"
+refresh="${refresh:-$auto_refresh}"
+game_w="${game_w:-$out_w}"
+game_h="${game_h:-$out_h}"
+
+# 清掉会让子进程绕过 gamescope 的环境变量（SDL/Wine 直接连外层 Wayland）；
+# gamescope 自己也会给子进程设 DISPLAY=:1 和 XDG_CURRENT_DESKTOP=gamescope。
+launch=(
+  gamescope
+  --backend wayland
+  -W "$out_w" -H "$out_h"
+  -w "$game_w" -h "$game_h"
+  -r "$refresh"
+  -S fit
+  -F fsr
+  --sharpness 4
+  -f
+  --force-grab-cursor
+  --rt
+  --
+  env -u SDL_VIDEODRIVER
+      -u PROTON_ENABLE_WAYLAND
+      -u PROTON_USE_WAYLAND
+      "$UMU_RUN" "$exe" "$@"
+)
+exec "${launch[@]}"

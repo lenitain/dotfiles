@@ -1,0 +1,59 @@
+[dotfiles]
+# ~/.config/go/env 不纳管: 那是 go env -w 自己写的运行时文件 (不入库, 见根 .gitignore)
+#
+# symlink-each + manifest="git": 目标保持真实目录, 只把已入库的文件逐个软链过去。
+# 适用条件: 程序还会往这个目录里写运行时产物 (密钥明文、每仓状态、缓存、编译产物) ——
+# 整目录软链会让这些产物落进 dotfiles/ 源树, 只能靠 .gitignore 事后兜底。
+# manifest 限定只部署 git 索引里的文件, 索引外的产物留在真实目录, 不被软链回源树。
+#
+# template: 内容随机器而变、且程序不写回的文件。源在 templates/, 值取自
+# local/machine.toml (不入库, 按本机手写具体值); 渲染成真实文件, 所以同一目录的
+# symlink-each 条目要 exclude 掉它, 否则两边都声明同一个目标会冲突。
+"~/.agents" = {}
+"~/.bash_profile" = {}
+"~/.bashrc" = {}
+"~/.cargo/config.toml" = {}
+"~/.config/aria2" = {}
+"~/.config/bash" = { mode = "symlink-each", manifest = "git" }
+"~/.config/bat" = {}
+"~/.config/btop" = {}
+"~/.config/environment.d" = {}
+"~/.config/fcitx5/conf/classicui.conf" = {}
+"~/.config/fcitx5/profile" = {}
+"~/.config/fontconfig" = {}
+"~/.config/foot" = {}
+"~/.config/gh/config.yml" = {}
+"~/.config/git" = {}
+"~/.config/gtk-3.0" = {}
+"~/.config/gtk-4.0" = {}
+"~/.config/jj" = { mode = "symlink-each", manifest = "git" }
+"~/.config/jjui" = {}
+"~/.config/lazygit" = {}
+"~/.config/mimeapps.list" = {}
+"~/.config/mpv" = { mode = "symlink-each", manifest = "git", exclude = ["mpv.conf"] }
+"~/.config/mpv/mpv.conf" = { source = "../templates/mpv/mpv.conf.tera", mode = "template" }
+"~/.config/noctalia" = {}
+"~/.config/nvim" = { mode = "symlink-each", manifest = "git" }
+"~/.config/psd" = { mode = "symlink-each", manifest = "git" }
+"~/.config/qutebrowser" = { mode = "symlink-each", manifest = "git" }
+"~/.config/systemd/user" = { mode = "symlink-each", manifest = "git" }
+"~/.config/umbriel" = { mode = "symlink-each", manifest = "git", exclude = ["outputs.toml"] }
+"~/.config/umbriel/outputs.toml" = { source = "../templates/umbriel/outputs.toml.tera", mode = "template" }
+"~/.config/user-dirs.conf" = {}
+"~/.config/user-dirs.dirs" = {}
+"~/.config/uv" = {}
+"~/.config/video-note/config.toml" = {}
+"~/.config/xdg-desktop-portal" = {}
+"~/.config/xdg-desktop-portal-umbriel" = {}
+"~/.config/yazi" = {}
+"~/.config/zathura" = {}
+"~/.local/bin/scripts" = { mode = "symlink-each", manifest = "git" }
+"~/.local/share/fcitx5/rime/default.custom.yaml" = {}
+"~/.local/share/fcitx5/rime/wanxiang.custom.yaml" = {}
+"~/.local/share/fcitx5/themes" = {}
+"~/.local/share/wallpapers" = { mode = "symlink-each", manifest = "git" }
+"~/.npmrc" = {}
+"~/.ssh" = { permissions = "0700" }
+"~/.ssh/authorized_keys" = {}
+"~/.ssh/id_ed25519.pub" = {}
+"~/.ssh/known_hosts" = {}

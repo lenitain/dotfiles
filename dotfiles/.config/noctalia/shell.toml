@@ -1,0 +1,9 @@
+# 全局外壳设置：字体、动画与 polkit 认证代理。
+[shell]
+font_family = "Sarasa UI SC"
+# 接管 org.freedesktop.PolicyKit1 的认证弹窗；polkit-agentd 已移除。
+polkit_agent = true
+
+[shell.animation]
+# 全局 2.5 倍速：动画时长 = 原时长 / speed（默认 1.0）。
+speed = 2.5

@@ -1,0 +1,6 @@
+# 事件钩子。
+#
+# 默认开启「保持唤醒」（Caffeine）：Noctalia IPC 就绪后打开空闲抑制。
+# 在控制中心手动关掉只对当前会话有效，下次启动仍会重新开启。
+[hooks]
+started = "noctalia msg caffeine-enable"

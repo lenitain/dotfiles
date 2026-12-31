@@ -1,0 +1,159 @@
+# 快捷键。
+#
+# 写了 [keybinds] 就是整套替换 Umbriel 自带的键位，所以这里列全。
+#
+# Mod+F / Mod+D / Mod+S / Mod+A 由 umbriel/scripts/resize-workspace 作用于当前工作区的
+# 所有窗口：脚本逐列聚焦、逐列改，最后把焦点还回去。
+# Mod+W 由 umbriel/scripts/toggle-tab-bar 作用于当前工作区的所有列：
+# 逐列切换 tab group / tab bar（普通列出现 tab bar，tab group 恢复堆叠），
+# 最后把焦点还回去。
+#
+# 启动器 / 剪贴板 / 电源菜单由 Noctalia 的 IPC 打开（panel-toggle）：同一个键再按
+# 一次是关闭，按另一个面板快捷键直接替换。截图 / 取色走 Noctalia 的 IPC，
+# OCR 脚本仍在 umbriel/scripts/ 下。
+# 状态与开关都在 Noctalia bar 上，原来的 fuzzel 状态面板（Mod+R）已退役。
+
+[keybinds]
+# ---------------------------------------------------------------- Applications
+# 应用启动器：Noctalia launcher。
+"Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+Return" = { action = "spawn footclient", repeat = false }
+"Mod+B" = { action = "spawn ~/.local/bin/scripts/qb-open", repeat = false }
+
+# ---------------------------------------------------------------- Audio
+# 音量 / 亮度 OSD 和 MPRIS 媒体键都走 Noctalia IPC（配置在 ~/.config/noctalia/osd.toml）。
+# +4 / -4 是每次 ±4%；Noctalia 的 [audio] enable_overdrive=false 封顶 100%。
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up 4", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down 4", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true }
+"XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
+"XF86AudioPause" = { action = "spawn noctalia msg media toggle", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+
+# ---------------------------------------------------------------- Window ops
+"Mod+Q" = { action = "window-close" }
+# 切换当前工作区所有列的 tab group / tab bar
+"Mod+W" = { action = "spawn ~/.config/umbriel/scripts/toggle-tab-bar", repeat = false }
+"Mod+Left" = "window-focus-left"
+"Mod+H" = "window-focus-left"
+"Mod+Right" = "window-focus-right"
+"Mod+L" = "window-focus-right"
+"Mod+Up" = "window-focus-up"
+"Mod+K" = "window-focus-up"
+"Mod+Down" = "window-focus-down"
+"Mod+J" = "window-focus-down"
+
+# ---------------------------------------------------------------- Tab switch
+# 在聚焦的 tab group 内切换 tab：H 上一个，L 下一个
+"Mod+Shift+H" = "column-focus-tab-previous"
+"Mod+Shift+L" = "column-focus-tab-next"
+
+# ---------------------------------------------------------------- Move direction
+"Mod+Ctrl+Left" = "column-move-left"
+"Mod+Ctrl+H" = "column-move-left"
+"Mod+Ctrl+Right" = "column-move-right"
+"Mod+Ctrl+L" = "column-move-right"
+"Mod+Ctrl+Up" = "window-move-up"
+"Mod+Ctrl+K" = "window-move-up"
+"Mod+Ctrl+Down" = "window-move-down"
+"Mod+Ctrl+J" = "window-move-down"
+
+# ---------------------------------------------------------------- Column jump
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+"Mod+Ctrl+Home" = "column-move-to-first"
+"Mod+Ctrl+End" = "column-move-to-last"
+
+# ---------------------------------------------------------------- Column merge / expel
+# Mod+[ / Mod+] : 把聚焦窗口并入相邻列，或在列中时把它拆出来
+"Mod+BracketLeft" = "window-consume-or-expel-left"
+"Mod+BracketRight" = "window-consume-or-expel-right"
+# Mod+, : 把右邻窗口吸进当前列
+"Mod+Comma" = "window-consume-from-right"
+# Mod+. : 把当前列里的窗口拆出来放到右边（列里只剩它时并入右邻列）
+"Mod+Period" = "window-move-right"
+
+# ---------------------------------------------------------------- Workspace scroll
+"Mod+WheelDown" = "workspace-next"
+"Mod+WheelUp" = "workspace-previous"
+"Mod+Ctrl+WheelDown" = "column-move-to-workspace-next"
+"Mod+Ctrl+WheelUp" = "column-move-to-workspace-previous"
+
+"Mod+Shift+WheelDown" = "window-focus-right"
+"Mod+Shift+WheelUp" = "window-focus-left"
+"Mod+Ctrl+Shift+WheelDown" = "column-move-right"
+"Mod+Ctrl+Shift+WheelUp" = "column-move-left"
+
+# ---------------------------------------------------------------- Workspace switch
+# 1.0.0 起位置选择器要写 --index N；裸数字按工作区名字解析。
+"Mod+1" = "workspace-switch --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+6" = "workspace-switch --index 6"
+"Mod+7" = "workspace-switch --index 7"
+"Mod+8" = "workspace-switch --index 8"
+"Mod+9" = "workspace-switch --index 9"
+
+# ---------------------------------------------------------------- Workspace move
+"Mod+Ctrl+1" = "column-move-to-workspace --index 1"
+"Mod+Ctrl+2" = "column-move-to-workspace --index 2"
+"Mod+Ctrl+3" = "column-move-to-workspace --index 3"
+"Mod+Ctrl+4" = "column-move-to-workspace --index 4"
+"Mod+Ctrl+5" = "column-move-to-workspace --index 5"
+"Mod+Ctrl+6" = "column-move-to-workspace --index 6"
+"Mod+Ctrl+7" = "column-move-to-workspace --index 7"
+"Mod+Ctrl+8" = "column-move-to-workspace --index 8"
+"Mod+Ctrl+9" = "column-move-to-workspace --index 9"
+
+# ---------------------------------------------------------------- Layout
+"Mod+C" = "column-center"
+# 相对当前列宽 ±10%
+"Mod+Minus" = "window-modify-primary-extent -0.1"
+"Mod+Equal" = "window-modify-primary-extent +0.1"
+# 相对当前窗口高 ±10%
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.1"
+# 贴边占满 / 列宽预设：作用于当前工作区的所有列
+# （Umbriel 的尺寸动作只作用于当前列，脚本逐列改）
+"Mod+F" = { action = "spawn ~/.config/umbriel/scripts/resize-workspace fill", repeat = false }
+"Mod+D" = { action = "spawn ~/.config/umbriel/scripts/resize-workspace 50%", repeat = false }
+"Mod+S" = { action = "spawn ~/.config/umbriel/scripts/resize-workspace 33.3333%", repeat = false }
+"Mod+A" = { action = "spawn ~/.config/umbriel/scripts/resize-workspace 25%", repeat = false }
+"Mod+Alt+F" = { action = "window-toggle-windowed-fullscreen", repeat = false }
+
+# ---------------------------------------------------------------- Zoom
+# 屏幕放大镜：放大指针所在的输出，随指针移动；reset 恢复 1x
+"Mod+Alt+WheelUp" = "zoom-in"
+"Mod+Alt+WheelDown" = "zoom-out"
+"Mod+Alt+0" = "zoom-reset"
+
+# ---------------------------------------------------------------- Clipboard / OCR / Screenshot
+# 剪贴板历史：Noctalia clipboard（配置在 ~/.config/noctalia/clipboard.toml）。
+"Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
+"Mod+G" = { action = "spawn ~/.config/umbriel/scripts/ocr-select" }
+# 取色：Noctalia color-pick，复制 #RRGGBB 到剪贴板并弹通知。
+"Mod+Shift+G" = { action = "spawn noctalia msg color-pick", repeat = false }
+# 截图：Noctalia 框选 + 标注编辑器，保存到 ~/pictures/Screenshots（I 对应 Image）。
+"Mod+I" = { action = "spawn noctalia msg screenshot-region --annotate", repeat = false }
+
+# ---------------------------------------------------------------- Emergency escape
+# allow_when_inhibited：即便应用抢占了快捷键，这个键仍然可用
+"Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+
+# ---------------------------------------------------------------- Exit / Power
+# 电源菜单：Noctalia session 面板（熄屏 / 挂起 / 注销 / 重启 / 关机）。
+# 挂起前的锁屏由 Noctalia lockscreen 的 lock_before_suspend 负责。
+"Mod+P" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+"Ctrl+Alt+Delete" = { action = "session-quit skip-confirmation", repeat = false }
+"Mod+O" = { action = "overview-toggle", repeat = false }
+# 窗口摊开概览：把所有工作区 / 输出的窗口铺成一张网格
+"Mod+Z" = { action = "overview-toggle spread", repeat = false }
+
+# ---------------------------------------------------------------- 窗口切换
+"Mod+Tab" = "window-focus-next"
+"Mod+Shift+Tab" = "window-focus-previous"

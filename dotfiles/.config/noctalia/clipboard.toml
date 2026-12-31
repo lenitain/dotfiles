@@ -1,0 +1,16 @@
+# 剪贴板历史：替代 cliphist + fuzzel clipboard（Mod+V）。
+#
+# 历史只在本机保存（~/.local/state/noctalia），不进 dotfiles、不跨机器同步；
+# 加密用的 master key 也只留在本机 ~/.local/share/noctalia/storage-key（0600），
+# 不进 secrets/ 清单。key_file 必须是绝对路径。
+[shell]
+clipboard_enabled = true
+clipboard_history_max_entries = 100
+clipboard_keep_from_closed_apps = true
+clipboard_confirm_clear_history = true
+# 旧流程只把选中的条目写回剪贴板，不自动粘贴。
+clipboard_auto_paste = "off"
+
+[storage]
+key_source = "file"
+key_file = "/home/lenitain/.local/share/noctalia/storage-key"

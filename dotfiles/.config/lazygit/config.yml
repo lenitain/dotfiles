@@ -1,0 +1,65 @@
+# lazygit 主题：gruvbox material dark medium 调色板（上游 sainnhe/gruvbox-material），
+# 与 bash / fzf / yazi 同一套。
+gui:
+  nerdFontsVersion: "3"
+  theme:
+    # 聚焦面板的边框：绿色加粗
+    activeBorderColor:
+      - "#a9b665"
+      - "bold"
+    # 未聚焦面板的边框
+    inactiveBorderColor:
+      - "#45403d"
+    # 面板内搜索时的聚焦边框
+    searchingActiveBorderColor:
+      - "#a9b665"
+      - "bold"
+    # 底部快捷键提示
+    optionsTextColor:
+      - "#7daea3"
+
+    # 选中行用 gruvbox-material 的 Visual bg3 #45403d。
+    # 前景保持原色、只加粗，不做反色；失焦面板里的选中行同样不改变底色。
+    selectedLineFgColor:
+      - "bold"
+    selectedLineBgColor:
+      - "#45403d"
+    # 失焦时选中行不再叠高亮，保持面板底色 bg0
+    inactiveViewSelectedLineBgColor:
+      - "#282828"
+
+    # 已 cherry-pick 的提交：只作用于 commit hash，用深色前景保证对比度（约 5.4:1）
+    cherryPickedCommitFgColor:
+      - "#282828"
+      - "bold"
+    cherryPickedCommitBgColor:
+      - "#d3869b"
+    # rebase 标记的 base 提交：0.69 当前未消费这两项配置，配色按可读性预先调整
+    markedBaseCommitFgColor:
+      - "#282828"
+      - "bold"
+    markedBaseCommitBgColor:
+      - "#d8a657"
+
+    # 有未暂存改动的文件
+    unstagedChangesColor:
+      - "#ea6962"
+    # 默认前景色
+    defaultFgColor:
+      - "#d4be98"
+
+git:
+  # 0.69 内置渲染器的 hunk/增删行配色在 pkg/diff_renderer/palette.go 里硬编码推导，不读取 gui.theme。
+  # 默认先用 rawGit 走 foot 的 ANSI gruvbox material 调色板；按 | 可切到内置渲染器和带行号版本。
+  diffRenderers:
+    - type: rawGit
+      name: raw git (gruvbox material)
+    - type: builtin
+    - type: builtin
+      lineNumbers: true
+      name: line numbers
+  # 分支主视图日志：按 | / \ 在提交图和 first-parent 视图之间切换
+  branchLogs:
+    - name: graph
+    - name: first parent
+      firstParent: true

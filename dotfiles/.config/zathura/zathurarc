@@ -1,0 +1,60 @@
+# Zathura config - Gruvbox Material Dark Medium palette
+
+# Recolor PDF pages to match theme
+set recolor true
+set recolor-keephue false
+set recolor-darkcolor "#D4BE98"
+set recolor-lightcolor "#282828"
+
+# General UI
+set default-bg "#1B1B1B"
+set default-fg "#D4BE98"
+
+# Status bar
+set statusbar-bg "#32302F"
+set statusbar-fg "#D4BE98"
+
+# Input bar
+set inputbar-bg "#32302F"
+set inputbar-fg "#D4BE98"
+
+# Notification
+set notification-bg "#32302F"
+set notification-fg "#D4BE98"
+set notification-error-bg "#4C3432"
+set notification-error-fg "#EA6962"
+set notification-warning-bg "#4F422E"
+set notification-warning-fg "#D8A657"
+
+# Highlight (search)
+set highlight-color "#A9B665"
+set highlight-active-color "#D8A657"
+
+# Completion dropdown
+set completion-bg "#45403D"
+set completion-fg "#D4BE98"
+# 选中项：弹窗底色 bg3 #45403D 上用 bg5 #5A524C，前景保持 completion-fg，不做反色
+set completion-highlight-bg "#5A524C"
+set completion-highlight-fg "#D4BE98"
+
+# Index / TOC
+set index-bg "#282828"
+set index-fg "#D4BE98"
+# 选中项用上游 Visual 的 bg3 #45403D，前景保持 #D4BE98
+set index-active-bg "#45403D"
+set index-active-fg "#D4BE98"
+
+# Loading indicator
+set render-loading-bg "#1B1B1B"
+set render-loading-fg "#D4BE98"
+
+# Font (UI only: statusbar, inputbar, notifications)
+set font "Sarasa UI SC 13"
+
+# Misc
+set window-title-home-tilde true
+set adjust-open "best-fit"
+set pages-per-row 1
+set scroll-step 50
+set zoom-min 50
+set zoom-max 300
