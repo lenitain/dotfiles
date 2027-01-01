@@ -49,3 +49,15 @@ postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/post-install/
 version = "latest"
 asset_pattern = "rime-wanxiang-base.zip"
 postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/post-install/rime-wanxiang/install.sh"', when = "always" }
+
+# Nota 桌面应用（nota-daw/nota）：Linux 上游只发 AppImage 与 RPM，Arch 上走 AppImage。
+# github backend 把 AppImage 作为单文件装进安装目录：asset_pattern 选定 x86_64 的
+# AppImage，format = "raw" 说明它不是归档，bin 把下载的文件命名为 nota-daw（上游
+# RPM 的命令名；KDE 的 Nota 编辑器已占用 nota）。AppImage 自带全部依赖、无需解包，
+# postinstall 只做桌面集成（desktop 文件与 hicolor 图标），见 post-install/nota/install.sh。
+[tools."github:nota-daw/nota"]
+version = "latest"
+asset_pattern = "Nota-{{ version }}-x86_64.AppImage"
+format = "raw"
+bin = "nota-daw"
+postinstall = { run = 'bash "$(dirname "$MISE_GLOBAL_CONFIG_FILE")/post-install/nota/install.sh"', when = "always" }

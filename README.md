@@ -31,7 +31,7 @@ mise ls                # 已安装工具与当前版本
 ├── templates/            # mode = "template" 的模板源，值来自 local/machine.toml
 ├── local/                # machine.toml（不入库）与 machine.example.toml（入库）
 ├── lib/                  # 共用库：log.sh（日志）与 mise-tool.sh（postinstall 定位）
-├── post-install/         # 工具落地脚本：intel-one-mono、rime-wanxiang
+├── post-install/         # 工具落地脚本：intel-one-mono、nota、rime-wanxiang
 ├── secrets/              # 密钥密文、manifest.toml、manifest.py、recipient.txt
 ├── tasks/                # mise 任务；脚本名即任务名
 ├── xray/                 # 代理域：VPS 部署与本地 sing-box 客户端配置
@@ -110,7 +110,7 @@ prek run --all-files
 
 `~/.config/systemd/user` 随 dotfiles 以 `symlink-each` + `manifest = "git"` 部署，单元不在 `[bootstrap.linux.systemd.units]` 声明：[`dotfiles/.config/systemd/user/qb-server.service`] 由 `graphical-session.target` 拉起（`After` 等 Wayland 环境就绪，`PartOf` 随会话停止，`SuccessExitStatus=130 143`）；[`dotfiles/.config/systemd/user/sing-box.service`] 没有 `[Install]`，只由 `proxy-on` / `proxy-off` 手动 `start` / `stop`，从不 `enable`；[`dotfiles/.config/systemd/user/removable-mount@.service`] 由 udev 的 `SYSTEMD_USER_WANTS` 拉起。
 
-[`conf.d/tools.toml`] 的 `[tools]` 按来源分四类：语言运行时（`core:*`）、GitHub Release 成品（`aqua:*` / `github:*`）、语言生态工具（`npm:` / `go:` / `cargo:`）与纯资产（GitHub Release zip + postinstall）。两项带 postinstall 的工具是：`github:intel/intel-one-mono`（`when = "always"`，[`post-install/intel-one-mono/install.sh`] 把 `IntelOneMono-*.ttf` 硬链接或复制到 `~/.local/share/fonts/intel-one-mono`，`fc-cache`，`OFL.txt` 从安装目录、`gh api` 或 raw.githubusercontent.com 获取，失败只 warn，marker 跳过已最新）；`github:amzxyz/rime-wanxiang`（`when = "always"`，[`post-install/rime-wanxiang/install.sh`] 复制 YAML、词库、OpenCC 与 Lua 到 `~/.local/share/fcitx5/rime`，`rime_deployer --build`，并在 fcitx5 停止时把 `rime` 注册进 `~/.config/fcitx5/profile`，构建失败 warn 且不写 `.wanxiang-version` 标记以便下次重试）。[`lib/mise-tool.sh`] 用 `MISE_TOOL_INSTALL_PATH` / `MISE_TOOL_VERSION` 定位安装目录，手动运行时回退 `mise where`。
+[`conf.d/tools.toml`] 的 `[tools]` 按来源分四类：语言运行时（`core:*`）、GitHub Release 成品（`aqua:*` / `github:*`）、语言生态工具（`npm:` / `go:` / `cargo:`）与纯资产（GitHub Release zip + postinstall）。三项带 postinstall 的工具是：`github:intel/intel-one-mono`（`when = "always"`，[`post-install/intel-one-mono/install.sh`] 把 `IntelOneMono-*.ttf` 硬链接或复制到 `~/.local/share/fonts/intel-one-mono`，`fc-cache`，`OFL.txt` 从安装目录、`gh api` 或 raw.githubusercontent.com 获取，失败只 warn，marker 跳过已最新）；`github:amzxyz/rime-wanxiang`（`when = "always"`，[`post-install/rime-wanxiang/install.sh`] 复制 YAML、词库、OpenCC 与 Lua 到 `~/.local/share/fcitx5/rime`，`rime_deployer --build`，并在 fcitx5 停止时把 `rime` 注册进 `~/.config/fcitx5/profile`，构建失败 warn 且不写 `.wanxiang-version` 标记以便下次重试）；`github:nota-daw/nota`（`asset_pattern = "Nota-{{ version }}-x86_64.AppImage"`、`format = "raw"`、`bin = "nota-daw"`，把 AppImage 作为单文件装进安装目录；`when = "always"`，[`post-install/nota/install.sh`] 用 `--appimage-extract` 从 AppImage 解出 `notadaw.png` 到 `~/.local/share/icons/hicolor/256x256/apps`，写 `~/.local/share/applications/io.github.nota_daw.Nota.desktop`（`Exec` 指向安装目录里的 AppImage），`update-desktop-database`，marker 跳过已最新）。[`lib/mise-tool.sh`] 用 `MISE_TOOL_INSTALL_PATH` / `MISE_TOOL_VERSION` 定位安装目录，手动运行时回退 `mise where`。
 
 字体顺序由 [`dotfiles/.config/fontconfig/fonts.conf`] 固定：中文界面用 `pacman:ttf-sarasa-gothic` 的 Sarasa UI SC，等宽主字体是 Intel One Mono（0.614em 一格），中文回退 Sarasa Mono SC，Nerd 图标回退 MesloLGMDZ Nerd Font。
 
@@ -359,6 +359,7 @@ cd ~/.local/bin/scripts && make c-static   # 或 make c-dynamic
 [`lib/mise-tool.sh`]: lib/mise-tool.sh
 [`post-install/`]: post-install/
 [`post-install/intel-one-mono/install.sh`]: post-install/intel-one-mono/install.sh
+[`post-install/nota/install.sh`]: post-install/nota/install.sh
 [`post-install/rime-wanxiang/install.sh`]: post-install/rime-wanxiang/install.sh
 [`secrets/`]: secrets/
 [`secrets/manifest.py`]: secrets/manifest.py
