@@ -6,6 +6,7 @@
 __bash_prompt_color_blue=$'\e[34m'
 __bash_prompt_color_magenta=$'\e[35m'
 __bash_prompt_color_red=$'\e[31m'
+__bash_prompt_color_green=$'\e[32m'
 __bash_prompt_color_yellow=$'\e[33m'
 __bash_prompt_color_white=$'\e[37m'
 __bash_prompt_color_mute=$'\e[90m'

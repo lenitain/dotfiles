@@ -9,7 +9,7 @@
 # 放不下就在仓库段前插一个换行，让仓库段整体到下一行；
 # 路径本身超过终端宽度时只能让终端折行。
 
-# 最近一层仓库根上的标记决定仓库段：.jj → jj，否则 .git → git（共置仓库按 jj）。
+# 最近一层仓库根上的标记决定仓库类型：.jj → jj，否则 .git → git（共置仓库按 jj）。
 # 按物理路径向上找：$PWD 是逻辑路径，jj/git 自己按物理路径解析。
 __bash_prompt_repo_kind() {
     local dir parent
@@ -21,6 +21,36 @@ __bash_prompt_repo_kind() {
         [ -n "$parent" ] || return 1
         dir=$parent
     done
+}
+
+# 仓库状态只有两种：有未提交改动（含未跟踪文件）是 *，没有改动是 empty。
+# 查询失败返回 1，调用方只画仓库类型，不猜状态。
+__bash_prompt_repo_status() {
+    REPLY=''
+    local kind=$1 status
+    case $kind in
+    git)
+        command -v git >/dev/null 2>&1 || return 1
+        # --no-optional-locks 避免提示符刷新 index 时抢锁；-u normal 覆盖用户把
+        # 未跟踪文件藏起来的配置，未跟踪文件也算有东西。
+        status=$(command git --no-optional-locks status --porcelain \
+            --untracked-files=normal 2>/dev/null) || return 1
+        if [ -n "$status" ]; then REPLY='*'; else REPLY=empty; fi
+        ;;
+    jj)
+        command -v jj >/dev/null 2>&1 || return 1
+        # 不加 --ignore-working-copy：jj 只有 snapshot 后才知道刚改的文件，
+        # 状态才能和 `jj st` 一致。
+        status=$(command jj --no-pager log --color=never --no-graph -r @ \
+            --template 'if(empty, "empty", "*")' 2>/dev/null) || return 1
+        case $status in
+            empty) REPLY=empty ;;
+            '*') REPLY='*' ;;
+            *) return 1 ;;
+        esac
+        ;;
+    *) return 1 ;;
+    esac
 }
 
 # 把多个片段拼进 REPLY；空片段丢掉，分隔符默认空格。
@@ -76,12 +106,22 @@ __bash_prompt() {
     [ -n "${__bash_prompt_static_ready-}" ] || __bash_prompt_build_static
 
     # 仓库段只看最近一层仓库根上的标记：共置仓库也只画 jj。
-    local repo_kind='' repo_width=0 repo_ansi=''
+    local repo_kind='' repo_status='' repo_text='' repo_width=0 repo_ansi=''
     if __bash_prompt_repo_kind; then
         repo_kind=$REPLY
+        if __bash_prompt_repo_status "$repo_kind"; then
+            repo_status=$REPLY
+        fi
+        __bash_prompt_join_into ' ' "$repo_kind" "$repo_status"
+        repo_text=$REPLY
         repo_ansi="\[$__bash_prompt_color_mute\]$repo_kind\[$__bash_prompt_color_reset\]"
-        # 可见宽度 = 名字 + 前导空格；折行时前导空格省略，多留的这一列无碍。
-        repo_width=$(( ${#repo_kind} + 1 ))
+        if [ -n "$repo_status" ]; then
+            local status_color=$__bash_prompt_color_yellow
+            [ "$repo_status" = empty ] && status_color=$__bash_prompt_color_green
+            repo_ansi+=" \[$status_color\]$repo_status\[$__bash_prompt_color_reset\]"
+        fi
+        # 可见宽度 = 文本 + 前导空格；折行时前导空格省略，多留的这一列无碍。
+        repo_width=$(( ${#repo_text} + 1 ))
     fi
     __bash_prompt_cwd
 

@@ -81,7 +81,7 @@
 | 配色 | `theme/gruvbox_material.sh` | `conf.d/flyline.sh` 与 `conf.d/fzf.sh` 共用的十六进制值 |
 | fzf 主题与布局 | `conf.d/fzf.sh` | `__bash_fzf_opts` 生成 `FZF_DEFAULT_OPTS`（布局 reverse：输入栏在上） |
 | fzf 预览脚本 | `~/.config/bash/scripts/fzf_preview.sh` | fzf 子进程调用 |
-| repo 段自检 | `~/.config/bash/scripts/repo_check.sh` | 手动：改仓库检测或折行后跑（见「验证」） |
+| repo 段自检 | `~/.config/bash/scripts/repo_check.sh` | 手动：改仓库检测、状态或折行后跑（见「验证」） |
 | 提示符自检 | `~/.config/bash/scripts/prompt_check.sh` | 手动：改转义/路径/标题后跑（见「验证」） |
 | 密钥 | `conf.d/API_KEY.sh`（gitignored） | `.bashrc` 的 conf.d glob + `.bash_profile` 的 `*KEY.sh` glob |
 
@@ -92,7 +92,7 @@ flyline 是 bash 的 loadable builtin（不是独立进程），但它和 bash �
 | 归 flyline | 归 bash |
 | --- | --- |
 | PS1/RPS1/PS1_FILL/PROMPT_RULER/PS2 的解析与渲染（`\[ \]`、ANSI、`\D{}` 动态时间、widget 占位符、`*_FINAL` 瞬态提示符） | `PROMPT_COMMAND` 执行点（flyline 不跑任何 hook） |
-| widget 的执行：同步等待（`--block`）或后台跑（`--placeholder prev`）、超时处理 | cwd 完整显示；仓库段（jj/git）由 bash 计算、是否另起一行 |
+| widget 的执行：同步等待（`--block`）或后台跑（`--placeholder prev`）、超时处理 | cwd 完整显示；仓库段（jj/git + empty/*）由 bash 计算、是否另起一行 |
 | 键位与 remap、`runBashCommand` 调 bash 函数 | 会话内不变的段：SSH 的 user@host、容器的 `[kind] host` |
 | 补全/建议/模糊历史搜索、光标绘制、鼠标、帧率 | — |
 | shell integration codes（OSC 133 / 633；OSC 7 只在 shell 启动时发一次） | 窗口标题 OSC 0（flyline 不发标题；空闲时 cwd，执行中 cwd – 程序）、OSC 7 目录上报（`prompt/hooks.sh`，每条提示符发一次） |
@@ -138,8 +138,8 @@ flyline 是 bash 的 loadable builtin（不是独立进程），但它和 bash �
 `prompt/ps1.sh` 每次 `PROMPT_COMMAND` 重建 `PS1`，第一行是会话段 + cwd + 仓库段：
 
 ```
-[docker] host  ~/path jj   ← 会话段 + cwd(蓝) + 仓库段(暗灰)
-(venv) ✗ 0|1 ❯             ← 环境(暗灰) + 退出码(红/黄) + 符号(洋红)
+[docker] host  ~/path jj *   ← 会话段 + cwd(蓝) + 仓库段(类型暗灰，状态绿/黄)
+(venv) ✗ 0|1 ❯              ← 环境(暗灰) + 退出码(红/黄) + 符号(洋红)
 ```
 
 - cwd 完整显示，只把完整的 `$HOME` 路径段写成 `~`；`/home/user2` 不会变成 `~2`。
@@ -148,11 +148,16 @@ flyline 是 bash 的 loadable builtin（不是独立进程），但它和 bash �
 - 动态文本（cwd、venv、user/host）进 PS1 前都过
   `__bash_prompt_escape`：删控制字符、双写反斜杠、转义反引号、`$` 后插一个只重置
   背景的 SGR（`\e[49m`），打断 `$(`/`${`。`promptvars` 保持开启，PS0 标题钩子不受影响。
-- 仓库段只显示一个词：最近一层仓库根上有 `.jj` 时显示 `jj`，否则有 `.git` 时显示
-  `git`，没有仓库标记时不显示。共置仓库（同一个根上 `.jj` 与 `.git` 都在）按 jj
-  处理，只显示 `jj`。`.git` 是文件（worktree / submodule）也算；按物理路径向上找，
-  从符号链接进仓库子目录也能找到；只看最近一层，父目录的 git 仓库不会混进内层的
-  jj 仓库。仓库段只用暗灰配色，不查分支、书签、dirty 或同步状态。
+- 仓库段显示仓库类型和极简状态：最近一层仓库根上有 `.jj` 时显示 `jj`，否则有 `.git`
+  时显示 `git`，没有仓库标记时不显示。共置仓库（同一个根上 `.jj` 与 `.git` 都在）
+  按 jj 处理，只显示 `jj`。`.git` 是文件（worktree / submodule）也算；按物理路径
+  向上找，从符号链接进仓库子目录也能找到；只看最近一层，父目录的 git 仓库不会混进
+  内层的 jj 仓库。状态只有两种：有未提交改动（含未跟踪文件，不含忽略文件）显示
+  黄色 `*`，没有改动显示绿色 `empty`；查询失败时只显示仓库类型，不猜状态。git 用
+  一次 `git --no-optional-locks status --porcelain --untracked-files=normal`；jj 每次
+  都让 `jj log` 做一次 snapshot（不加 `--ignore-working-copy`），刚改的文件也能立刻
+  显示 `*`，状态和 `jj st` 一致。仓库类型用暗灰配色，不查分支、书签、同步状态或
+  操作中状态。
 - 符号行（第 2 行）的段：root 的 `#`（`$EUID`）/ venv 名
   （`VIRTUAL_ENV_PROMPT` → `VIRTUAL_ENV` → `CONDA_DEFAULT_ENV`，只取末段）/
   上一条命令的退出码。venv 自带的前缀由 `VIRTUAL_ENV_DISABLE_PROMPT` 关掉，
@@ -170,8 +175,8 @@ flyline 是 bash 的 loadable builtin（不是独立进程），但它和 bash �
 - 命令耗时默认不显示。想打开就在 `flyline/` 里注册
   `flyline create-prompt-widget last-command-duration --name FLYLINE_DURATION`，
   并把 `FLYLINE_DURATION` 补回 `PS1`（记得同时为它留 8 列宽度）。
-- 宽度：cwd 不缩略；仓库段宽度固定为名字长度加一个前导空格，`prompt/ps1.sh`
-  直接按它判断是否折行。
+- 宽度：cwd 不缩略；仓库段宽度按完整文本（类型 + 状态）加一个前导空格算，
+  `prompt/ps1.sh` 直接按它判断是否折行。
 - 提示符本身是 `PROMPT_COMMAND` 的第一个元素；窗口标题（空闲时的路径）和 `history -a`
   跟在后面，执行中的程序名由 `PS0` 在命令开始前补。
 - 不用瞬态提示符：`PS1_FINAL` 被 unset，命令提交后 flyline 的最后一次重绘沿用完整
@@ -209,7 +214,7 @@ bash -n ~/.bashrc ~/.bash_profile ~/.config/bash/init.sh \
     ~/.config/bash/conf.d/*.sh ~/.config/bash/functions/*.sh \
     ~/.config/bash/prompt/*.sh ~/.config/bash/scripts/*.sh \
     ~/.config/bash/flyline/*.sh
-~/.config/bash/scripts/repo_check.sh    # 仓库段：jj / git / 共置 / .git 文件 / 嵌套 / 符号链接 / bare / 折行，退出码必须是 0
+~/.config/bash/scripts/repo_check.sh    # 仓库段：jj / git / empty 与 * / 共置 / worktree / 嵌套 / 符号链接 / bare / 折行，退出码必须是 0
 ~/.config/bash/scripts/prompt_check.sh  # 提示符全局：动态文本转义（恶意 cwd 不执行命令）、~ 边界、标题控制字符；退出码必须是 0
 bash -i -c 'type ll; flyline settings; flyline key list'   # 需要 pty
 mise bootstrap dotfiles status
