@@ -18,7 +18,7 @@ if [ -z "${__bash_flyline_enabled-}" ] && [ -t 0 ] && [ -t 1 ]; then
         _bash_flyline_failed=$_bash_flyline_lib
     done
     # 文件在、但 enable 失败（bash 升级后 ABI 不匹配、.so 损坏）必须出声：
-    # 否则表现只是「提示符里多出 FLYLINE_REPO」和「flyline 不生效」，没有任何线索。
+    # 否则表现只是「flyline 不生效」，没有任何线索。
     if [ -z "${__bash_flyline_enabled-}" ] && [ -n "${_bash_flyline_failed-}" ]; then
         printf 'bash: flyline 加载失败（%s），本会话退回 bash 原生行编辑\n' "$_bash_flyline_failed" >&2
     fi

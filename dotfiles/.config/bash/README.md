@@ -23,11 +23,8 @@
 顺序即依赖：`flyline` 必须先于 `fzf`/`zmx`（两者靠 `__bash_flyline_enabled` 决定要不要绑键），
 `conf.d/prompt.sh` 在 source 阶段就要调用 `prompt/hooks.sh` 里的函数。
 
-`prompt/repo.sh` 不在上面任何一条里：它只在 `widgets/repo.sh` 的子进程里被 source，
-主 shell 不必为每个提示符常驻约 230 行 jj/git 代码。
-
-`widgets/`、`theme/`、`scripts/` 不自动 source：`widgets/` 由 flyline 以子进程方式调用，
-`scripts/` 由外部程序（如 fzf 的 `--preview`）或手动（验证脚本）执行，`theme/` 由需要配色的 `conf.d` 显式 source。
+`theme/`、`scripts/` 不自动 source：`scripts/` 由外部程序（如 fzf 的 `--preview`）或手动
+（验证脚本）执行，`theme/` 由需要配色的 `conf.d` 显式 source。
 
 > **为什么非交互的登录 shell 也要加载环境层**：`start-umbriel` 会用登录 shell 再执行一次自己
 > （`exec "$SHELL" -l -c 'exec "$@"' "$SHELL" "$0" "$@"`），那个 shell 不认识 `.bashrc`。
@@ -65,11 +62,10 @@
 ```
 ├── init.sh           唯一入口（按是否交互分两层加载）
 ├── conf.d/           装配层：变量、别名、fzf/zmx 配置、PS1 接线、密钥
-├── flyline/          flyline 的加载与全部设置：load / style / widget / behavior
+├── flyline/          flyline 的加载与全部设置：load / style / behavior
 ├── functions/        命令：一个文件一个功能，文件头一句话说明作用
-├── prompt/           提示符实现：lib.sh（配色/拼接）、ps1.sh、repo.sh、hooks.sh
-├── widgets/          flyline 子进程入口（repo.sh）
-├── scripts/          外部/手动执行的脚本（fzf 预览、repo/git/prompt 自检）
+├── prompt/           提示符实现：lib.sh（配色/拼接）、ps1.sh、hooks.sh
+├── scripts/          外部/手动执行的脚本（fzf 预览、repo/prompt 自检）
 ├── theme/            配色常量
 └── README.md
 ```
@@ -80,14 +76,12 @@
 | --- | --- | --- |
 | bash / bash-completion | pacman | `/etc/bash.bashrc` |
 | flyline | mise `github:HalFrgrd/flyline` | `flyline/load.sh`：`enable -f <latest>/libflyline.so*` |
-| flyline 全部配置 | `flyline/`（style / widget / behavior） | 每个会话重新声明（flyline 没有配置文件） |
+| flyline 全部配置 | `flyline/`（style / behavior） | 每个会话重新声明（flyline 没有配置文件） |
 | 提示符 | 本目录（照 pure 的 zsh 版布局在 bash 里重写） | `conf.d/prompt.sh` 接线 → `prompt/ps1.sh` |
-| 提示符 widget | `widgets/repo.sh` → `prompt/repo.sh` | `conf.d/flyline.sh` 注册，flyline 子进程调用 |
 | 配色 | `theme/gruvbox_material.sh` | `conf.d/flyline.sh` 与 `conf.d/fzf.sh` 共用的十六进制值 |
 | fzf 主题与布局 | `conf.d/fzf.sh` | `__bash_fzf_opts` 生成 `FZF_DEFAULT_OPTS`（布局 reverse：输入栏在上） |
 | fzf 预览脚本 | `~/.config/bash/scripts/fzf_preview.sh` | fzf 子进程调用 |
-| repo 段自检 | `~/.config/bash/scripts/repo_check.sh` | 手动：改 `prompt/repo.sh` 后跑（见「验证」） |
-| git 段自检 | `~/.config/bash/scripts/git_check.sh` | 手动：改 git 分支逻辑后跑（见「验证」） |
+| repo 段自检 | `~/.config/bash/scripts/repo_check.sh` | 手动：改仓库检测或折行后跑（见「验证」） |
 | 提示符自检 | `~/.config/bash/scripts/prompt_check.sh` | 手动：改转义/路径/标题后跑（见「验证」） |
 | zmx | mise | `conf.d/zmx.sh` + `functions/zmx-select.sh` |
 | 密钥 | `conf.d/API_KEY.sh`（gitignored） | `.bashrc` 的 conf.d glob + `.bash_profile` 的 `*KEY.sh` glob |
@@ -99,7 +93,7 @@ flyline 是 bash 的 loadable builtin（不是独立进程），但它和 bash �
 | 归 flyline | 归 bash |
 | --- | --- |
 | PS1/RPS1/PS1_FILL/PROMPT_RULER/PS2 的解析与渲染（`\[ \]`、ANSI、`\D{}` 动态时间、widget 占位符、`*_FINAL` 瞬态提示符） | `PROMPT_COMMAND` 执行点（flyline 不跑任何 hook） |
-| widget 的执行：同步等待（`--block`）或后台跑（`--placeholder prev`）、超时处理 | cwd 完整显示；仓库段是否另起一行 |
+| widget 的执行：同步等待（`--block`）或后台跑（`--placeholder prev`）、超时处理 | cwd 完整显示；仓库段（jj/git）由 bash 计算、是否另起一行 |
 | 键位与 remap、`runBashCommand` 调 bash 函数 | 会话内不变的段：`[zmx]`、SSH 的 user@host |
 | 补全/建议/模糊历史搜索、光标绘制、鼠标、帧率 | — |
 | shell integration codes（OSC 133 / 633；OSC 7 只在 shell 启动时发一次） | 窗口标题 OSC 0（flyline 不发标题；空闲时 cwd，执行中 cwd – 程序）、OSC 7 目录上报（`prompt/hooks.sh`，每条提示符发一次） |
@@ -109,15 +103,6 @@ flyline 是 bash 的 loadable builtin（不是独立进程），但它和 bash �
 
 - **`FLYLINE_VERSION` 是 flyline 导出的环境变量**，子 bash 会继承它但并没有加载 builtin。所以不
   能拿它判断“要不要 `enable -f`”，本目录用不导出的 `__bash_flyline_enabled`。
-- **flyline 自定义 widget 的宽度 bash 看不到**（PS1 里只有占位符名字）。`prompt/ps1.sh`
-  按 widget 写回的实际宽度（`prompt/lib.sh` 的 `__bash_prompt_repo_width_*`）决定
-  仓库段是否另起一行；widget 超时后这一轮没有仓库段（`--placeholder 0`），
-  不会画出上一个仓库的段。cwd 不缩略。
-- **flyline 的 widget 默认是同步等待**：`--block <毫秒>` 表示提示符最多等这么久，
-  超时就放弃等待、改用 `--placeholder` 的占位（这里是 0，不占位），子进程在后台跑完但
-  结果丢弃，下一条提示符重新 spawn 一次。不带 `--block` 才是后台跑、显示上一次的结果；
-  这里不用后台模式，因为上一个仓库/上一条命令的结果会是错的。flyline 的
-  `--placeholder` 只接受数字或 `prev`；`prev` 会显示旧仓库，空格没有信息量，所以选 0。
 - **cwd 完整显示，flyline 按最长后缀识别**：`find_cwd_in_span` 匹配 cwd 表示形式的最长
   后缀，并允许前缀是 `…`。不缩略时整条路径都是真实后缀；路径被终端折行时点击可能只认
   其中一段（见「已知差异」）。
@@ -128,17 +113,13 @@ flyline 是 bash 的 loadable builtin（不是独立进程），但它和 bash �
 
 ## flyline 配置放哪
 
-- 加载、配色、widget 注册、编辑器/光标/补全/历史的开关：**全部在 `flyline/`**——
-  `load.sh`（enable builtin）、`style.sh`（12 个槽位）、`widget.sh`（提示符 widget）、
-  `behavior.sh`（其余开关）。`conf.d/flyline.sh` 只剩一个入口：加载成功就按顺序
-  source 这四段，失败就整段跳过。
+- 加载、配色、编辑器/光标/补全/历史的开关：**全部在 `flyline/`**——
+  `load.sh`（enable builtin）、`style.sh`（12 个槽位）、`behavior.sh`（其余开关）。
+  `conf.d/flyline.sh` 只剩一个入口：加载成功就按顺序 source 这三段，失败就整段跳过。
 - `flyline key bind`：放在**提供被绑定函数**的那个 conf.d 里（`conf.d/fzf.sh` 绑 fzf，
   `conf.d/zmx.sh` 绑 zmx），函数和键位一起读，不用来回跳文件。
-- 需要单独进程跑的东西放 `widgets/`，由 `flyline/widget.sh` 注册。
-- 加载失败（bash 升级后 ABI 不匹配、`.so` 损坏）会在 stderr 说一句；同时
-  `prompt/ps1.sh` 不会把 `FLYLINE_REPO` 写进 PS1，提示符只是退化成普通样式，
-  不会露出占位符字符串。widget 注册失败（`create-prompt-widget` 返回非 0）也是
-  同样的回退：`__bash_flyline_repo_widget` 不置 1，这一轮没有 repo 段。
+- 加载失败（bash 升级后 ABI 不匹配、`.so` 损坏）会在 stderr 说一句；提示符由 PS1
+  原生渲染（仓库段也在 PS1 里），只是退回普通行编辑。
 
 ## 密钥
 
@@ -155,51 +136,24 @@ flyline 是 bash 的 loadable builtin（不是独立进程），但它和 bash �
 
 ## 提示符
 
-`prompt/ps1.sh` 每次 `PROMPT_COMMAND` 重建 `PS1`，其中仓库段是 flyline 的
-widget 占位符（`FLYLINE_REPO`），由 flyline 换成真实输出：
+`prompt/ps1.sh` 每次 `PROMPT_COMMAND` 重建 `PS1`，第一行是会话段 + cwd + 仓库段：
 
 ```
-[zmx] [docker] host  ~/path  main* ↑   ← 会话段 + cwd(蓝) + 仓库段(暗灰/青/黄)
-(venv) ✗ 0|1 ❯                        ← 环境(暗灰) + 退出码(红/黄) + 符号(洋红)
+[zmx] [docker] host  ~/path jj   ← 会话段 + cwd(蓝) + 仓库段(暗灰)
+(venv) ✗ 0|1 ❯                   ← 环境(暗灰) + 退出码(红/黄) + 符号(洋红)
 ```
 
 - cwd 完整显示，只把完整的 `$HOME` 路径段写成 `~`；`/home/user2` 不会变成 `~2`。
   不缩略。第一行放不下时，在仓库段前插一个换行，仓库段整体到下一行（短路径一行，
   长路径两行；路径本身超过终端宽度时只能让终端折行）。第二行不参与这个判断。
-- 动态文本（cwd、branch、bookmark、zmx 会话名、venv、user/host）进 PS1 前都过
+- 动态文本（cwd、zmx 会话名、venv、user/host）进 PS1 前都过
   `__bash_prompt_escape`：删控制字符、双写反斜杠、转义反引号、`$` 后插一个只重置
   背景的 SGR（`\e[49m`），打断 `$(`/`${`。`promptvars` 保持开启，PS0 标题钩子不受影响。
-- 仓库段由 `widgets/repo.sh` 输出，看最近一层仓库根上的标记：共置仓库（`.jj` 与
-  `.git` 在同一个根）jj、git 两段都画，jj 在前、中间两个空格，例如
-  `r main+*  main* ↑`；只有一种标记就只画那一种，父目录里的 git 分支不会混进来。
-  git 段是 branch / dirty(`*`) / `↑` `↓` / 操作中状态（`REBASE 2/5`、`MERGING` 等）：
-  分支、dirty、上游、ahead/behind 都来自同一次 `git status --porcelain=v2 --branch`，
-  不画 stash，也不画数字；操作中状态直接读 gitdir 下的文件，不额外 fork。
-  detached HEAD 画红色的 `(detached)` 加 name-rev 的名字（`main~1`）；共置仓库里
-  jj 会主动把 git HEAD 留在 detached，那时不画 `(detached)`，jj 段已经说明状态。
-  jj 的记账 ref（`refs/jj/*`）不参与取名，没有名字就画短哈希。
-  jj 是变更 id（bold bright magenta，和 `jj st` 的 @ change id 同色）/
-  最近的祖先书签（`+` 表示在书签之上，不带数字）/ `(empty)`，
-  以及 @ 的冲突 `×`、divergent `≠`、snapshot 警告 `!`。
-  jj 的书签只在 @ 的 20 个祖先提交内查找，距离是从 @ 沿父边走过去的边数
-  （空 @ 不计一步），最近的本地书签超出这个范围就不显示；同一距离上的多个书签
-  写成 `main,dev+`（`+` 修饰整组）。jj 不画同步状态；要看远端跟踪用
-  `jj bookmark list`。jj 段每次都让 jj 做一次 snapshot：jj 的工作副本就是一个提交，
-  只有 snapshot 能发现文件变化（没有 git status 那种只读查询），所以 `(empty)` / `*`
-  和 `jj st` 永远一致。代价是文件改过的那次提示符会写一条 snapshot 操作；没变化时
-  只做一次 stat 扫描，大仓库可以装 watchman 并设 `fsmonitor.backend = "watchman"` 提速。
-  jj 自己失败时（工作副本陈旧、配置错、锁）jj 段画红色的 `jj!`，报错细节跑一次
-  `jj st` 看；共置仓库里 git 段照画，`jj!` 说明是 jj 那边出的错。没装 jj 时没有 jj 段。
-  jj 往 stderr 写警告时（典型是超过 `snapshot.max-new-file-size` 的新文件被拒绝，
-  权限错误同理）段尾画黄色 `!`：命令本身成功，但那个文件没进 jj，不标的话提示符是
-  一份看起来正常的 `(empty)`；原文跑 `jj st` 看（一次性的提示也会亮一次，比如共置仓库里
-  git HEAD 变过、jj 重置了工作副本父提交）。冲突的书签名后面画红色 `!`
-  （`main!+`、`main!`）：`jj log <名字>` 会直接报 `Name ... is conflicted`，
-  `jj bookmark list` 看两个目标，`jj bookmark set <名字> -r <rev>` 定夺。
-  仓库段由 flyline 有界等待至多 100ms（`--block 100`）：这一轮提示符被
-  `jj log` / `git status` 拖住至多 100ms，超时则这一轮没有仓库段
-  （`--placeholder 0`）。不是后台异步：后台模式会显示上一个仓库/上一条命令的结果，
-  和“结果必须对应当前状态”冲突。
+- 仓库段只显示一个词：最近一层仓库根上有 `.jj` 时显示 `jj`，否则有 `.git` 时显示
+  `git`，没有仓库标记时不显示。共置仓库（同一个根上 `.jj` 与 `.git` 都在）按 jj
+  处理，只显示 `jj`。`.git` 是文件（worktree / submodule）也算；按物理路径向上找，
+  从符号链接进仓库子目录也能找到；只看最近一层，父目录的 git 仓库不会混进内层的
+  jj 仓库。仓库段只用暗灰配色，不查分支、书签、dirty 或同步状态。
 - 符号行（第 2 行）的段：root 的 `#`（`$EUID`）/ venv 名
   （`VIRTUAL_ENV_PROMPT` → `VIRTUAL_ENV` → `CONDA_DEFAULT_ENV`，只取末段）/
   上一条命令的退出码。venv 自带的前缀由 `VIRTUAL_ENV_DISABLE_PROMPT` 关掉，
@@ -216,10 +170,8 @@ widget 占位符（`FLYLINE_REPO`），由 flyline 换成真实输出：
   兜底，那时只能给出泛称 `[container]`。
 - 命令耗时默认不显示。想打开就取消 `conf.d/flyline.sh` 里的 `last-command-duration`
   注册，并把 `FLYLINE_DURATION` 补回 `PS1`（记得同时为它留 8 列宽度）。
-- 宽度：cwd 不缩略；widget 每次把实际可见宽度写进
-  `$XDG_RUNTIME_DIR/bash-prompt-repo-width.<shell pid>`，`prompt/ps1.sh` 用这个宽度
-  决定仓库段是否另起一行。没有缓存（本仓库第一条提示符）时不预留；
-  切仓库后的第一条提示符用上一个仓库的宽度。
+- 宽度：cwd 不缩略；仓库段宽度固定为名字长度加一个前导空格，`prompt/ps1.sh`
+  直接按它判断是否折行。
 - 提示符本身是 `PROMPT_COMMAND` 的第一个元素；窗口标题（空闲时的路径）和 `history -a`
   跟在后面，执行中的程序名由 `PS0` 在命令开始前补。
 - 不用瞬态提示符：`PS1_FINAL` 被 unset，命令提交后 flyline 的最后一次重绘沿用完整
@@ -240,20 +192,10 @@ widget 占位符（`FLYLINE_REPO`），由 flyline 换成真实输出：
 - 路径宽度按字符数计算，CJK 双宽路径比终端列宽略宽；仓库段前的折行判断会因此偏晚。
 - 动态文本里的控制字符会被删掉；路径含控制字符时显示会少这几个字符，这是防终端
   转义注入的代价。
-- 字形全部在主字体里：`✗`（U+2717）、`↑` `↓`、`×`、`≠`、`❯`。
-  `✖`（U+2716）、`⇡` `⇣`、`≡` 不在 Intel One Mono 里，已不用；`✗` 和 `×`
-  同时出现时靠行和上下文区分。
-- 仓库段宽度缓存按 shell 而不是按仓库：刚 `cd` 进另一个仓库时，第一条提示符用上一个
-  仓库的实际宽度；第一次进仓库（没有缓存）不预留。仓库段超长（超长分支名、
-  多个书签）时在仓库段前折行，仓库段本身不会被拆开。
+- 字形全部在主字体里：`✗`（U+2717）、`❯`。
+  `✖`（U+2716）、`⇡` `⇣`、`≡` 不在 Intel One Mono 里，已不用。
 - cwd 完整显示；路径本身超过终端宽度时由终端折行，flyline 的 cwd 点击在折行处可能只认
   其中一段。这是不缩略的代价。
-- 仓库段每条提示符都要跑一次 jj/git，`--block 100` 是有界等待：本机实测提示符构造
-  平均多约 70ms（`flyline perf dump` 里的 `startup: prompt manager`），慢仓库顶到
-  100ms 时那轮仓库段为空。
-- 占位符选 0（不占位）：flyline 的 `--placeholder` 只接受数字或 `prev`；`prev` 会
-  显示旧仓库的结果，空格只是空洞，0 最干净。超时那一条提示符停在 cwd，下一条按实际
-  宽度出现。
 - Tab 补全/历史搜索 UI 由 flyline 提供。
 - 历史后端用 bash 原生（`histappend` + 提示符后 `history -a`）；换成 flyline 的 JSONL 后端会
   丢掉 `!!`/`!$`/`history`，所以不建议。
@@ -265,12 +207,10 @@ widget 占位符（`FLYLINE_REPO`），由 flyline 换成真实输出：
 ```bash
 bash -n ~/.bashrc ~/.bash_profile ~/.config/bash/init.sh \
     ~/.config/bash/conf.d/*.sh ~/.config/bash/functions/*.sh \
-    ~/.config/bash/prompt/*.sh ~/.config/bash/widgets/*.sh \
-    ~/.config/bash/scripts/*.sh ~/.config/bash/flyline/*.sh
-~/.config/bash/scripts/repo_check.sh    # repo 段：模板段数契约 + 端到端场景（参考点、merge、符号链接、未 snapshot 的改动、snapshot 警告、书签冲突、jj 报错、共置仓库的两段、jj 段嵌在 git 工作树里、同层两个书签的 main,dev+），退出码必须是 0
-~/.config/bash/scripts/git_check.sh     # git 段：分支/dirty/上游/操作中状态（rebase-merge、worktree）/detached/jj 记账 ref/bare/空仓库 + 宽度缓存，stash 不画；退出码必须是 0
+    ~/.config/bash/prompt/*.sh ~/.config/bash/scripts/*.sh \
+    ~/.config/bash/flyline/*.sh
+~/.config/bash/scripts/repo_check.sh    # 仓库段：jj / git / 共置 / .git 文件 / 嵌套 / 符号链接 / bare / 折行，退出码必须是 0
 ~/.config/bash/scripts/prompt_check.sh  # 提示符全局：动态文本转义（恶意 cwd 不执行命令）、~ 边界、标题控制字符；退出码必须是 0
-~/.config/bash/widgets/repo.sh          # 仓库里输出单行、仓库外输出空，两种情况退出码都必须是 0
 bash -i -c 'type ll; flyline settings; flyline key list'   # 需要 pty
 mise bootstrap dotfiles status
 ```

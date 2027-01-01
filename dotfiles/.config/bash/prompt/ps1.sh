@@ -1,41 +1,26 @@
-# PS1 构建：会话段 + cwd + 仓库占位符 + 符号行，本身不输出内容。
+# PS1 构建：会话段 + cwd + 仓库段 + 符号行，本身不输出内容。
 # 由 conf.d/prompt.sh 挂在 PROMPT_COMMAND 第一位，每次提示符重建一次 PS1。
 . "${BASH_SOURCE[0]%/*}/lib.sh"
 
 # 照 pure（zsh 上游）的两行布局在 bash 里重写的提示符。
-# 只在 PROMPT_COMMAND 里运行：结果写进 PS1（不再写 PS1_FINAL），本身不输出内容。
-#
-# 渲染归 flyline：PS1 里的 FLYLINE_REPO 由 flyline 换成 widget 输出（flyline 同步等
-# 这个 widget 至多 100ms，见 flyline/widget.sh），这里只算 flyline 拿不到的东西：
-# 会话开始后就固定的段、仓库段是否另起一行，以及只能从 shell 状态（PIPESTATUS /
-# 环境变量）里读的符号行。
+# 只在 PROMPT_COMMAND 里运行：结果写进 PS1，本身不输出内容。
 
-# cwd 永远完整显示，只把 $HOME 写成 ~，不做任何缩略。仓库段的实际宽度 bash 看不到
-# （PS1 里只有占位符名字）：用 widget 写回的实际宽度决定“仓库段是否另起一行”；
-# 没有缓存时不预留（widget 超时这一轮也没有仓库段）。放不下就在仓库段前插一个
-# 换行，让仓库段整体到下一行；路径本身超过终端宽度时只能让终端折行。
+# cwd 永远完整显示，只把 $HOME 写成 ~，不做任何缩略。
+# 放不下就在仓库段前插一个换行，让仓库段整体到下一行；
+# 路径本身超过终端宽度时只能让终端折行。
 
-# 在 jj/git 仓库里才判断仓库段的宽度：仓库外 widget 输出为空，不需要为它留列。
-# 纯 bash 向上找标记，不要求精确。
-__bash_prompt_find_repo_marker() {
-    local dir=${1:-$PWD} parent
+# 最近一层仓库根上的标记决定仓库段：.jj → jj，否则 .git → git（共置仓库按 jj）。
+# 按物理路径向上找：$PWD 是逻辑路径，jj/git 自己按物理路径解析。
+__bash_prompt_repo_kind() {
+    local dir parent
+    dir=$(pwd -P)
     while :; do
-        [ -e "$dir/.jj" ] || [ -e "$dir/.git" ] && return 0
+        [ -e "$dir/.jj" ] && { REPLY=jj; return 0; }
+        [ -e "$dir/.git" ] && { REPLY=git; return 0; }
         parent=${dir%/*}
-        [ "$parent" != "$dir" ] || return 1
+        [ -n "$parent" ] || return 1
         dir=$parent
     done
-}
-
-# 逻辑路径优先（常见情况下不起子 shell）；找不到再按物理路径找一次：
-# $PWD 是逻辑路径，而 jj/git 自己按物理路径解析，从符号链接进仓库子目录时
-# 只有物理路径上才有标记。
-__bash_prompt_in_repo() {
-    __bash_prompt_find_repo_marker "$PWD" && return 0
-    local physical
-    physical=$(pwd -P)
-    [ "$physical" = "$PWD" ] && return 1
-    __bash_prompt_find_repo_marker "$physical"
 }
 
 # 把多个片段拼进 REPLY；空片段丢掉，分隔符默认空格。
@@ -94,13 +79,13 @@ __bash_prompt() {
 
     [ -n "${__bash_prompt_static_ready-}" ] || __bash_prompt_build_static
 
-    # 第一行的仓库段由 flyline 的 widget 渲染：宽度按上一次 widget 写回的实际值计入，
-    # 没有缓存时不预留。占位符交给 flyline 替换。
-    # flyline 没加载成功时不写占位符——否则 PS1 里会原样显示 FLYLINE_REPO 这个字符串。
-    local repo_placeholder='' repo_width=0
-    if [ "${__bash_flyline_repo_widget-}" = 1 ] && __bash_prompt_in_repo; then
-        repo_placeholder='FLYLINE_REPO'
-        __bash_prompt_repo_width_read "$$" && [ "$REPLY" -gt 0 ] && [ "$REPLY" -le "${COLUMNS:-80}" ] && repo_width=$REPLY
+    # 仓库段只看最近一层仓库根上的标记：共置仓库也只画 jj。
+    local repo_kind='' repo_width=0 repo_ansi=''
+    if __bash_prompt_repo_kind; then
+        repo_kind=$REPLY
+        repo_ansi="\[$__bash_prompt_color_mute\]$repo_kind\[$__bash_prompt_color_reset\]"
+        # 可见宽度 = 名字 + 前导空格；折行时前导空格省略，多留的这一列无碍。
+        repo_width=$(( ${#repo_kind} + 1 ))
     fi
     __bash_prompt_cwd
 
@@ -120,19 +105,20 @@ __bash_prompt() {
     local leading_newline=''
     [ -n "${__bash_prompt_ran_before-}" ] && leading_newline=$'\n'
 
-    # 放不下时在仓库段前折行：cwd 不缩略，仓库段整体到下一行。
+    # 放不下时在仓库段前折行：cwd 不缩略，仓库段整体到下一行；折行后不再加前导空格。
     # 用 >= 留一列，避免最后一个字符正好落在终端的最后一列。
-    local repo_break=''
-    if [ -n "$repo_placeholder" ] && [ "$repo_width" -gt 0 ] &&
-        [ $(( __bash_prompt_static_width + cwd_width + repo_width )) -ge "${COLUMNS:-80}" ]; then
-        repo_break=$'\n'
+    local repo_break='' repo_prefix=''
+    if [ "$repo_width" -gt 0 ]; then
+        if [ $(( __bash_prompt_static_width + cwd_width + repo_width )) -ge "${COLUMNS:-80}" ]; then
+            repo_break=$'\n'
+        else
+            repo_prefix=' '
+        fi
     fi
 
-    PS1="\[$__bash_prompt_color_reset\]${leading_newline}${__bash_prompt_static}${cwd_ansi}${repo_break}${repo_placeholder}"$'\n'"${symbol_line} "
+    PS1="\[$__bash_prompt_color_reset\]${leading_newline}${__bash_prompt_static}${cwd_ansi}${repo_break}${repo_prefix}${repo_ansi}"$'\n'"${symbol_line} "
     # 不用瞬态提示符：命令提交后 flyline 的最后一次重绘沿用完整 PS1，第一行（会话段 +
     # cwd + 仓库段）和命令前的空行都留在历史里。
-    # unset 而不是把 PS1 复制进 PS1_FINAL：flyline 对每个提示符变量各跑一遍 widget，
-    # 复制一份会让 FLYLINE_REPO 多跑一次 jj/git。
     unset PS1_FINAL
     __bash_prompt_ran_before=1
 }

@@ -50,7 +50,7 @@ evil="$check_dir/"'$(touch '"$sentinel"')'
 mkdir -p "$evil" || exit 1
 (
     cd "$evil" || exit 1
-    unset SSH_CONNECTION ZMX_SESSION __bash_flyline_repo_widget
+    unset SSH_CONNECTION ZMX_SESSION
     COLUMNS=200
     __bash_prompt
     expanded=${PS1@P}

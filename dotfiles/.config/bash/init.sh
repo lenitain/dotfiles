@@ -34,7 +34,7 @@ fi
 # functions/：只定义函数、互不依赖，所以用 glob，加文件不用登记。
 __bash_source "$BASH_CONFIG_HOME"/functions/*.sh
 
-# prompt/：主 shell 只需要 PS1 与钩子；repo.sh 由 widgets/repo.sh 在子进程里自己 source。
+# prompt/：PS1 构建与钩子；lib.sh 由 ps1.sh、hooks.sh 各自 source。
 __bash_source "$BASH_CONFIG_HOME"/prompt/ps1.sh "$BASH_CONFIG_HOME"/prompt/hooks.sh
 
 # conf.d/：顺序有依赖，显式列出 ——
