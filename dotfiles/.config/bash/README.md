@@ -18,9 +18,9 @@
 
 3. `functions/*.sh` —— 只定义函数、互不依赖，所以用 glob，加文件不用登记
 4. `prompt/ps1.sh`、`prompt/hooks.sh` —— PS1 构建与 `PROMPT_COMMAND` 钩子
-5. `conf.d/` —— 显式有序：`aliases` → `flyline` → `fzf` → `history` → `prompt` → `zmx`
+5. `conf.d/` —— 显式有序：`aliases` → `flyline` → `fzf` → `history` → `prompt`
 
-顺序即依赖：`flyline` 必须先于 `fzf`/`zmx`（两者靠 `__bash_flyline_enabled` 决定要不要绑键），
+顺序即依赖：`flyline` 必须先于 `fzf`（靠 `__bash_flyline_enabled` 决定要不要绑键），
 `conf.d/prompt.sh` 在 source 阶段就要调用 `prompt/hooks.sh` 里的函数。
 
 `theme/`、`scripts/` 不自动 source：`scripts/` 由外部程序（如 fzf 的 `--preview`）或手动
@@ -61,7 +61,7 @@
 
 ```
 ├── init.sh           唯一入口（按是否交互分两层加载）
-├── conf.d/           装配层：变量、别名、fzf/zmx 配置、PS1 接线、密钥
+├── conf.d/           装配层：变量、别名、fzf 配置、PS1 接线、密钥
 ├── flyline/          flyline 的加载与全部设置：load / style / behavior
 ├── functions/        命令：一个文件一个功能，文件头一句话说明作用
 ├── prompt/           提示符实现：lib.sh（配色/拼接）、ps1.sh、hooks.sh
@@ -83,7 +83,6 @@
 | fzf 预览脚本 | `~/.config/bash/scripts/fzf_preview.sh` | fzf 子进程调用 |
 | repo 段自检 | `~/.config/bash/scripts/repo_check.sh` | 手动：改仓库检测或折行后跑（见「验证」） |
 | 提示符自检 | `~/.config/bash/scripts/prompt_check.sh` | 手动：改转义/路径/标题后跑（见「验证」） |
-| zmx | mise | `conf.d/zmx.sh` + `functions/zmx-select.sh` |
 | 密钥 | `conf.d/API_KEY.sh`（gitignored） | `.bashrc` 的 conf.d glob + `.bash_profile` 的 `*KEY.sh` glob |
 
 ## flyline 的职责边界
@@ -94,7 +93,7 @@ flyline 是 bash 的 loadable builtin（不是独立进程），但它和 bash �
 | --- | --- |
 | PS1/RPS1/PS1_FILL/PROMPT_RULER/PS2 的解析与渲染（`\[ \]`、ANSI、`\D{}` 动态时间、widget 占位符、`*_FINAL` 瞬态提示符） | `PROMPT_COMMAND` 执行点（flyline 不跑任何 hook） |
 | widget 的执行：同步等待（`--block`）或后台跑（`--placeholder prev`）、超时处理 | cwd 完整显示；仓库段（jj/git）由 bash 计算、是否另起一行 |
-| 键位与 remap、`runBashCommand` 调 bash 函数 | 会话内不变的段：`[zmx]`、SSH 的 user@host |
+| 键位与 remap、`runBashCommand` 调 bash 函数 | 会话内不变的段：SSH 的 user@host、容器的 `[kind] host` |
 | 补全/建议/模糊历史搜索、光标绘制、鼠标、帧率 | — |
 | shell integration codes（OSC 133 / 633；OSC 7 只在 shell 启动时发一次） | 窗口标题 OSC 0（flyline 不发标题；空闲时 cwd，执行中 cwd – 程序）、OSC 7 目录上报（`prompt/hooks.sh`，每条提示符发一次） |
 | 历史搜索界面 | 历史存储：bash 内存历史 + `history -a` |
@@ -116,8 +115,8 @@ flyline 是 bash 的 loadable builtin（不是独立进程），但它和 bash �
 - 加载、配色、编辑器/光标/补全/历史的开关：**全部在 `flyline/`**——
   `load.sh`（enable builtin）、`style.sh`（12 个槽位）、`behavior.sh`（其余开关）。
   `conf.d/flyline.sh` 只剩一个入口：加载成功就按顺序 source 这三段，失败就整段跳过。
-- `flyline key bind`：放在**提供被绑定函数**的那个 conf.d 里（`conf.d/fzf.sh` 绑 fzf，
-  `conf.d/zmx.sh` 绑 zmx），函数和键位一起读，不用来回跳文件。
+- `flyline key bind`：放在**提供被绑定函数**的那个 conf.d 里（`conf.d/fzf.sh` 绑 fzf），
+  函数和键位一起读，不用来回跳文件。
 - 加载失败（bash 升级后 ABI 不匹配、`.so` 损坏）会在 stderr 说一句；提示符由 PS1
   原生渲染（仓库段也在 PS1 里），只是退回普通行编辑。
 
@@ -139,14 +138,14 @@ flyline 是 bash 的 loadable builtin（不是独立进程），但它和 bash �
 `prompt/ps1.sh` 每次 `PROMPT_COMMAND` 重建 `PS1`，第一行是会话段 + cwd + 仓库段：
 
 ```
-[zmx] [docker] host  ~/path jj   ← 会话段 + cwd(蓝) + 仓库段(暗灰)
-(venv) ✗ 0|1 ❯                   ← 环境(暗灰) + 退出码(红/黄) + 符号(洋红)
+[docker] host  ~/path jj   ← 会话段 + cwd(蓝) + 仓库段(暗灰)
+(venv) ✗ 0|1 ❯             ← 环境(暗灰) + 退出码(红/黄) + 符号(洋红)
 ```
 
 - cwd 完整显示，只把完整的 `$HOME` 路径段写成 `~`；`/home/user2` 不会变成 `~2`。
   不缩略。第一行放不下时，在仓库段前插一个换行，仓库段整体到下一行（短路径一行，
   长路径两行；路径本身超过终端宽度时只能让终端折行）。第二行不参与这个判断。
-- 动态文本（cwd、zmx 会话名、venv、user/host）进 PS1 前都过
+- 动态文本（cwd、venv、user/host）进 PS1 前都过
   `__bash_prompt_escape`：删控制字符、双写反斜杠、转义反引号、`$` 后插一个只重置
   背景的 SGR（`\e[49m`），打断 `$(`/`${`。`promptvars` 保持开启，PS0 标题钩子不受影响。
 - 仓库段只显示一个词：最近一层仓库根上有 `.jj` 时显示 `jj`，否则有 `.git` 时显示
@@ -162,14 +161,15 @@ flyline 是 bash 的 loadable builtin（不是独立进程），但它和 bash �
   各个阶段（`✗ 0|1`）；`128+N` 换成信号名（`143` → `SIGTERM`）。SIGINT（130）用黄色，
   其它失败用红色。所以 `ps1.sh` 里 `PIPESTATUS` 必须是 `__bash_prompt` 的第一条语句，
   任何 `printf` 之后就只剩它自己的 0 了。
-- 会话段（第 1 行，会话内只算一次）：`[zmx]`（mute，和容器的括号一致）、SSH 的
-  `user@host`、容器里的 `[docker] host`（完整 hostname，不画 user）。SSH 进容器时
+- 会话段（第 1 行，会话内只算一次）：SSH 的 `user@host`、容器里的 `[docker] host`
+  （完整 hostname，不画 user）。SSH 进容器时
   只画容器段，避免重复身份。容器检测读固定路径、不 fork，顺序是
   标记文件（`/.dockerenv`、`/run/.containerenv`）→ `/run/systemd/container` →
   `/proc/1/cgroup` → PID 1；cgroup v2 只有一行 `0::/`，rootless 运行时只能由 PID 1
   兜底，那时只能给出泛称 `[container]`。
-- 命令耗时默认不显示。想打开就取消 `conf.d/flyline.sh` 里的 `last-command-duration`
-  注册，并把 `FLYLINE_DURATION` 补回 `PS1`（记得同时为它留 8 列宽度）。
+- 命令耗时默认不显示。想打开就在 `flyline/` 里注册
+  `flyline create-prompt-widget last-command-duration --name FLYLINE_DURATION`，
+  并把 `FLYLINE_DURATION` 补回 `PS1`（记得同时为它留 8 列宽度）。
 - 宽度：cwd 不缩略；仓库段宽度固定为名字长度加一个前导空格，`prompt/ps1.sh`
   直接按它判断是否折行。
 - 提示符本身是 `PROMPT_COMMAND` 的第一个元素；窗口标题（空闲时的路径）和 `history -a`

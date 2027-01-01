@@ -11,12 +11,12 @@ report() { printf 'repo_check: %s\n' "$1" >&2; fail=1; }
 
 strip_ansi() { sed $'s/\x1b\\[[0-9;]*m//g; s/\\\\\\[//g; s/\\\\\\]//g'; }
 
-# 在目录里重建 PS1 并展开成可见文本。静态段（zmx/SSH/容器）替换成空，
+# 在目录里重建 PS1 并展开成可见文本。静态段（SSH/容器）替换成空，
 # 结果只取决于 cwd 与仓库段。
 visible_prompt() {  # dir columns
     local dir=$1 columns=${2:-200} out
     out=$(cd "$dir" || exit 1
-        unset SSH_CONNECTION ZMX_SESSION __bash_prompt_ran_before
+        unset SSH_CONNECTION __bash_prompt_ran_before
         __bash_prompt_build_static() {
             __bash_prompt_static=''
             __bash_prompt_static_width=0

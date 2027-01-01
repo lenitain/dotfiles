@@ -39,17 +39,15 @@ __bash_source "$BASH_CONFIG_HOME"/prompt/ps1.sh "$BASH_CONFIG_HOME"/prompt/hooks
 
 # conf.d/：顺序有依赖，显式列出 ——
 #   aliases  无依赖
-#   flyline  必须在 fzf / zmx 之前（两者靠 __bash_flyline_enabled 决定要不要绑键）
+#   flyline  必须在 fzf 之前（靠 __bash_flyline_enabled 决定要不要绑键）
 #   fzf      依赖 flyline（__flyline_widget_* 入口也定义在这个文件里）
 #   history  无依赖
 #   prompt   依赖 functions/ 与 prompt/ps1.sh、prompt/hooks.sh
-#   zmx      依赖 flyline
 __bash_source \
     "$BASH_CONFIG_HOME"/conf.d/aliases.sh \
     "$BASH_CONFIG_HOME"/conf.d/flyline.sh \
     "$BASH_CONFIG_HOME"/conf.d/fzf.sh \
     "$BASH_CONFIG_HOME"/conf.d/history.sh \
-    "$BASH_CONFIG_HOME"/conf.d/prompt.sh \
-    "$BASH_CONFIG_HOME"/conf.d/zmx.sh
+    "$BASH_CONFIG_HOME"/conf.d/prompt.sh
 
 unset -f __bash_source

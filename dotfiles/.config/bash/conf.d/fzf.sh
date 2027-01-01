@@ -20,8 +20,8 @@
 # 一致；fg+ 保持 fg、hl+ 与 hl 同为 Green，不带属性。
 #
 # FZF_DEFAULT_OPTS 由 fzf 自己继承：从 shell 启动的每个 fzf 都拿到这一份设置
-# （bash 集成的 Ctrl+T / Alt+C、functions/zmx-select.sh，以及 yazi、nvim 里
-# 启动的 fzf），所以布局与配色天然统一。重复 source 只是重新算出同一个字符串。
+# （bash 集成的 Ctrl+T / Alt+C，以及 yazi、nvim 里启动的 fzf），
+# 所以布局与配色天然统一。重复 source 只是重新算出同一个字符串。
 __bash_fzf_opts() {
     printf '%s\n' \
         '--layout=reverse' \

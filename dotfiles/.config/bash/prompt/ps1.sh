@@ -38,14 +38,10 @@ __bash_prompt_cwd() {
     cwd_width=$REPLY
 }
 
-# 会话内不变的段只算一次：ZMX 会话名、SSH 的 user@host、容器的 [kind] host——
-# 这三样在会话开始后不再变，PROMPT_COMMAND 里因此不用每条提示符重读 /proc、重算身份。
+# 会话内不变的段只算一次：SSH 的 user@host、容器的 [kind] host——
+# 这两样在会话开始后不再变，PROMPT_COMMAND 里因此不用每条提示符重读 /proc、重算身份。
 __bash_prompt_build_static() {
     local -a parts=()
-    if [ -n "${ZMX_SESSION-}" ]; then
-        __bash_prompt_escape "$ZMX_SESSION"
-        parts+=("\[$__bash_prompt_color_mute\][$REPLY]\[$__bash_prompt_color_reset\]")
-    fi
     __bash_prompt_ssh_build
     __bash_prompt_container_build
     # 容器里的 host 是实际环境；SSH 的 host 只是传输层，两者同时出现会重复身份。
