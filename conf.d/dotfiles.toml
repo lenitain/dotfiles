@@ -37,7 +37,7 @@
 # 只把下面这些入库文件软链过去；kits/、logs/、cache/ 等运行时产物留在真实目录。
 # 只跟踪软链安全的文件：settings.json（File.WriteAllText 原地写）与 Themes/*.json
 # （应用只读）。audio.json / midi.json / scanpaths*.txt / presets / scripting / articulations
-# 用临时文件 + rename 原子写，会替换软链，不要放进来；见 README “不入库的路径”。
+# 用临时文件 + rename 原子写，会替换软链，不要放进来；见 docs/CONFIGURATION.md「不入库的路径」。
 "~/.config/nota" = { mode = "symlink-each", manifest = "git" }
 "~/.config/nvim" = { mode = "symlink-each", manifest = "git" }
 "~/.config/psd" = { mode = "symlink-each", manifest = "git" }

@@ -130,8 +130,8 @@ flyline 是 bash 的 loadable builtin（不是独立进程），但它和 bash �
 
 后者只收 `*KEY.sh`，是为了不把 alias / flyline / fzf / prompt 这些交互配置带进非交互 shell。
 文件名以 `KEY.sh` 结尾因此同时被两处依赖：gitignore 和 `.bash_profile`。
-新增或轮换密钥只改这一份文件；缺文件时静默跳过。它不随 dotfiles 同步，是**本机唯一副本**，
-记得单独备份。
+新增或轮换密钥只改这一份文件；缺文件时静默跳过。它不随 `dotfiles/` 源树同步，密文由仓库
+`secrets/API_KEY.sh.age` 管理（见 `docs/SECRETS.md`）。
 
 ## 提示符
 

@@ -59,7 +59,7 @@ mode = "0644"
 #   1) Wi-Fi 省电   → off   (rtw88 等在省电下掉吞吐、加延迟)
 #   2) 电源档位     → 插电 performance / 电池 balanced
 # 拥塞控制保持内核默认 cubic: 本机实测 bbr 与 cubic 吞吐差 <1%,
-# 而 bbr 的 ping 峰值反而更高 (长驻队列), 见 README 附录。
+# 而 bbr 的 ping 峰值反而更高 (长驻队列), 见 docs/SYSTEM.md 的实测。
 # 文件与单元由 bootstrap 收敛; 立即生效 + 体检: mise run setup-tuning。
 
 # 关 Wi-Fi 省电: 逐个无线接口关掉, 无无线网卡或没有 iw 时静默退出。
